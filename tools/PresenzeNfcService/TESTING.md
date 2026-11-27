@@ -5,10 +5,11 @@ Checklist da eseguire fisicamente sul PC target (Windows 7+ x86) la prima volta.
 ## 1. Prerequisiti OS
 
 - [ ] Windows ≥ 7 (x86 o x64 va bene, ma usa il binario x86)
-- [ ] .NET Framework 3.5 installato. Se Windows 8/10/11:
+- [ ] .NET Framework 4.8 installato. Verifica con:
       ```cmd
-      dism /online /enable-feature /featurename:NetFx3 /all
+      reg query "HKLM\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" /v Release
       ```
+      Il valore `Release` deve essere **528040** o superiore.
 - [ ] Servizio "Smart Card" di Windows attivo:
       ```cmd
       sc query SCardSvr

@@ -95,15 +95,15 @@ git clone https://github.com/<tuo-utente>/presenze-whatsapp.git
 cd presenze-whatsapp
 
 # Installa dipendenze
-npm install
+npm ci
 
 # Configura environment
 cp .env.example .env
 # Modifica .env con i tuoi valori (vedi sotto)
 
-# Inizializza database
-npx prisma db push
-npx prisma generate
+# Inizializza il database di sviluppo
+npm run db:push
+npm run db:generate
 
 # Avvia in sviluppo
 npm run dev
@@ -173,14 +173,14 @@ src/
 | **Database** | SQLite via Prisma 6 |
 | **Auth** | NextAuth v5 (JWT + Credentials) |
 | **Charts** | Recharts 3 |
-| **Export** | SheetJS (xlsx) |
+| **Export** | ExcelJS |
 | **Design** | Material 3 Design Tokens |
 
 ---
 
 ## 📡 API
 
-Tutte le API sono protette da autenticazione JWT (cookie-based). Le API con prefisso `api/` supportano anche autenticazione via API Key (`x-api-key` header).
+Le API dell'interfaccia usano la sessione NextAuth tramite cookie. Le integrazioni machine usano `Authorization: Bearer <api-key>`: `ApiKey` globale per `/api/kiosk` e `/api/external`, chiave personale per `/api/employee-portal`. Il webhook Telegram usa un secret dedicato nell'URL.
 
 ### Endpoint Principali
 
@@ -207,10 +207,13 @@ Tutte le API sono protette da autenticazione JWT (cookie-based). Le API con pref
 
 ```bash
 npm run dev          # Avvia dev server (Turbopack)
-npm run build        # Build di produzione
-npm start            # Avvia server produzione
 npm run lint         # ESLint
-npm run db:push      # Applica schema Prisma al DB
+npm run typecheck    # TypeScript senza emissione
+npm test             # Test Vitest
+npm run build        # Build di produzione standalone
+npm run check        # Lint + typecheck + test + build
+npm start            # Avvia server produzione
+npm run db:push      # Applica schema Prisma al DB (solo target autorizzato)
 npm run db:studio    # Apri Prisma Studio (GUI database)
 npm run db:generate  # Rigenera Prisma Client
 ```

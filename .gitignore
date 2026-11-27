@@ -46,17 +46,13 @@ tsconfig.tsbuildinfo
 # staging. Viene rigenerato ad ogni release, non va versionato.
 presenze-hr-deploy*.zip
 
-# ── Claude Code working dir ──
-# Configurazione per-user dell'harness CLI, non va versionata.
+# ── Configurazione locale degli harness ──
 .claude/
+.kimi-code/local.toml
 
+# ── Code graph generati ──
 graphify-out/
-graphify-out/
-
-# ── Ruflo / claude-flow runtime ──
-.claude-flow/
-.swarm/
-.ruflo-init-backup/
+.code-review-graph/
 
 # ── GSD planning state ──
 .planning/

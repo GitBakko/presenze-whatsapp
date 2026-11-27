@@ -7,9 +7,10 @@ Grazie per il tuo interesse nel contribuire! 🎉
 ```bash
 git clone https://github.com/<tuo-utente>/presenze-whatsapp.git
 cd presenze-whatsapp
-npm install
+npm ci
 cp .env.example .env       # configura le variabili
-npx prisma db push
+npm run db:push
+npm run db:generate
 npm run dev
 ```
 
@@ -48,12 +49,11 @@ refactor: estrai logica parser in modulo separato
 2. Implementa le modifiche con commit atomici
 3. Verifica localmente:
    ```bash
-   npm run lint
-   npx tsc --noEmit
-   npm run build
+   npm run check
    ```
+   Il comando esegue lint, typecheck, test e build.
 4. Apri una **Pull Request** verso `main`
-5. La CI verificherà lint, typecheck e build automaticamente
+5. La CI verificherà lint, typecheck, test e build automaticamente
 6. Attendi la review — rispondi ai feedback
 
 ## 🐛 Segnalare Bug

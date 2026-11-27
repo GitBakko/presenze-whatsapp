@@ -3,9 +3,10 @@
 #
 # Prerequisiti:
 #   - Node.js 20 LTS installato in C:\Program Files\nodejs\node.exe
-#   - NSSM in C:\Tools\nssm\nssm.exe (scaricato da https://nssm.cc)
-#   - Il pacchetto Next.js estratto in E:\HR\app (con .env e node_modules)
+#   - NSSM in C:\ProgramData\chocolatey\bin\nssm.exe
+#   - Il pacchetto Next.js estratto in E:\www\hr
 #   - E:\HR\data esistente e scrivibile
+#   - Variabili di produzione da configurare in NSSM AppEnvironmentExtra dopo l'installazione
 #
 # Esegui da PowerShell admin.
 
@@ -13,8 +14,8 @@ param(
   [string]$ServiceName = "PresenzeHR",
   [string]$Nssm        = "C:\ProgramData\chocolatey\bin\nssm.exe",
   [string]$NodeExe     = "C:\Program Files\nodejs\node.exe",
-  [string]$AppDir      = "E:\HR\app",
-  [string]$ServerJs    = "E:\HR\app\server.js",
+  [string]$AppDir      = "E:\www\hr",
+  [string]$ServerJs    = "E:\www\hr\server.js",
   [string]$LogDir      = "E:\HR\logs"
 )
 

@@ -173,7 +173,7 @@ Write-Ok "BUILD_ID estratto verificato: $extractedBuildId"
 # ─── 5. Restore preserved files ──────────────────────────────────────
 Write-Step 'Ripristino file persistenti dal backup'
 
-# .env è l'unica configurazione che NON sta nel repo
+# Preserva l'eventuale .env legacy; i valori autorevoli sono in NSSM AppEnvironmentExtra.
 $envSrc = Join-Path $backupDir '.env'
 $envDst = Join-Path $AppDir   '.env'
 if (Test-Path $envSrc) {

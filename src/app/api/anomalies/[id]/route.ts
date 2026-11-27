@@ -38,7 +38,7 @@ export async function PUT(
   };
 
   // Fetch anomaly first to get employee/date context
-  const anomaly = await prisma.anomaly.findUnique({ where: { id } });
+  const anomaly = await prisma.anomaly.findFirst({ where: { id } });
   if (!anomaly) {
     return NextResponse.json({ error: "Anomalia non trovata" }, { status: 404 });
   }
@@ -68,7 +68,7 @@ export async function PUT(
           return NextResponse.json({ error: "recordId richiesto per azione delete" }, { status: 400 });
         }
         // Verify record belongs to the same employee/date as the anomaly
-        const record = await prisma.attendanceRecord.findUnique({ where: { id: action.recordId } });
+        const record = await prisma.attendanceRecord.findFirst({ where: { id: action.recordId } });
         if (!record || record.employeeId !== anomaly.employeeId || record.date !== anomaly.date) {
           return NextResponse.json({ error: "Record non trovato o non appartenente a questa anomalia" }, { status: 400 });
         }
@@ -83,7 +83,7 @@ export async function PUT(
         if (!action.declaredTime || !timeRegex.test(action.declaredTime)) {
           return NextResponse.json({ error: "Formato orario non valido (HH:MM)" }, { status: 400 });
         }
-        const record = await prisma.attendanceRecord.findUnique({ where: { id: action.recordId } });
+        const record = await prisma.attendanceRecord.findFirst({ where: { id: action.recordId } });
         if (!record || record.employeeId !== anomaly.employeeId || record.date !== anomaly.date) {
           return NextResponse.json({ error: "Record non trovato o non appartenente a questa anomalia" }, { status: 400 });
         }
@@ -166,7 +166,7 @@ export async function PUT(
   }
 
   // Return updated anomaly
-  const updated = await prisma.anomaly.findUnique({
+  const updated = await prisma.anomaly.findFirst({
     where: { id },
     include: { employee: true, resolvedBy: true },
   });
@@ -206,7 +206,7 @@ export async function GET(
   if (denied) return denied;
 
   const { id } = await params;
-  const anomaly = await prisma.anomaly.findUnique({ where: { id } });
+  const anomaly = await prisma.anomaly.findFirst({ where: { id } });
   if (!anomaly) {
     return NextResponse.json({ error: "Anomalia non trovata" }, { status: 404 });
   }

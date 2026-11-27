@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { prisma, getTenantId } from "@/lib/db";
 import { writeFile } from "fs/promises";
 import { join } from "path";
 import { randomBytes } from "crypto";
@@ -26,15 +26,15 @@ export async function GET(
       return NextResponse.json({ error: "Accesso non autorizzato" }, { status: 403 });
     }
   }
-  const employee = await prisma.employee.findUnique({ where: { id } });
+  const employee = await prisma.employee.findFirst({ where: { id } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }
 
   // Carica anche il saldo dell'anno corrente per precompilare il form
   const currentYear = new Date().getFullYear();
-  const balance = await prisma.leaveBalance.findUnique({
-    where: { employeeId_year: { employeeId: id, year: currentYear } },
+  const balance = await prisma.leaveBalance.findFirst({
+    where: { tenantId: getTenantId(), employeeId: id, year: currentYear },
   });
 
   return NextResponse.json({
@@ -77,7 +77,7 @@ export async function PUT(
   const displayName = formData.get("displayName") as string | null;
   const avatarFile = formData.get("avatar") as File | null;
 
-  const employee = await prisma.employee.findUnique({ where: { id } });
+  const employee = await prisma.employee.findFirst({ where: { id } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }
@@ -207,7 +207,7 @@ export async function PUT(
     }
 
     const ext = avatarFile.type.split("/")[1] === "jpeg" ? "jpg" : avatarFile.type.split("/")[1];
-    const filename = `${id}-${randomBytes(4).toString("hex")}.${ext}`;
+    const filename = `${getTenantId()}-${id}-${randomBytes(4).toString("hex")}.${ext}`;
     const bytes = await avatarFile.arrayBuffer();
     const buffer = Buffer.from(bytes);
     const uploadPath = join(process.cwd(), "public", "uploads", "avatars", filename);
@@ -253,7 +253,7 @@ export async function PUT(
     if (rolAccrualAdjustRaw !== null) data.rolAccrualAdjust = rAdj;
 
     await prisma.leaveBalance.upsert({
-      where: { employeeId_year: { employeeId: id, year: currentYear } },
+      where: { tenantId_employeeId_year: { tenantId: getTenantId(), employeeId: id, year: currentYear } },
       create: {
         employeeId: id,
         year: currentYear,
@@ -313,7 +313,7 @@ export async function DELETE(
 
   const { id } = await params;
 
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { id },
     select: { name: true, displayName: true },
   });

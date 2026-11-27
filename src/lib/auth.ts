@@ -1,9 +1,12 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
-import { prisma } from "./db";
+import { getUnscopedPrisma } from "./db";
+import { DEFAULT_TENANT_ID } from "./tenant-context";
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+type TenantRole = "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER" | null;
+
+export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
   trustHost: true,
   providers: [
     Credentials({
@@ -14,29 +17,31 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
-        const user = await prisma.user.findUnique({
+        const prisma = getUnscopedPrisma();
+        const user = await prisma.user.findFirst({
           where: { email: credentials.email as string },
         });
-
         if (!user) return null;
 
-        const isValid = await compare(
-          credentials.password as string,
-          user.passwordHash
-        );
-
+        const isValid = await compare(credentials.password as string, user.passwordHash);
         if (!isValid) return null;
 
-        // Includiamo role, active, employeeId nel token JWT.
-        // Prisma User.role è String per schema, ma il dominio è chiuso
-        // (ADMIN | EMPLOYEE) — il default schema garantisce solo questi valori.
+        const memberships = await prisma.tenantMembership.findMany({
+          where: { userId: user.id, active: true },
+          select: { tenantId: true, role: true, employeeId: true },
+        });
+        const membership = memberships.find((item) => item.tenantId === DEFAULT_TENANT_ID) ?? memberships[0] ?? null;
+
         return {
           id: user.id,
           email: user.email,
           name: user.name,
           role: user.role === "ADMIN" ? "ADMIN" : "EMPLOYEE",
           active: user.active,
-          employeeId: user.employeeId,
+          employeeId: membership?.employeeId ?? user.employeeId,
+          activeTenantId: membership?.tenantId ?? DEFAULT_TENANT_ID,
+          tenantRole: (membership?.role as TenantRole | undefined) ?? null,
+          platformRole: user.platformRole === "ROOT" ? "ROOT" : "USER",
         };
       },
     }),
@@ -46,12 +51,20 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   session: { strategy: "jwt" },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      if (trigger === "update" && session?.activeTenantId) {
+        token.activeTenantId = session.activeTenantId;
+        token.tenantRole = session.tenantRole;
+        token.employeeId = session.employeeId;
+      }
       if (user) {
         token.id = user.id;
         token.role = user.role;
         token.active = user.active;
         token.employeeId = user.employeeId;
+        token.activeTenantId = user.activeTenantId;
+        token.tenantRole = user.tenantRole;
+        token.platformRole = user.platformRole;
       }
       return token;
     },
@@ -61,6 +74,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         session.user.role = token.role;
         session.user.active = token.active;
         session.user.employeeId = token.employeeId;
+        session.user.activeTenantId = token.activeTenantId;
+        session.user.tenantRole = token.tenantRole;
+        session.user.platformRole = token.platformRole;
       }
       return session;
     },

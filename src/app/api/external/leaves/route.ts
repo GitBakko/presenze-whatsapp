@@ -44,13 +44,13 @@ export async function POST(request: NextRequest) {
   // Find employee — precedence: employeeId > payrollId > employeeEmail > employeeName (unique match required)
   let employee = null;
   if (employeeId) {
-    employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+    employee = await prisma.employee.findFirst({ where: { id: employeeId } });
   }
   if (!employee && payrollId) {
-    employee = await prisma.employee.findUnique({ where: { payrollId } });
+    employee = await prisma.employee.findFirst({ where: { payrollId } });
   }
   if (!employee && employeeEmail) {
-    employee = await prisma.employee.findUnique({ where: { email: employeeEmail } });
+    employee = await prisma.employee.findFirst({ where: { email: employeeEmail } });
   }
   if (!employee && employeeName) {
     const matches = await prisma.employee.findMany({

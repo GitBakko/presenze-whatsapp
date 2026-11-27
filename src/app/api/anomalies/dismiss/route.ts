@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Check employee exists
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+  const employee = await prisma.employee.findFirst({ where: { id: employeeId } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }

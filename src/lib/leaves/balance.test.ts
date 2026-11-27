@@ -3,8 +3,8 @@ import {
   computeLeaveBalanceFromData,
   remainingAccrualMonths,
   projectYearEndResidual,
-  parsePayrollMonthLabel,
 } from "./balance";
+import { parsePayrollMonthLabel } from "./balance-service";
 
 type ScheduleRow = {
   dayOfWeek: number;

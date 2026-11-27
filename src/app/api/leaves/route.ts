@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
     const body = parsed.data;
     const isAdmin = authResult.role === "ADMIN";
 
-    const employee = await prisma.employee.findUnique({ where: { id: body.employeeId } });
+    const employee = await prisma.employee.findFirst({ where: { id: body.employeeId } });
     if (!employee) {
       return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
     }

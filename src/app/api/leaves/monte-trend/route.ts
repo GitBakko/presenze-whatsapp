@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { computeMonteTrend, type MonteTrendEmployeeInput } from "@/lib/leaves/monte-trend";
-import { getPayrollCutoffEnd } from "@/lib/leaves";
+import { getPayrollCutoffEnd } from "@/lib/leaves/balance-service";
 
 /**
  * GET /api/leaves/monte-trend

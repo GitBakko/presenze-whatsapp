@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Toaster } from "sonner";
+import { useRouter } from "next/navigation";
+import { Toaster, toast } from "sonner";
 import { Sidebar } from "./Sidebar";
 import { Menu, PanelLeftClose, LogOut, User, ChevronDown } from "lucide-react";
 import { NotificationsProvider } from "./NotificationsProvider";
@@ -13,14 +14,27 @@ import { ConfirmProvider } from "./ConfirmProvider";
 import { getInitials } from "@/lib/avatar-utils";
 import { StatusBadge } from "@/components/StatusBadge";
 
+type TenantOption = { id: string; slug: string; name: string; role: string };
+
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
+  const router = useRouter();
+  const [tenants, setTenants] = useState<TenantOption[]>([]);
+  const [switchingTenant, setSwitchingTenant] = useState(false);
 
   useEffect(() => {
     setSidebarOpen(window.innerWidth >= 1024);
   }, []);
 
+  useEffect(() => {
+    fetch("/api/tenant")
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data: TenantOption[]) => setTenants(data))
+      .catch(() => setTenants([]));
+  }, []);
+
+  const activeTenantId = session?.user?.activeTenantId ?? "ePartner";
   const userName = session?.user?.name ?? "Utente";
   const userEmail = session?.user?.email ?? "";
   const userRole = session?.user?.role ?? "EMPLOYEE";
@@ -47,6 +61,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [userMenuOpen]);
+
+  const switchTenant = async (tenantId: string) => {
+    if (tenantId === activeTenantId) return;
+    setSwitchingTenant(true);
+    try {
+      const response = await fetch("/api/tenant/switch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenantId }),
+      });
+      if (!response.ok) {
+        toast.error("Impossibile cambiare tenant");
+        return;
+      }
+      await updateSession();
+      router.refresh();
+    } finally {
+      setSwitchingTenant(false);
+    }
+  };
 
   return (
     <ConfirmProvider>
@@ -89,6 +123,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               </button>
 
               <div className="flex items-center gap-2">
+                {tenants.length > 1 && (
+                  <label className="flex items-center gap-2 text-xs text-on-surface-variant">
+                    <span className="hidden sm:inline">Tenant</span>
+                    <select
+                      aria-label="Tenant attivo"
+                      value={activeTenantId}
+                      disabled={switchingTenant}
+                      onChange={(event) => switchTenant(event.target.value)}
+                      className="min-h-11 rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-2 text-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      {tenants.map((tenant) => (
+                        <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 {userRole === "ADMIN" && <NotificationBell />}
 
                 <div ref={menuRef} className="relative">

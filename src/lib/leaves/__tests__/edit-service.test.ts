@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("../../db", () => {
-  const db = {
-    leaveRequest: {
+  const leaveRequest = {
       findUnique: vi.fn(),
       update: vi.fn(),
-    },
+    };
+  const db = {
+    leaveRequest: { ...leaveRequest, findFirst: leaveRequest.findUnique },
     leaveRequestEdit: { create: vi.fn() },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
   };

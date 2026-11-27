@@ -9,11 +9,11 @@ import { leaveCancellationNotification } from "@/lib/mail-templates";
 import { notificationsBus } from "@/lib/notifications-bus";
 import {
   computeLeaveBalanceFromData,
-  getPayrollCutoffEnd,
   projectYearEndResidual,
   monthlyVacationAccrual,
   monthlyRolAccrual,
 } from "@/lib/leaves/balance";
+import { getPayrollCutoffEnd } from "@/lib/leaves/balance-service";
 import { computePool } from "@/lib/leaves/amortization";
 import { computeMonteTrend, MONTE_DAILY_DIVISOR, type MonteTrendEmployeeInput } from "@/lib/leaves/monte-trend";
 import { CONTRACT_DAILY_HOURS } from "@/lib/employees/schedule-fallback";

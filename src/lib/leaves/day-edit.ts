@@ -203,7 +203,7 @@ export async function applyDayLeaveOp(input: DayLeaveOpInput): Promise<DayLeaveO
     // 1. Detach the day from the target leave (removeDay / editDay).
     if (op === "removeDay" || op === "editDay") {
       if (!leaveId) throw new DayLeaveError("BAD_REQUEST", "leaveId richiesto");
-      const leave = (await tx.leaveRequest.findUnique({ where: { id: leaveId } })) as LeaveRow | null;
+      const leave = (await tx.leaveRequest.findFirst({ where: { id: leaveId } })) as LeaveRow | null;
       if (!leave) throw new DayLeaveError("NOT_FOUND", "Richiesta non trovata");
       if (leave.employeeId !== employeeId) throw new DayLeaveError("BAD_REQUEST", "Dipendente non corrisponde");
       if (leave.status === "REJECTED") throw new DayLeaveError("EDIT_NOT_ALLOWED_REJECTED", "Richiesta rifiutata non modificabile");

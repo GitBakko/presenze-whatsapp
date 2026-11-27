@@ -21,6 +21,9 @@ export interface WsAuthUser {
   role: "ADMIN" | "EMPLOYEE";
   active: boolean;
   employeeId: string | null;
+  activeTenantId: string;
+  tenantRole: "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER" | null;
+  platformRole: "USER" | "ROOT";
 }
 
 const SECRET = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
@@ -70,7 +73,10 @@ export async function authenticateWsRequest(
       const active = (token.active as boolean) ?? false;
       const employeeId = (token.employeeId as string | null) ?? null;
       if (!id || !active) return null;
-      return { id, role, active, employeeId };
+      const activeTenantId = (token.activeTenantId as string) || "ePartner";
+      const tenantRole = (token.tenantRole as WsAuthUser["tenantRole"]) ?? null;
+      const platformRole = (token.platformRole as WsAuthUser["platformRole"]) || "USER";
+      return { id, role, active, employeeId, activeTenantId, tenantRole, platformRole };
     } catch {
       continue;
     }

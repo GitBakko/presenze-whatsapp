@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
 import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
+import { prisma, getTenantId } from "@/lib/db";
 import { todayRome } from "@/lib/tz";
 import { recomputeAmortization } from "@/lib/leaves/amortization-service";
 import { LEAVE_TYPES, type LeaveType } from "@/lib/leaves";
@@ -28,7 +28,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (denied) return denied;
 
   const { id } = await params;
-  const leave = await prisma.leaveRequest.findUnique({ where: { id }, include: { employee: true } });
+  const leave = await prisma.leaveRequest.findFirst({ where: { id }, include: { employee: true } });
   if (!leave) {
     return NextResponse.json({ error: "Richiesta non trovata" }, { status: 404 });
   }
@@ -42,7 +42,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const session = await auth();
   await prisma.$transaction([
     prisma.leavePredictorExclusion.upsert({
-      where: { employeeId_date: { employeeId: leave.employeeId, date: leave.startDate } },
+      where: { tenantId_employeeId_date: { tenantId: getTenantId(), employeeId: leave.employeeId, date: leave.startDate } },
       create: { employeeId: leave.employeeId, date: leave.startDate, createdById: session?.user?.id ?? null },
       update: {},
     }),

@@ -27,7 +27,7 @@
  */
 
 import { createHash } from "crypto";
-import { prisma } from "./db";
+import { prisma, getTenantId, getUnscopedPrisma, runWithTenant } from "./db";
 import { parseLeaveDates, detectLeaveTypeFromSubject } from "./leaves/validation";
 import { checkOverlap, supersedePredictorLeaves } from "./leaves/overlap";
 import { todayRome } from "./tz";
@@ -153,20 +153,27 @@ export async function runOnce(): Promise<IngestStats> {
   const messages = await listUnreadInFolder(folderId, MAX_PER_CYCLE);
   if (messages.length === 0) return stats;
 
-  for (const msg of messages) {
-    stats.scanned++;
-    try {
-      await processOne(msg, stats);
-    } catch (err) {
-      stats.internalError++;
-      logger.error({ worker: WORKER, msgId: msg.id, err: String(err) }, "processOne failed");
-      // Marca come letta comunque per evitare loop su mail problematica
-      try {
-        await markMessageRead(msg.id);
-      } catch {
-        // ignore
+  const tenants = await getUnscopedPrisma().tenant.findMany({
+    where: { status: "ACTIVE" },
+    select: { id: true },
+  });
+  for (const tenant of tenants) {
+    await runWithTenant(tenant.id, async () => {
+      for (const msg of messages) {
+        stats.scanned++;
+        try {
+          await processOne(msg, stats);
+        } catch (err) {
+          stats.internalError++;
+          logger.error({ worker: WORKER, msgId: msg.id, err: String(err) }, "processOne failed");
+          try {
+            await markMessageRead(msg.id);
+          } catch {
+            // ignore
+          }
+        }
       }
-    }
+    });
   }
 
   logger.info({ worker: WORKER, ...stats }, "cycle done");
@@ -180,7 +187,7 @@ async function processOne(msg: GraphMessage, stats: IngestStats) {
   const fromName = msg.from?.emailAddress?.name || "";
 
   // 1. Idempotency: gia' processata?
-  const existingLog = await prisma.emailIngestLog.findUnique({
+  const existingLog = await prisma.emailIngestLog.findFirst({
     where: { messageId },
   });
   if (existingLog) {
@@ -199,7 +206,7 @@ async function processOne(msg: GraphMessage, stats: IngestStats) {
   }
 
   // 3. Lookup employee per mittente
-  const employee = await prisma.employee.findUnique({ where: { email: fromAddr } });
+  const employee = await prisma.employee.findFirst({ where: { email: fromAddr } });
   if (!employee) {
     stats.unknownSender++;
     await logIngest(messageId, fromAddr, subject, "UNKNOWN_SENDER", null, null);
@@ -364,7 +371,7 @@ async function logIngest(
 ) {
   try {
     await prisma.emailIngestLog.upsert({
-      where: { messageId },
+      where: { tenantId_messageId: { tenantId: getTenantId(), messageId } },
       create: {
         messageId,
         fromAddress,

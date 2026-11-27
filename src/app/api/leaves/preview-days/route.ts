@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "INVALID_RANGE" }, { status: 400 });
   }
 
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { id: employeeId },
     include: { schedule: true },
   });

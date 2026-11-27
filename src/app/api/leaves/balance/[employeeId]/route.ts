@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAuthAny, isAuthUser, resolveEmployeeId } from "@/lib/auth-guard";
-import { computeLeaveBalance } from "@/lib/leaves";
+import { computeLeaveBalance } from "@/lib/leaves/balance-service";
 
 export async function GET(
   _request: NextRequest,

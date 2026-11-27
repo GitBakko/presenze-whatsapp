@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma, getTenantId } from "./db";
 import { sendMail } from "./mail-send";
 import { newPendingLeaveNotification, leaveEditedNotification } from "./mail-templates";
 import { LEAVE_TYPES } from "./leaves";
@@ -18,10 +18,16 @@ export async function notifyAdminsOfPendingLeave(leave: {
 
   // 1. Email to opted-in admins
   try {
-    const admins = await prisma.user.findMany({
-      where: { role: "ADMIN", active: true, receiveLeaveNotifications: true },
-      select: { email: true },
+    const memberships = await prisma.tenantMembership.findMany({
+      where: {
+        tenantId: getTenantId(),
+        role: { in: ["OWNER", "ADMIN"] },
+        active: true,
+        user: { active: true, receiveLeaveNotifications: true },
+      },
+      include: { user: { select: { email: true } } },
     });
+    const admins = memberships.map((membership) => membership.user);
 
     const template = newPendingLeaveNotification({
       employeeName: leave.employeeName,

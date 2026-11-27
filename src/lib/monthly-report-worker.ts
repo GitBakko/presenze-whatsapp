@@ -1,4 +1,4 @@
-import { prisma } from "./db";
+import { prisma, getTenantId, getUnscopedPrisma, runWithTenant } from "./db";
 import { sendMail } from "./mail-send";
 import { monthlyReportEmail } from "./mail-templates";
 import { buildPresenzeMonthData, generatePresenzeXlsx, presenzeFilename } from "./excel-presenze";
@@ -20,13 +20,13 @@ let _timer: ReturnType<typeof setTimeout> | null = null;
 let _retryScheduled = false;
 
 async function getSetting(key: string): Promise<string | null> {
-  const row = await prisma.appSetting.findUnique({ where: { key } });
+  const row = await prisma.appSetting.findFirst({ where: { key } });
   return row?.value ?? null;
 }
 
 async function setSetting(key: string, value: string): Promise<void> {
   await prisma.appSetting.upsert({
-    where: { key },
+    where: { tenantId_key: { tenantId: getTenantId(), key } },
     create: { key, value },
     update: { value },
   });
@@ -45,10 +45,16 @@ async function generateAndSend(): Promise<number> {
   const buf = await generatePresenzeXlsx(data);
   const base64 = Buffer.from(buf).toString("base64");
 
-  const admins = await prisma.user.findMany({
-    where: { role: "ADMIN", active: true, receiveMonthlyReport: true },
-    select: { email: true, name: true },
+  const memberships = await prisma.tenantMembership.findMany({
+    where: {
+      tenantId: getTenantId(),
+      role: { in: ["OWNER", "ADMIN"] },
+      active: true,
+      user: { active: true, receiveMonthlyReport: true },
+    },
+    include: { user: { select: { email: true, name: true } } },
   });
+  const admins = memberships.map((membership) => membership.user);
 
   const template = monthlyReportEmail({ monthLabel, filename });
   let sentCount = 0;
@@ -78,7 +84,7 @@ async function generateAndSend(): Promise<number> {
   return sentCount;
 }
 
-async function runCheck(): Promise<void> {
+async function runCheckForTenant(): Promise<void> {
   const started = Date.now();
   try {
     const enabled = await getSetting("monthlyReportEnabled");
@@ -182,6 +188,16 @@ async function runCheck(): Promise<void> {
         );
       }, CHECK_INTERVAL_MS);
     }
+  }
+}
+
+async function runCheck(): Promise<void> {
+  const tenants = await getUnscopedPrisma().tenant.findMany({
+    where: { status: "ACTIVE" },
+    select: { id: true },
+  });
+  for (const tenant of tenants) {
+    await runWithTenant(tenant.id, runCheckForTenant);
   }
 }
 

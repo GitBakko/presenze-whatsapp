@@ -1,5 +1,8 @@
 import type { DefaultSession } from "next-auth";
 
+type TenantRole = "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER" | null;
+type PlatformRole = "USER" | "ROOT";
+
 declare module "next-auth" {
   interface User {
     id: string;
@@ -8,6 +11,9 @@ declare module "next-auth" {
     role: "ADMIN" | "EMPLOYEE";
     active: boolean;
     employeeId: string | null;
+    activeTenantId: string;
+    tenantRole: TenantRole;
+    platformRole: PlatformRole;
   }
 
   interface Session {
@@ -18,6 +24,9 @@ declare module "next-auth" {
       role: "ADMIN" | "EMPLOYEE";
       active: boolean;
       employeeId: string | null;
+      activeTenantId: string;
+      tenantRole: TenantRole;
+      platformRole: PlatformRole;
     } & DefaultSession["user"];
   }
 }
@@ -28,5 +37,8 @@ declare module "next-auth/jwt" {
     role: "ADMIN" | "EMPLOYEE";
     active: boolean;
     employeeId: string | null;
+    activeTenantId: string;
+    tenantRole: TenantRole;
+    platformRole: PlatformRole;
   }
 }

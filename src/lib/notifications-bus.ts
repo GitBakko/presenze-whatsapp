@@ -16,6 +16,8 @@
  * target di questa applicazione e' LAN single-server.
  */
 
+import { getTenantId } from "./tenant-context-core";
+
 export type NotificationAction =
   | "ENTRY"
   | "EXIT"
@@ -46,6 +48,7 @@ export const EMPLOYEE_SELF_ACTIONS: ReadonlySet<NotificationAction> = new Set<No
 export interface NotificationEvent {
   id: string;          // unique, monotonically increasing
   ts: number;          // epoch ms
+  tenantId: string;
   employeeId: string;
   employeeName: string;
   action: NotificationAction;
@@ -76,9 +79,10 @@ class NotificationsBus {
   private nextEventId = 1;
   private buffer: NotificationEvent[] = [];
 
-  publish(input: Omit<NotificationEvent, "id" | "ts">): NotificationEvent {
+  publish(input: Omit<NotificationEvent, "id" | "ts" | "tenantId"> & { tenantId?: string }): NotificationEvent {
     const evt: NotificationEvent = {
       ...input,
+      tenantId: input.tenantId ?? getTenantId(),
       id: String(this.nextEventId++),
       ts: Date.now(),
     };

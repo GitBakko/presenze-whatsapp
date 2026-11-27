@@ -1,6 +1,6 @@
 import { prisma } from "./db";
 import type { DailyStats } from "./calculator";
-import { getLeaveForDate } from "./leaves";
+import { getLeaveForDate } from "./leaves/balance-service";
 import { isTerminatedOnDate } from "./employees/termination";
 
 /**

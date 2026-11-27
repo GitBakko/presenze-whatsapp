@@ -15,7 +15,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (denied) return denied;
 
   const { id } = await params;
-  const leave = await prisma.leaveRequest.findUnique({ where: { id } });
+  const leave = await prisma.leaveRequest.findFirst({ where: { id } });
   if (!leave) {
     return NextResponse.json({ error: "Richiesta non trovata" }, { status: 404 });
   }

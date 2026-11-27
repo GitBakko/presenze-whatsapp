@@ -7,7 +7,8 @@ import {
   type EmployeeScheduleDay,
 } from "@/lib/calculator";
 import { checkAuthAny, isAuthUser, resolveEmployeeId } from "@/lib/auth-guard";
-import { computeLeaveBalanceFromData, getPayrollCutoffEnd } from "@/lib/leaves";
+import { computeLeaveBalanceFromData } from "@/lib/leaves/balance";
+import { getPayrollCutoffEnd } from "@/lib/leaves/balance-service";
 import { computeMonteTrend, type MonteTrendEmployeeInput } from "@/lib/leaves/monte-trend";
 import { isActiveOn } from "@/lib/employees/active";
 import { isNonWorkingDay, getNonWorkingDayLabel } from "@/lib/holidays-it";

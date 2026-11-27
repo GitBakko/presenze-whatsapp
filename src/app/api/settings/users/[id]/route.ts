@@ -10,7 +10,7 @@ export async function GET(
   if (denied) return denied;
   const { id } = await params;
 
-  const user = await prisma.user.findUnique({
+  const user = await prisma.user.findFirst({
     where: { id },
     include: { employee: { select: { id: true, name: true, displayName: true } } },
   });
@@ -38,7 +38,7 @@ export async function PUT(
   if (denied) return denied;
   const { id } = await params;
 
-  const user = await prisma.user.findUnique({ where: { id } });
+  const user = await prisma.user.findFirst({ where: { id } });
   if (!user) return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
 
   const body = await request.json();
@@ -62,7 +62,7 @@ export async function PUT(
   if ("employeeId" in body) {
     const newEmpId = body.employeeId as string | null;
     if (newEmpId) {
-      const emp = await prisma.employee.findUnique({ where: { id: newEmpId } });
+      const emp = await prisma.employee.findFirst({ where: { id: newEmpId } });
       if (!emp) return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
       const linked = await prisma.user.findFirst({ where: { employeeId: newEmpId, id: { not: id } } });
       if (linked) return NextResponse.json({ error: `Dipendente già associato a ${linked.name}` }, { status: 409 });

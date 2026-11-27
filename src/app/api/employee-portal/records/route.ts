@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
   const { employeeId } = auth;
 
   // Employee
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { id: employeeId },
     include: { schedule: true },
   });

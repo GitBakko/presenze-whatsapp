@@ -2,14 +2,10 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { POST } from "./route";
 import { _resetBucketsForTest } from "@/lib/rate-limit";
 
-vi.mock("@/lib/db", () => ({
-  prisma: {
-    user: {
-      findUnique: vi.fn(),
-      create: vi.fn(),
-    },
-  },
-}));
+vi.mock("@/lib/db", () => {
+  const user = { findUnique: vi.fn(), create: vi.fn() };
+  return { prisma: { user: { ...user, findFirst: user.findUnique } } };
+});
 
 import { prisma } from "@/lib/db";
 

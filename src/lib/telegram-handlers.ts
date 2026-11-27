@@ -19,7 +19,7 @@ import { hmToMinutes } from "@/lib/date-utils";
  * classifier (riuso quello del kiosk), il debounce e' lo stesso (10s).
  */
 
-import { prisma } from "./db";
+import { prisma, getTenantId } from "./db";
 import { Prisma } from "@prisma/client";
 import { todayRome, nowRomeHHMM, dowRome } from "./tz";
 import { decideAction, type KioskAction } from "./kiosk-classifier";
@@ -70,7 +70,7 @@ async function resolveEmployee(message: TelegramMessage) {
   const chat = message.chat;
   const chatIdStr = String(chat.id);
 
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { telegramChatId: chatIdStr },
   });
 
@@ -79,7 +79,7 @@ async function resolveEmployee(message: TelegramMessage) {
   // Upsert nella lista dei chat non riconosciuti per review admin
   try {
     await prisma.unrecognizedTelegramChat.upsert({
-      where: { chatId: chatIdStr },
+      where: { tenantId_chatId: { tenantId: getTenantId(), chatId: chatIdStr } },
       create: {
         chatId: chatIdStr,
         username: chat.username ?? message.from?.username ?? null,
@@ -231,8 +231,8 @@ const handleStato: CommandHandler = async (ctx) => {
   // Riusa il classifier per dedurre lo stato attuale
   const lastRecord = records[records.length - 1];
   const dayOfWeek = dowRome();
-  const schedule = await prisma.employeeSchedule.findUnique({
-    where: { employeeId_dayOfWeek: { employeeId: ctx.employee.id, dayOfWeek } },
+  const schedule = await prisma.employeeSchedule.findFirst({
+    where: { tenantId: getTenantId(), employeeId: ctx.employee.id, dayOfWeek },
   });
   const nextAction = decideAction({
     last: { type: lastRecord.type },
@@ -614,8 +614,8 @@ async function recalcAnomaliesForDay(employee: EmployeeRow, date: string) {
     })),
   };
   const dayOfWeek = dowRome();
-  const schedule = await prisma.employeeSchedule.findUnique({
-    where: { employeeId_dayOfWeek: { employeeId: employee.id, dayOfWeek } },
+  const schedule = await prisma.employeeSchedule.findFirst({
+    where: { tenantId: getTenantId(), employeeId: employee.id, dayOfWeek },
   });
   const empScheduleDay: EmployeeScheduleDay | null = schedule
     ? {

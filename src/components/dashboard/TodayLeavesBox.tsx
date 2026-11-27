@@ -2,7 +2,7 @@ import { CalendarCheck } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getInitials } from "@/lib/avatar-utils";
 import { formatLeaveDetail } from "@/lib/leave-format";
-import { LEAVE_TYPES } from "@/lib/leaves";
+import { LEAVE_TYPES } from "@/lib/leaves/balance";
 import type { LeaveListItem } from "@/types/dashboard";
 
 function leaveKind(type: string): "info" | "warning" | "neutral" {

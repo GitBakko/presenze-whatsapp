@@ -12,7 +12,8 @@
  *   4. records a LeavePredictorRun for observability.
  */
 import { prisma } from "../db";
-import { computeLeaveBalanceFromData, projectYearEndResidual, getPayrollCutoffEnd } from "./balance";
+import { computeLeaveBalanceFromData, projectYearEndResidual } from "./balance";
+import { getPayrollCutoffEnd } from "./balance-service";
 import { computePool, planAmortization, type EmployeeAmortInput, type PlannedDay } from "./amortization";
 
 function pad2(n: number): string {

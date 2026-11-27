@@ -2,7 +2,7 @@
 
 ## Progetto
 
-Presenze HR è un'applicazione italiana per timbrature, anomalie, ferie/ROL e report payroll. È single-tenant e gira su un singolo Windows Server con IIS/ARR e NSSM, non in ambiente serverless.
+Presenze HR è un'applicazione italiana multi-tenant per timbrature, anomalie, ferie/ROL e report payroll. Gira su un singolo Windows Server con IIS/ARR e NSSM, non in ambiente serverless. L'isolamento tra tenant è obbligatorio: root agisce solo in un tenant esplicito.
 
 Stack: Next.js 16 App Router, React 19, TypeScript strict, Prisma 6, SQL Server, NextAuth v5, Tailwind 4, ExcelJS, Recharts e Vitest. Il servizio NFC in `tools/PresenzeNfcService` usa C# e .NET Framework 4.8.
 
@@ -74,7 +74,9 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 
 - `src/middleware.ts` verifica sessione/account attivo e CSRF same-origin, ma non sostituisce l'autorizzazione della route.
 - Ogni API deve scegliere esplicitamente il proprio controllo: `checkAuth()` per admin, `checkAuthAny()` per utenti attivi, `resolveEmployeeId()` per limitare i dati del dipendente.
-- Le integrazioni machine usano Bearer token: `ApiKey` globale per kiosk/external ed `EmployeeApiKey` per il portale dipendente.
+- `src/lib/tenant-context.ts` e il proxy in `src/lib/db.ts` applicano `tenantId` a query e scritture. Non aggiungere modelli tenant senza campo e relazione `tenantId`; usare chiavi uniche composite e indici filtrati per campi opzionali.
+- Le integrazioni machine usano Bearer token: `ApiKey` per kiosk/external ed `EmployeeApiKey` per il portale dipendente, entrambe tenant-scoped e associate al contesto del tenant.
+- Root può operare cross-tenant solo selezionando esplicitamente un tenant; non è un bypass ai filtri ORM.
 - Le route pubbliche nel matcher devono avere un meccanismo di autenticazione specifico.
 - Validare input ai confini e preservare gli shape di risposta esistenti, salvo cambio richiesto.
 - Non loggare secret, token, API key, documenti payroll o dati HR non necessari.

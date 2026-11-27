@@ -10,7 +10,7 @@ export async function GET(
   if (denied) return denied;
 
   const { id } = await params;
-  const item = await prisma.payrollImport.findUnique({
+  const item = await prisma.payrollImport.findFirst({
     where: { id },
     include: { user: { select: { name: true, email: true } } },
   });

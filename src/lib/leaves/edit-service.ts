@@ -29,7 +29,7 @@ export async function editLeaveRequest(
   input: EditLeaveInput
 ): Promise<EditResult> {
   return prisma.$transaction(async (tx) => {
-    const current = await tx.leaveRequest.findUnique({ where: { id: leaveId } });
+    const current = await tx.leaveRequest.findFirst({ where: { id: leaveId } });
     if (!current) throw new LeaveEditError("NOT_FOUND", `Leave ${leaveId} not found`);
 
     if (current.status === "REJECTED") {

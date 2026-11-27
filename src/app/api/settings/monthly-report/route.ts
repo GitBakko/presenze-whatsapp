@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
-import { prisma } from "@/lib/db";
+import { prisma, getTenantId } from "@/lib/db";
 
 export async function GET() {
   const denied = await checkAuth();
   if (denied) return denied;
 
-  const dayRow = await prisma.appSetting.findUnique({ where: { key: "monthlyReportDay" } });
-  const enabledRow = await prisma.appSetting.findUnique({ where: { key: "monthlyReportEnabled" } });
+  const dayRow = await prisma.appSetting.findFirst({ where: { key: "monthlyReportDay" } });
+  const enabledRow = await prisma.appSetting.findFirst({ where: { key: "monthlyReportEnabled" } });
 
   return NextResponse.json({
     day: dayRow ? parseInt(dayRow.value, 10) : 5,
@@ -27,7 +27,7 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: "Giorno non valido (1-28)" }, { status: 400 });
     }
     await prisma.appSetting.upsert({
-      where: { key: "monthlyReportDay" },
+      where: { tenantId_key: { tenantId: getTenantId(), key: "monthlyReportDay" } },
       create: { key: "monthlyReportDay", value: String(day) },
       update: { value: String(day) },
     });
@@ -35,7 +35,7 @@ export async function PUT(request: NextRequest) {
 
   if (typeof enabled === "boolean") {
     await prisma.appSetting.upsert({
-      where: { key: "monthlyReportEnabled" },
+      where: { tenantId_key: { tenantId: getTenantId(), key: "monthlyReportEnabled" } },
       create: { key: "monthlyReportEnabled", value: String(enabled) },
       update: { value: String(enabled) },
     });

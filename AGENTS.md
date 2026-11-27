@@ -81,8 +81,8 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 
 ## Database
 
-- Non usare `prisma migrate`: il progetto sincronizza SQLite con `db:push` e non versiona migrations.
-- Non eseguire `db:push` senza richiesta esplicita e senza target di sviluppo confermato.
+- Usare `npm run db:migrate:dev` per creare migration in sviluppo e `npm run db:migrate:deploy` per applicarle in CI/staging/produzione. Le migration in `prisma/migrations/` sono versionate.
+- Non usare `db:push` per modifiche schema ordinarie; è consentito solo per provisioning iniziale esplicito.
 - Dopo una modifica autorizzata a `prisma/schema.prisma`, seguire `.agents/skills/hr-schema-change/SKILL.md` ed eseguire `npm run db:generate`.
 - Non usare database o snapshot di produzione per sviluppo e test. Non inviare database, fixture payroll o upload a servizi esterni.
 
@@ -93,7 +93,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 - Non rinominare o spostare manualmente `E:\www\hr`: la pubblicazione usa `deploy/publish-server.ps1`.
 - `iis/`, `public/uploads/`, `logs/` e l'eventuale `.env` devono essere preservati durante lo swap.
 - Non modificare la configurazione globale IIS o altri siti sul server.
-- Non eseguire `db:push` sulla produzione senza runbook, backup e autorizzazione esplicita.
+- Non eseguire `db:migrate:deploy` sulla produzione senza runbook, backup e autorizzazione esplicita.
 
 ## File locali e segreti
 

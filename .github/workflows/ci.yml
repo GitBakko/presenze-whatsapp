@@ -81,5 +81,5 @@ jobs:
 
       - run: npm ci
       - run: npm run db:generate
-      - run: npx prisma db push
+      - run: npm run db:migrate:deploy
       - run: npm run build

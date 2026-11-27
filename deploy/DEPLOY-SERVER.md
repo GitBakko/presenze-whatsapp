@@ -80,11 +80,11 @@ Per il primo database vuoto, dalla sessione PowerShell amministrativa:
 
 ```powershell
 $env:DATABASE_URL = 'file:E:/HR/data/prod.db'
-npx -y prisma@6.19.2 db push --schema='E:\www\hr\prisma\schema.prisma'
+npx -y prisma@6.19.2 migrate deploy --schema='E:\www\hr\prisma\schema.prisma'
 Test-Path E:\HR\data\prod.db
 ```
 
-Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` senza avere verificato target e backup.
+Per un database esistente già allineato ma privo di storico migration, registrare prima la baseline con `prisma migrate resolve --applied <baseline-name>`. Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` o `migrate deploy` senza avere verificato target e backup.
 
 ## 5. Servizio NSSM
 

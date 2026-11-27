@@ -102,7 +102,7 @@ cp .env.example .env
 # Modifica .env con i tuoi valori (vedi sotto)
 
 # Inizializza il database di sviluppo
-npm run db:push
+npm run db:migrate:deploy
 npm run db:generate
 
 # Avvia in sviluppo
@@ -213,7 +213,9 @@ npm test             # Test Vitest
 npm run build        # Build di produzione standalone
 npm run check        # Lint + typecheck + test + build
 npm start            # Avvia server produzione
-npm run db:push      # Applica schema Prisma al DB (solo target autorizzato)
+npm run db:migrate:dev    # Crea una nuova migration in sviluppo
+npm run db:migrate:deploy # Applica le migration al target autorizzato
+npm run db:migrate:status # Mostra lo stato delle migration
 npm run db:studio    # Apri Prisma Studio (GUI database)
 npm run db:generate  # Rigenera Prisma Client
 ```

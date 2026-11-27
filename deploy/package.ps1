@@ -51,6 +51,9 @@ Copy-Item -Recurse '.\.next\static\*' "$stage\.next\static"
 Copy-Item -Recurse '.\public' "$stage\public"
 New-Item -ItemType Directory -Path "$stage\prisma" -Force | Out-Null
 Copy-Item '.\prisma\schema.prisma' "$stage\prisma\schema.prisma"
+if (Test-Path '.\prisma\migrations') {
+  Copy-Item -Recurse '.\prisma\migrations' "$stage\prisma\migrations" -Force
+}
 Copy-Item '.\deploy\env.production.template' "$stage\.env.template"
 
 # Script operativi server: publish-server.ps1 sposta E:\www\hr nel backup datato

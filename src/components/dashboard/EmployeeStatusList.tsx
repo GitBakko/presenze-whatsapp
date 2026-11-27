@@ -56,7 +56,7 @@ export function EmployeeStatusList({
                     className="h-7 w-7 shrink-0 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container text-[10px] font-bold text-on-primary-container">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container text-xs font-semibold text-on-primary-container">
                     {initials}
                   </div>
                 )}
@@ -65,7 +65,7 @@ export function EmployeeStatusList({
                   className={`ml-auto h-2 w-2 shrink-0 rounded-full ${statusInfo.dot}`}
                   aria-label={statusInfo.label}
                 />
-                <span className="shrink-0 text-[10px] text-on-surface-variant">{statusInfo.label}</span>
+                <span className="shrink-0 text-xs text-on-surface-variant">{statusInfo.label}</span>
               </div>
               <p className="mt-1.5 text-xs text-on-surface-variant">
                 {emp.label

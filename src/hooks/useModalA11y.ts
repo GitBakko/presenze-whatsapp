@@ -13,7 +13,7 @@ const FOCUSABLE_SELECTOR = [
  * Accessibility hook for modal dialogs:
  * - Closes on Escape key
  * - Traps Tab / Shift+Tab within the modal container
- * - Focuses the first focusable element on mount
+ * - Focuses the first form field, or the first focusable element, on mount
  * - Restores focus to the previously-focused element on unmount
  */
 export function useModalA11y(
@@ -30,14 +30,15 @@ export function useModalA11y(
   useEffect(() => {
     previouslyFocused.current = document.activeElement;
 
-    // Focus the first focusable element inside the modal
     const modal = modalRef.current;
     if (modal) {
-      const first = modal.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      const firstField = modal.querySelector<HTMLElement>(
+        '[data-autofocus], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled])'
+      );
+      const first = firstField ?? modal.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
       if (first) {
         first.focus();
       } else {
-        // If no focusable child, focus the container itself
         modal.setAttribute("tabindex", "-1");
         modal.focus();
       }

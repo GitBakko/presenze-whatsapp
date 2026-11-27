@@ -225,29 +225,26 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm"
-      onClick={handleClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={handleClose} />
       <div
         ref={modalContentRef}
-        className="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-editorial"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-surface-container-lowest p-6 shadow-elevated"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-leave-title"
-        onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 id="edit-leave-title" className="font-display text-lg font-bold text-primary">
+          <h2 id="edit-leave-title" className="font-display text-lg font-semibold text-primary">
             Modifica richiesta di {request.employeeName}
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Chiudi"
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center text-outline-variant hover:text-on-surface"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -260,10 +257,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
         >
           {/* Type */}
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            <label htmlFor="edit-leave-type" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
               Tipo
             </label>
             <select
+              id="edit-leave-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -279,10 +277,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="edit-leave-start" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                 {isHalfDay ? "Data" : "Data inizio"}
               </label>
               <input
+                id="edit-leave-start"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -291,10 +290,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
             </div>
             {!isHalfDay && (
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                <label htmlFor="edit-leave-end" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                   Data fine
                 </label>
                 <input
+                  id="edit-leave-end"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -325,10 +325,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                  <label htmlFor="edit-leave-from" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                     Dalle
                   </label>
                   <input
+                    id="edit-leave-from"
                     type="time"
                     value={timeFrom}
                     onChange={(e) => {
@@ -343,10 +344,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                  <label htmlFor="edit-leave-to" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                     Alle
                   </label>
                   <input
+                    id="edit-leave-to"
                     type="time"
                     value={timeTo}
                     onChange={(e) => {
@@ -362,10 +364,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                <label htmlFor="edit-leave-hours" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                   Ore totali {timeFrom && timeTo ? "(calcolate)" : ""}
                 </label>
                 <input
+                  id="edit-leave-hours"
                   type="number"
                   step="0.5"
                   min="0.5"
@@ -375,7 +378,7 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
                   className={`w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${timeFrom && timeTo ? "bg-surface-container text-on-surface-variant" : ""}`}
                   placeholder="Es: 2"
                 />
-                <p className="mt-1 text-[11px] text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Specifica &quot;Dalle — Alle&quot; per inserire la fascia oraria esatta, oppure lascia vuoti e inserisci solo le ore totali.
                 </p>
               </div>
@@ -385,10 +388,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
           {/* Sick protocol */}
           {isSick && (
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="edit-leave-protocol" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
                 Protocollo INPS (opzionale)
               </label>
               <input
+                id="edit-leave-protocol"
                 type="text"
                 value={sickProtocol}
                 onChange={(e) => setSickProtocol(e.target.value)}
@@ -400,10 +404,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
 
           {/* Notes */}
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            <label htmlFor="edit-leave-notes" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
               Note (opzionale)
             </label>
             <textarea
+              id="edit-leave-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
@@ -414,10 +419,11 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
 
           {/* Motivo modifica (interno) */}
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+            <label htmlFor="edit-leave-reason" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
               Motivo modifica (interno, opzionale)
             </label>
             <textarea
+              id="edit-leave-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={2}
@@ -446,7 +452,7 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
               <ul className="mt-2 space-y-2 text-sm">
                 {history.map((h) => (
                   <li key={h.id} className="border-l-2 border-outline-variant/50 pl-3">
-                    <div className="text-xs text-outline-variant">
+                    <div className="text-xs text-on-surface-variant">
                       {formatItDate(h.editedAt.slice(0, 10))} — {h.editedBy ?? "Sistema"}
                     </div>
                     <div className="text-on-surface">
@@ -472,9 +478,9 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
             <button
               type="submit"
               disabled={!isDirty || submitting}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {submitting ? "Salvataggio..." : "Salva modifiche"}
+              {submitting ? "Salvataggio…" : "Salva modifiche"}
             </button>
           </div>
         </form>

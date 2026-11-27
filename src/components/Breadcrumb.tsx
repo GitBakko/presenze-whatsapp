@@ -15,7 +15,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
         const isLast = i === items.length - 1;
         return (
           <span key={i} className="flex items-center gap-1.5">
-            {i > 0 && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-outline-variant" />}
+            {i > 0 && <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-on-surface-variant" />}
             {isLast || !item.href ? (
               <span aria-current={isLast ? "page" : undefined} className={isLast ? "font-semibold text-on-surface" : "text-on-surface-variant"}>
                 {item.label}

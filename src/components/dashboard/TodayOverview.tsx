@@ -9,7 +9,7 @@ export function TodayOverview({ data }: { data: DashboardStatsResponse["today"] 
       label: "Presenti oggi",
       value: data.presenti,
       sub: `su ${data.totalEmployees} dipendenti${data.ferie ? ` · ${data.ferie} in ferie` : ""}${data.malattia ? ` · ${data.malattia} malattia` : ""}`,
-      color: "border-success/30 bg-success-container/40",
+      color: "border-y-outline-variant/30 border-r-outline-variant/30 border-l-success bg-surface-container-lowest",
       textColor: "text-success",
       icon: Users,
       iconColor: "text-success",
@@ -18,7 +18,7 @@ export function TodayOverview({ data }: { data: DashboardStatsResponse["today"] 
       label: "Assenti",
       value: data.assenti,
       sub: "senza giustificazione",
-      color: "border-error/30 bg-error-container",
+      color: "border-y-outline-variant/30 border-r-outline-variant/30 border-l-error bg-surface-container-lowest",
       textColor: "text-on-error-container",
       icon: UserX,
       iconColor: "text-error",
@@ -27,7 +27,7 @@ export function TodayOverview({ data }: { data: DashboardStatsResponse["today"] 
       label: "Anomalie da verificare",
       value: data.anomalieAperte,
       sub: "dai giorni precedenti",
-      color: "border-warning/40 bg-warning-container/40",
+      color: "border-y-outline-variant/30 border-r-outline-variant/30 border-l-warning bg-surface-container-lowest",
       textColor: "text-warning",
       icon: AlertTriangle,
       iconColor: "text-warning",
@@ -37,7 +37,7 @@ export function TodayOverview({ data }: { data: DashboardStatsResponse["today"] 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
       {cards.map((c) => (
-        <div key={c.label} className={`rounded-xl border ${c.color} p-5`}>
+        <div key={c.label} className={`rounded-xl border-y border-r border-l-4 ${c.color} p-5`}>
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-on-surface-variant">{c.label}</p>
             <c.icon className={`h-5 w-5 ${c.iconColor}`} aria-hidden="true" />

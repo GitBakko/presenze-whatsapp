@@ -219,7 +219,7 @@ export default function AmortizationPage() {
           <Link href="/leaves" className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
             <ChevronLeft className="h-3.5 w-3.5" /> Ferie
           </Link>
-          <h1 className="flex items-center gap-2 font-display text-xl font-bold text-on-surface">
+          <h1 className="flex items-center gap-2 font-display text-xl font-semibold text-on-surface">
             <CalendarClock className="h-5 w-5 text-primary" />
             Piano ammortamento {year}
           </h1>

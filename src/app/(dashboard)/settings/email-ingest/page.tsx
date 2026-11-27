@@ -174,7 +174,7 @@ export default function EmailIngestPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-primary flex items-center gap-2">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
             <Mail className="h-7 w-7 text-primary" /> Richieste ferie via email
           </h1>
           <p className="mt-1 text-sm text-on-surface-variant">
@@ -222,7 +222,7 @@ export default function EmailIngestPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">Email</th>
                       <th className="px-4 py-2">Oggetto</th>
@@ -272,7 +272,7 @@ export default function EmailIngestPage() {
                               onClick={() => handleIgnore(u)}
                               disabled={pending === u.id}
                               aria-label="Elimina"
-                              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-40"
+                              className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-md bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-40"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -298,7 +298,7 @@ export default function EmailIngestPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">Quando</th>
                       <th className="px-4 py-2">Mittente</th>
@@ -314,7 +314,7 @@ export default function EmailIngestPage() {
                         <td className="px-4 py-3 font-mono text-xs">{l.fromAddress}</td>
                         <td className="px-4 py-3 text-xs">{l.subject}</td>
                         <td className="px-4 py-3">
-                          <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_BADGE[l.status] || "bg-surface-container text-on-surface-variant"}`}>
+                          <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[l.status] || "bg-surface-container text-on-surface-variant"}`}>
                             {l.status}
                           </span>
                         </td>

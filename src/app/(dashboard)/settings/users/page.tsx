@@ -210,7 +210,7 @@ export default function UsersSettingsPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-primary flex items-center gap-2">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
             <Users className="h-7 w-7 text-primary" /> Utenti dipendenti
           </h1>
           <p className="mt-1 text-sm text-on-surface-variant">
@@ -243,7 +243,7 @@ export default function UsersSettingsPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">Email</th>
                       <th className="px-4 py-2">Nome</th>
@@ -276,7 +276,7 @@ export default function UsersSettingsPage() {
                             ))}
                           </select>
                           {u.suggestedEmployeeId && (
-                            <span aria-label="email associata" className="ml-2 text-[10px] text-emerald-700 font-semibold">
+                            <span aria-label="email associata" className="ml-2 text-xs text-emerald-700 font-semibold">
                               ✓ match email
                             </span>
                           )}
@@ -314,7 +314,7 @@ export default function UsersSettingsPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">Email</th>
                       <th className="px-4 py-2">Nome</th>
@@ -362,7 +362,7 @@ export default function UsersSettingsPage() {
                             <select
                               value={u.role}
                               onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                              className="rounded-full border-0 px-2 py-0.5 text-[11px] font-semibold focus:ring-1 focus:ring-primary/20 bg-primary-fixed/30 text-primary"
+                              className="rounded-full border-0 px-2 py-0.5 text-xs font-semibold focus:ring-1 focus:ring-primary/20 bg-primary-fixed/30 text-primary"
                             >
                               <option value="EMPLOYEE">Dipendente</option>
                               <option value="ADMIN">Amministratore</option>

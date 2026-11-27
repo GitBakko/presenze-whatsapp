@@ -71,7 +71,7 @@ export default function SystemHealthPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
           Stato sistema
         </h1>
         {data && (
@@ -90,7 +90,7 @@ export default function SystemHealthPage() {
           disabled={loading}
           className="ml-auto rounded-md bg-primary px-3 py-1 text-xs font-semibold text-on-primary disabled:opacity-50"
         >
-          {loading ? "..." : "Aggiorna ora"}
+          {loading ? "…" : "Aggiorna ora"}
         </button>
       </div>
 
@@ -101,7 +101,7 @@ export default function SystemHealthPage() {
       )}
 
       {!data && !error && (
-        <div className="text-sm text-on-surface-variant">Caricamento...</div>
+        <div className="text-sm text-on-surface-variant">Caricamento…</div>
       )}
 
       {data && (
@@ -125,7 +125,7 @@ export default function SystemHealthPage() {
               <h2 className="text-sm font-semibold text-on-surface flex items-center gap-2">
                 {name}
                 <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold ${
                     w.running ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"
                   }`}
                 >

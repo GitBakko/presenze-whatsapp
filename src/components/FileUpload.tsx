@@ -92,7 +92,7 @@ export function FileUpload({ onUpload, isLoading }: FileUploadProps) {
             disabled={isLoading}
             className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Importando..." : "Importa"}
+            {isLoading ? "Importando…" : "Importa"}
           </button>
         </div>
       )}

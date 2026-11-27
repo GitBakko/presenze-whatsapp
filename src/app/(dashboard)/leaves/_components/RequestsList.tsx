@@ -61,7 +61,7 @@ export function RequestsList({
           <button
             key={s}
             onClick={() => onStatusFilter(s)}
-            className={`rounded-full px-3 py-1 text-xs font-bold transition-all ${statusFilter === s ? "bg-primary text-white" : "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest"}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${statusFilter === s ? "bg-primary text-white" : "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest"}`}
           >
             {s === "ALL" ? "Tutte" : STATUS_LABELS[s]}
           </button>
@@ -87,13 +87,13 @@ export function RequestsList({
         <label className="flex flex-col gap-1 text-xs font-semibold text-on-surface-variant sm:col-span-1 lg:col-span-2">
           Dipendente
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-outline-variant" />
+            <Search className="pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant" />
             <input
               type="text"
               value={employeeQuery}
               onChange={(e) => setEmployeeQuery(e.target.value)}
               placeholder="Cerca per nome…"
-              className="w-full rounded-md border border-outline-variant/50 bg-surface-container-lowest pl-7 pr-2 py-1.5 text-sm text-on-surface placeholder:text-outline-variant focus:border-primary focus:outline-none"
+              className="w-full rounded-md border border-outline-variant/50 bg-surface-container-lowest pl-7 pr-2 py-1.5 text-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
             />
           </div>
         </label>
@@ -132,7 +132,7 @@ export function RequestsList({
       {/* Table */}
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-outline-variant/30 bg-surface-container-lowest py-16 text-center">
-          <CalendarX2 className="mb-3 h-12 w-12 text-outline-variant" />
+          <CalendarX2 className="mb-3 h-12 w-12 text-on-surface-variant" />
           <p className="text-sm text-on-surface-variant">Nessuna richiesta trovata</p>
         </div>
       ) : (
@@ -140,13 +140,13 @@ export function RequestsList({
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low/50">
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Dipendente</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Tipo</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Periodo</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Ore</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Stato</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Fonte</th>
-                <th scope="col" className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Azioni</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Dipendente</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Tipo</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Periodo</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Ore</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Stato</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Fonte</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Azioni</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-low">
@@ -158,7 +158,7 @@ export function RequestsList({
                     </button>
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${TYPE_COLORS[r.type] ?? "bg-surface-container-high text-on-surface"}`}>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${TYPE_COLORS[r.type] ?? "bg-surface-container-high text-on-surface"}`}>
                       {r.typeLabel}
                     </span>
                   </td>
@@ -169,16 +169,16 @@ export function RequestsList({
                     {r.hours ? `${r.hours}h` : "\u2014"}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_COLORS[r.status] ?? ""}`}>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_COLORS[r.status] ?? ""}`}>
                       {STATUS_LABELS[r.status] ?? r.status}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs">
-                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${SOURCE_BADGE[r.source] ?? SOURCE_BADGE.MANAGER}`}>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${SOURCE_BADGE[r.source] ?? SOURCE_BADGE.MANAGER}`}>
                       {SOURCE_LABELS[r.source] ?? r.source}
                     </span>
                     {r.source === "PREDICTOR" && (
-                      <span className={`ml-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold ${r.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
+                      <span className={`ml-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${r.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
                         {r.confirmedAt ? "confermato" : "da confermare"}
                       </span>
                     )}
@@ -188,25 +188,25 @@ export function RequestsList({
                     <div className="flex items-center gap-1">
                       {r.status === "PENDING" && (
                         <>
-                          <button onClick={() => onApprove(r.id)} aria-label="Approva" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container" title="Approva">
+                          <button onClick={() => onApprove(r.id)} aria-label="Approva" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container" title="Approva">
                             <CheckCircle className="h-5 w-5" />
                           </button>
-                          <button onClick={() => onReject(r.id)} aria-label="Rifiuta" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-error hover:bg-error-container" title="Rifiuta">
+                          <button onClick={() => onReject(r.id)} aria-label="Rifiuta" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-error hover:bg-error-container" title="Rifiuta">
                             <XCircle className="h-5 w-5" />
                           </button>
                         </>
                       )}
                       {onConfirm && r.source === "PREDICTOR" && !r.confirmedAt && (
-                        <button onClick={() => onConfirm(r.id)} aria-label="Conferma giorno predittore" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container" title="Conferma giorno predittore">
+                        <button onClick={() => onConfirm(r.id)} aria-label="Conferma giorno predittore" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container" title="Conferma giorno predittore">
                           <CheckCheck className="h-5 w-5" />
                         </button>
                       )}
                       {(r.status === "APPROVED" || r.status === "PENDING") && (
-                        <button onClick={() => onEdit(r)} aria-label="Modifica" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-outline-variant hover:bg-surface-container-high hover:text-primary" title="Modifica">
+                        <button onClick={() => onEdit(r)} aria-label="Modifica" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-primary" title="Modifica">
                           <Pencil className="h-5 w-5" />
                         </button>
                       )}
-                      <button onClick={() => onDelete(r)} aria-label="Elimina" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-outline-variant hover:bg-surface-container-high hover:text-error" title="Elimina">
+                      <button onClick={() => onDelete(r)} aria-label="Elimina" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-error" title="Elimina">
                         <Trash2 className="h-5 w-5" />
                       </button>
                     </div>

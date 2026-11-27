@@ -5,7 +5,7 @@ import type { StatCardProps } from "@/types/dashboard";
 
 const COLOR_MAP = {
   green: { text: "text-success", bar: "bg-success" },
-  blue: { text: "text-on-primary-container", bar: "bg-primary" },
+  blue: { text: "text-primary", bar: "bg-primary" },
   amber: { text: "text-warning", bar: "bg-warning" },
   red: { text: "text-on-error-container", bar: "bg-error" },
   gray: { text: "text-on-surface-variant", bar: "bg-outline-variant" },

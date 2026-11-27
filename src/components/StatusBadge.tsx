@@ -19,7 +19,7 @@ const KIND_CLASSES: Record<StatusKind, string> = {
 export function StatusBadge({ kind, children, className = "" }: StatusBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${KIND_CLASSES[kind]} ${className}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${KIND_CLASSES[kind]} ${className}`}
     >
       {children}
     </span>

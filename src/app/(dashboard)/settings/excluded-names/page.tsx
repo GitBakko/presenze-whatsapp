@@ -76,7 +76,7 @@ export default function ExcludedNamesPage() {
         <Link href="/settings" className="text-primary hover:text-primary-container text-sm">
           ← Impostazioni
         </Link>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Nomi Esclusi</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Nomi Esclusi</h1>
       </div>
 
       <p className="text-sm text-on-surface-variant">
@@ -92,7 +92,7 @@ export default function ExcludedNamesPage() {
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-          placeholder="Nome da escludere..."
+          placeholder="Nome da escludere…"
           className="flex-1 rounded-lg border-0 bg-surface-container-highest px-3 py-2 text-sm text-on-surface shadow-sm focus:outline-none focus:ring-1 focus:ring-primary/20"
         />
         <button
@@ -112,11 +112,11 @@ export default function ExcludedNamesPage() {
       )}
 
       {loading ? (
-        <div className="flex h-32 items-center justify-center text-outline-variant">
-          Caricamento...
+        <div className="flex h-32 items-center justify-center text-on-surface-variant">
+          Caricamento…
         </div>
       ) : names.length === 0 ? (
-        <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-outline-variant">
+        <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-on-surface-variant">
           Nessun nome escluso configurato.
         </div>
       ) : (

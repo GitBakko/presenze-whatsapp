@@ -47,7 +47,7 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Importa Dati</h1>
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Importa Dati</h1>
 
       <div className="max-w-xl">
         <p className="mb-4 text-sm text-on-surface-variant">
@@ -63,9 +63,9 @@ export default function ImportPage() {
               Importazione completata
             </h2>
             <div className="mt-2 space-y-1 text-sm text-success">
-              <p className="flex items-center gap-1.5"><Inbox className="h-4 w-4 text-on-primary-container" /> Totale messaggi presenze trovati: {result.total}</p>
+              <p className="flex items-center gap-1.5"><Inbox className="h-4 w-4 text-primary" /> Totale messaggi presenze trovati: {result.total}</p>
               <p className="flex items-center gap-1.5"><CheckCircle className="h-4 w-4 text-success" /> Record importati: {result.imported}</p>
-              <p className="flex items-center gap-1.5"><SkipForward className="h-4 w-4 text-outline-variant" /> Record già esistenti (saltati): {result.skipped}</p>
+              <p className="flex items-center gap-1.5"><SkipForward className="h-4 w-4 text-on-surface-variant" /> Record già esistenti (saltati): {result.skipped}</p>
               {result.errors.length > 0 && (
                 <div className="mt-2">
                   <p className="font-medium text-warning flex items-center gap-1.5">

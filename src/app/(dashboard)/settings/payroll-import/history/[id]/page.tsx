@@ -52,7 +52,7 @@ function DiffNumber({ before, after }: { before: number; after: number }) {
   return (
     <span className="font-mono">
       <span className="text-on-surface-variant">{before.toFixed(2)}</span>
-      <span className="mx-1 text-outline-variant">→</span>
+      <span className="mx-1 text-on-surface-variant">→</span>
       <span className={`font-semibold ${color}`}>{after.toFixed(2)}</span>
     </span>
   );
@@ -102,7 +102,7 @@ export default function PayrollImportDetailPage() {
 
       <div className="flex items-center gap-3">
         <FileSpreadsheet className="h-7 w-7 text-primary" strokeWidth={1.5} />
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
           {data.sourceMonth}
         </h1>
       </div>
@@ -110,7 +110,7 @@ export default function PayrollImportDetailPage() {
       <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-4 shadow-card">
         <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-outline-variant">
+            <div className="text-xs font-semibold tracking-wider text-on-surface-variant">
               Importato il
             </div>
             <div className="mt-1 text-on-surface">
@@ -118,13 +118,13 @@ export default function PayrollImportDetailPage() {
             </div>
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-outline-variant">
+            <div className="text-xs font-semibold tracking-wider text-on-surface-variant">
               Utente
             </div>
             <div className="mt-1 text-on-surface">{data.userName}</div>
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-outline-variant">
+            <div className="text-xs font-semibold tracking-wider text-on-surface-variant">
               Dipendenti
             </div>
             <div className="mt-1 font-mono text-on-surface">
@@ -132,7 +132,7 @@ export default function PayrollImportDetailPage() {
             </div>
           </div>
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-outline-variant">
+            <div className="text-xs font-semibold tracking-wider text-on-surface-variant">
               File
             </div>
             <div className="mt-1 font-mono text-xs text-on-surface-variant">
@@ -146,22 +146,22 @@ export default function PayrollImportDetailPage() {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-surface-container bg-surface-container-low/50">
-              <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                 Matr.
               </th>
-              <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                 Dipendente
               </th>
-              <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                 Ferie carry (gg)
               </th>
-              <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                 Ferie adjust
               </th>
-              <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                 ROL carry (h)
               </th>
-              <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+              <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                 ROL adjust
               </th>
             </tr>
@@ -210,7 +210,7 @@ export default function PayrollImportDetailPage() {
 
       {data.payload.orphans.length > 0 && (
         <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-card">
-          <h3 className="mb-2 font-display text-sm font-bold uppercase tracking-wider text-primary">
+          <h3 className="mb-2 font-display text-sm font-semibold tracking-wider text-primary">
             Dipendenti non presenti nel PDF
           </h3>
           <p className="text-xs text-on-surface-variant">

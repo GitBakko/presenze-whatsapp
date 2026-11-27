@@ -48,6 +48,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 - Per audit, modifiche e review seguire `.agents/skills/hr-ui-review/SKILL.md`.
 - Chrome neutro, sentence case, icone Lucide coerenti, colori semantici solo per stati e dati.
 - Target touch almeno 44×44 px, focus visibile, tastiera, reduced motion e layout senza scroll orizzontale a 375/768/1280 px.
+- Le modali aprono il focus sul primo campo del form, mai sulla X; callback di chiusura stabili tramite ref per evitare refocus durante la digitazione.
 
 ## Regole di dominio
 

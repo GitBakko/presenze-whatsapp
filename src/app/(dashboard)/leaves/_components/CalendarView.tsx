@@ -50,13 +50,13 @@ export function CalendarView({
       {/* Month nav */}
       <div className="flex items-center justify-between border-b border-surface-container px-5 py-3">
         <div className="flex items-center gap-1">
-          <button onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+          <button onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-primary capitalize">
+          <h3 className="font-display text-sm font-semibold tracking-wider text-primary capitalize">
             {monthLabel}
           </h3>
-          <button onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+          <button onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
@@ -73,7 +73,7 @@ export function CalendarView({
       {/* Day headers */}
       <div className="grid grid-cols-7 border-b border-surface-container">
         {dayNames.map((d) => (
-          <div key={d} className="py-2 text-center text-xs font-semibold uppercase tracking-wider text-outline-variant">
+          <div key={d} className="py-2 text-center text-xs font-semibold tracking-wider text-on-surface-variant">
             {d}
           </div>
         ))}
@@ -98,7 +98,7 @@ export function CalendarView({
               key={day.date}
               className={`min-h-[80px] border-b border-r border-surface-container-low p-1.5 ${isWeekend ? "bg-surface-container-low/50" : ""} ${isToday ? "bg-primary/5" : ""}`}
             >
-              <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${isToday ? "bg-primary text-white" : "text-on-surface-variant"}`}>
+              <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${isToday ? "bg-primary text-white" : "text-on-surface-variant"}`}>
                 {dayNum}
               </span>
               <div className="mt-0.5 space-y-0.5">
@@ -118,7 +118,7 @@ export function CalendarView({
                       key={i}
                       onClick={() => setSelectedEvent(ev)}
                       aria-label={`${ev.employeeName} — ${ev.typeLabel}${isPending ? " (in attesa)" : ""}${predictorHint}`}
-                      className={`block w-full truncate rounded px-1 py-0.5 text-left text-[10px] font-semibold leading-tight ${pillColor} ${isPending ? "opacity-60 ring-1 ring-inset ring-yellow-400 ring-offset-0" : ""}`}
+                      className={`block w-full truncate rounded px-1 py-0.5 text-left text-xs font-semibold leading-tight ${pillColor} ${isPending ? "opacity-60 ring-1 ring-inset ring-yellow-400 ring-offset-0" : ""}`}
                       title={`${ev.employeeName} — ${ev.typeLabel}${isPending ? " (in attesa)" : ""}${predictorHint}`}
                     >
                       {isPending && <Hourglass className="mr-0.5 inline h-2.5 w-2.5" />}{isPredictor && <Sparkles className="mr-0.5 inline h-2.5 w-2.5" />}{getShortName(ev.employeeName, allNames)}
@@ -126,7 +126,7 @@ export function CalendarView({
                   );
                 })}
                 {day.events.length > 3 && (
-                  <span className="block text-center text-[10px] text-outline-variant">
+                  <span className="block text-center text-xs text-on-surface-variant">
                     +{day.events.length - 3}
                   </span>
                 )}
@@ -144,17 +144,17 @@ export function CalendarView({
           { label: "Malattia", color: "bg-red-100 text-red-800" },
           { label: "Altro", color: "bg-purple-100 text-purple-800" },
         ].map((item) => (
-          <span key={item.label} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${item.color}`}>
+          <span key={item.label} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${item.color}`}>
             {item.label}
           </span>
         ))}
-        <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold bg-yellow-50 text-yellow-700 ring-1 ring-inset ring-yellow-400">
+        <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold bg-yellow-50 text-yellow-700 ring-1 ring-inset ring-yellow-400">
           <Hourglass className="h-2.5 w-2.5" /> In attesa
         </span>
-        <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${PREDICTOR_STYLES.unconfirmed}`}>
+        <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${PREDICTOR_STYLES.unconfirmed}`}>
           <Sparkles className="h-2.5 w-2.5" /> Predittore (proposta)
         </span>
-        <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${PREDICTOR_STYLES.confirmed}`}>
+        <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${PREDICTOR_STYLES.confirmed}`}>
           <Sparkles className="h-2.5 w-2.5" /> Predittore confermato
         </span>
       </div>
@@ -204,10 +204,10 @@ function EventDetailPopup({
             <h3 id="calendar-event-dialog-title" className="font-display text-base font-semibold text-on-surface">
               {event.employeeName}
             </h3>
-            <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${TYPE_COLORS[event.type] ?? "bg-surface-container-high text-on-surface"}`}>
+            <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TYPE_COLORS[event.type] ?? "bg-surface-container-high text-on-surface"}`}>
               {event.typeLabel}
             </span>
-            <span className={`ml-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${STATUS_COLORS[event.status] ?? ""}`}>
+            <span className={`ml-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLORS[event.status] ?? ""}`}>
               {STATUS_LABELS[event.status] ?? event.status}
             </span>
           </div>
@@ -257,7 +257,7 @@ function EventDetailPopup({
           {event.source === "PREDICTOR" && (
             <div className="flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2">
               <span className="text-xs font-medium text-on-surface-variant">Stato predittore</span>
-              <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${event.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
+              <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${event.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
                 {event.confirmedAt ? "Confermato" : "Da confermare"}
               </span>
             </div>

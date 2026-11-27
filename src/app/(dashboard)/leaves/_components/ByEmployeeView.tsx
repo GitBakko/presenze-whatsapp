@@ -98,7 +98,7 @@ function ByEmployeeCardView({ card }: { card: ByEmployeeCard }) {
               className="h-10 w-10 rounded-full object-cover ring-2 ring-surface-container-lowest"
             />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-sm font-bold text-on-primary-container ring-2 ring-surface-container-lowest">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-sm font-semibold text-on-primary-container ring-2 ring-surface-container-lowest">
               {initials}
             </div>
           )}
@@ -178,19 +178,19 @@ function ByEmployeeCardView({ card }: { card: ByEmployeeCard }) {
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-surface-container bg-surface-container-low/20">
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Tipo</th>
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Periodo</th>
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Ore</th>
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Stato</th>
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Origine</th>
-              <th scope="col" className="px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Note</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Tipo</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Periodo</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Ore</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Stato</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Origine</th>
+              <th scope="col" className="px-4 py-2 text-xs font-semibold tracking-wider text-on-surface-variant">Note</th>
             </tr>
           </thead>
           <tbody>
             {card.requests.map((r) => (
               <tr key={r.id} className="border-b border-surface-container last:border-0">
                 <td className="px-4 py-2">
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${TYPE_COLORS[r.type] ?? "bg-surface-container-high text-on-surface"}`}>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${TYPE_COLORS[r.type] ?? "bg-surface-container-high text-on-surface"}`}>
                     {r.typeLabel}
                   </span>
                 </td>
@@ -201,19 +201,19 @@ function ByEmployeeCardView({ card }: { card: ByEmployeeCard }) {
                   {r.hours ? `${r.hours}h` : "\u2014"}
                 </td>
                 <td className="px-4 py-2">
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_COLORS[r.status] ?? ""}`}>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_COLORS[r.status] ?? ""}`}>
                     {STATUS_LABELS[r.status] ?? r.status}
                   </span>
                 </td>
-                <td className="px-4 py-2 text-[11px] text-outline-variant">
+                <td className="px-4 py-2 text-xs text-on-surface-variant">
                   {SOURCE_LABELS[r.source] ?? r.source}
                   {r.source === "PREDICTOR" && (
-                    <span className={`ml-1 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-bold ${r.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
+                    <span className={`ml-1 inline-block rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${r.confirmedAt ? "bg-success-container text-success" : "bg-warning-container text-warning"}`}>
                       {r.confirmedAt ? "confermato" : "da confermare"}
                     </span>
                   )}
                 </td>
-                <td className="px-4 py-2 max-w-xs truncate text-[11px] text-on-surface-variant" title={r.notes ?? ""}>
+                <td className="px-4 py-2 max-w-xs truncate text-xs text-on-surface-variant" title={r.notes ?? ""}>
                   {r.notes ?? "\u2014"}
                 </td>
               </tr>

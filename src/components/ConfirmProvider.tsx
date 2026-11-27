@@ -169,7 +169,7 @@ function ConfirmDialog({
               <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
-              <h2 id="confirm-dialog-title" className="font-display text-base font-bold text-on-surface">
+              <h2 id="confirm-dialog-title" className="font-display text-base font-semibold text-on-surface">
                 {opts.title ?? "Conferma"}
               </h2>
               <div className="mt-1 text-sm text-on-surface-variant">{opts.message}</div>
@@ -178,7 +178,7 @@ function ConfirmDialog({
           <button
             type="button"
             onClick={() => close(false)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-on-surface-variant hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded text-on-surface-variant hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
             aria-label="Chiudi"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -225,7 +225,7 @@ function ConfirmDialog({
           <button
             type="button"
             onClick={() => close(false)}
-            className="min-h-[44px] rounded-md bg-surface-container px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
+            className="min-h-11 rounded-md bg-surface-container px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
           >
             {opts.cancelLabel ?? "Annulla"}
           </button>

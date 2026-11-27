@@ -111,13 +111,13 @@ export function GanttCalendar({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-surface-container px-5 py-3">
         <div className="flex items-center gap-3">
-          <button onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+          <button onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-primary capitalize">
+          <h3 className="font-display text-sm font-semibold tracking-wider text-primary capitalize">
             {monthLabel}
           </h3>
-          <button onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+          <button onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
@@ -141,7 +141,7 @@ export function GanttCalendar({
               {TIME_LABELS.map((label, i) => (
                 <div
                   key={i}
-                  className="absolute left-0 right-0 border-b border-surface-container-low text-[10px] text-on-surface-variant"
+                  className="absolute left-0 right-0 border-b border-surface-container-low text-xs text-on-surface-variant"
                   style={{ top: i * SLOT_HEIGHT, height: SLOT_HEIGHT }}
                 >
                   <span className="absolute -top-[7px] left-1">{label}</span>
@@ -166,7 +166,7 @@ export function GanttCalendar({
                 {/* Day header */}
                 <div className={`flex h-8 items-center justify-center border-b border-surface-container text-xs font-semibold ${isToday ? "text-primary" : "text-on-surface-variant"}`}>
                   <span className="capitalize">{dowLabel}</span>
-                  <span className={`ml-1 ${isToday ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-[10px]" : ""}`}>
+                  <span className={`ml-1 ${isToday ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-xs" : ""}`}>
                     {dayNum}
                   </span>
                 </div>
@@ -250,7 +250,7 @@ export function GanttCalendar({
           { label: "Predittore (proposta)", color: PREDICTOR_STYLES.unconfirmed },
           { label: "Predittore confermato", color: PREDICTOR_STYLES.confirmed },
         ].map((item) => (
-          <span key={item.label} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold ${item.color}`}>
+          <span key={item.label} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${item.color}`}>
             {item.label}
           </span>
         ))}

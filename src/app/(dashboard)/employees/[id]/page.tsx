@@ -188,11 +188,11 @@ export default function EmployeeDetailPage() {
           {profile?.avatarUrl ? (
             <Image src={profile.avatarUrl} alt={employeeName} width={40} height={40} className="h-10 w-10 rounded-full object-cover ring-2 ring-surface-container-lowest shadow" />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-sm font-bold text-on-primary-container ring-2 ring-surface-container-lowest shadow">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-sm font-semibold text-on-primary-container ring-2 ring-surface-container-lowest shadow">
               {initials}
             </div>
           )}
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">{employeeName || "Dipendente"}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">{employeeName || "Dipendente"}</h1>
         </div>
       </div>
 
@@ -219,7 +219,7 @@ export default function EmployeeDetailPage() {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center text-on-surface-variant">
-          Caricamento...
+          Caricamento…
         </div>
       ) : (
         <>
@@ -236,29 +236,29 @@ export default function EmployeeDetailPage() {
           {leaveBalance && (
             <div className="rounded-lg bg-surface-container-lowest p-4 shadow-card">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Saldo Ferie & Permessi</h3>
+                <h3 className="text-xs font-semibold tracking-wider text-on-surface-variant">Saldo Ferie & Permessi</h3>
                 <Link href="/leaves" className="text-xs font-semibold text-primary hover:underline">Gestisci →</Link>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className={`rounded-lg p-3 ${leaveBalance.vacationRemaining < 0 ? "bg-red-50 ring-1 ring-red-200" : "bg-blue-50"}`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Ferie residue</p>
-                  <p className={`mt-1 text-lg font-extrabold ${leaveBalance.vacationRemaining < 0 ? "text-red-600" : "text-blue-700"}`}>{leaveBalance.vacationRemaining} gg</p>
-                  <p className="text-[10px] text-outline-variant">God {leaveBalance.vacationUsedPast ?? leaveBalance.vacationUsed} · Fut {leaveBalance.vacationFutureHuman ?? 0}{(leaveBalance.vacationFuturePredictor ?? 0) > 0 ? ` · Pred ${leaveBalance.vacationFuturePredictor}` : ""}</p>
+                  <p className="text-xs font-semibold tracking-wider text-on-surface-variant">Ferie residue</p>
+                  <p className={`mt-1 text-lg font-semibold ${leaveBalance.vacationRemaining < 0 ? "text-red-600" : "text-blue-700"}`}>{leaveBalance.vacationRemaining} gg</p>
+                  <p className="text-xs text-on-surface-variant">God {leaveBalance.vacationUsedPast ?? leaveBalance.vacationUsed} · Fut {leaveBalance.vacationFutureHuman ?? 0}{(leaveBalance.vacationFuturePredictor ?? 0) > 0 ? ` · Pred ${leaveBalance.vacationFuturePredictor}` : ""}</p>
                 </div>
                 <div className={`rounded-lg p-3 ${leaveBalance.rolRemaining < 0 ? "bg-red-50 ring-1 ring-red-200" : "bg-amber-50"}`}>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">ROL residui</p>
-                  <p className={`mt-1 text-lg font-extrabold ${leaveBalance.rolRemaining < 0 ? "text-red-600" : "text-amber-700"}`}>{leaveBalance.rolRemaining} h</p>
-                  <p className="text-[10px] text-outline-variant">God {leaveBalance.rolUsedPast ?? leaveBalance.rolUsed} · Fut {leaveBalance.rolFutureHuman ?? 0}{(leaveBalance.rolFuturePredictor ?? 0) > 0 ? ` · Pred ${leaveBalance.rolFuturePredictor}` : ""}</p>
+                  <p className="text-xs font-semibold tracking-wider text-on-surface-variant">ROL residui</p>
+                  <p className={`mt-1 text-lg font-semibold ${leaveBalance.rolRemaining < 0 ? "text-red-600" : "text-amber-700"}`}>{leaveBalance.rolRemaining} h</p>
+                  <p className="text-xs text-on-surface-variant">God {leaveBalance.rolUsedPast ?? leaveBalance.rolUsed} · Fut {leaveBalance.rolFutureHuman ?? 0}{(leaveBalance.rolFuturePredictor ?? 0) > 0 ? ` · Pred ${leaveBalance.rolFuturePredictor}` : ""}</p>
                 </div>
                 <div className="rounded-lg bg-red-50 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Malattia</p>
-                  <p className="mt-1 text-lg font-extrabold text-red-700">{leaveBalance.sickDays} gg</p>
-                  <p className="text-[10px] text-outline-variant">Nessun limite</p>
+                  <p className="text-xs font-semibold tracking-wider text-on-surface-variant">Malattia</p>
+                  <p className="mt-1 text-lg font-semibold text-red-700">{leaveBalance.sickDays} gg</p>
+                  <p className="text-xs text-on-surface-variant">Nessun limite</p>
                 </div>
                 <div className="rounded-lg bg-teal-50 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Contratto</p>
-                  <p className="mt-1 text-lg font-extrabold text-teal-700">{leaveBalance.contractType === "FULL_TIME" ? "Full-time" : "Part-time"}</p>
-                  <p className="text-[10px] text-outline-variant">{leaveBalance.weeklyHours}h/settimana</p>
+                  <p className="text-xs font-semibold tracking-wider text-on-surface-variant">Contratto</p>
+                  <p className="mt-1 text-lg font-semibold text-teal-700">{leaveBalance.contractType === "FULL_TIME" ? "Full-time" : "Part-time"}</p>
+                  <p className="text-xs text-on-surface-variant">{leaveBalance.weeklyHours}h/settimana</p>
                 </div>
               </div>
             </div>
@@ -269,7 +269,7 @@ export default function EmployeeDetailPage() {
             {/* Weekday headers */}
             <div className="grid grid-cols-7 border-b border-surface-container bg-surface-container-low">
               {WEEKDAYS.map((d) => (
-                <div key={d} className="py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <div key={d} className="py-2.5 text-center text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   {d}
                 </div>
               ))}
@@ -312,7 +312,7 @@ export default function EmployeeDetailPage() {
                   <button
                     key={day}
                     onClick={() => { stat && setSelectedDay(stat); setEditingRecords(null); }}
-                    className={`group relative flex min-h-[100px] flex-col border-b border-r p-2 text-left transition-all ${borderColor} ${cellBg} ${stat ? "cursor-pointer hover:bg-primary-fixed/20" : "cursor-default"} ${isSelected ? "ring-2 ring-inset ring-primary bg-primary-fixed/30" : ""}`}
+                    className={`group relative flex min-h-[100px] flex-col border-b border-r p-2 text-left transition-colors ${borderColor} ${cellBg} ${stat ? "cursor-pointer hover:bg-primary-fixed/20" : "cursor-default"} ${isSelected ? "ring-2 ring-inset ring-primary bg-primary-fixed/30" : ""}`}
                   >
                     {/* Day number */}
                     <div className="flex items-center gap-1.5">
@@ -330,7 +330,7 @@ export default function EmployeeDetailPage() {
                         {dayLeaves.map((lv, i) => (
                           <div
                             key={i}
-                            className={`rounded px-1 py-0.5 text-[10px] font-medium leading-tight ${
+                            className={`rounded px-1 py-0.5 text-xs font-medium leading-tight ${
                               lv.status === "PENDING"
                                 ? "bg-yellow-100 text-yellow-800 ring-1 ring-inset ring-yellow-300"
                                 : "bg-blue-100 text-blue-800"
@@ -353,23 +353,23 @@ export default function EmployeeDetailPage() {
                         </div>
                         <div className="flex flex-wrap gap-x-2 gap-y-0.5">
                           {stat.pauseMinutes > 0 && (
-                            <span className="text-[10px] font-medium tabular-nums text-tertiary inline-flex items-center gap-0.5">
+                            <span className="text-xs font-medium tabular-nums text-tertiary inline-flex items-center gap-0.5">
                               <Coffee className="h-2.5 w-2.5" /> {minutesToHHMM(stat.pauseMinutes)}
                             </span>
                           )}
                           {stat.overtime > 0 && (
-                            <span className="text-[10px] font-medium tabular-nums text-primary">
+                            <span className="text-xs font-medium tabular-nums text-primary">
                               +{hoursToHHMM(stat.overtime)}
                             </span>
                           )}
                           {(stat.morningDelay > 0 || stat.afternoonDelay > 0) && (
-                            <span className="text-[10px] font-medium tabular-nums text-warning inline-flex items-center gap-0.5">
+                            <span className="text-xs font-medium tabular-nums text-warning inline-flex items-center gap-0.5">
                               <Timer className="h-2.5 w-2.5" /> {minutesToHHMM(stat.morningDelay + stat.afternoonDelay)}
                             </span>
                           )}
                         </div>
                         {stat.entries.length > 0 && (
-                          <div className="text-[10px] tabular-nums text-outline-variant space-y-0.5">
+                          <div className="text-xs tabular-nums text-on-surface-variant space-y-0.5">
                             <div>M: {stat.entries[0] ?? "?"} – {stat.exits[0] ?? "?"}</div>
                             {(stat.entries[1] || stat.exits[1]) && (
                               <div>P: {stat.entries[1] ?? "?"} – {stat.exits[1] ?? "?"}</div>
@@ -391,7 +391,7 @@ export default function EmployeeDetailPage() {
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-error" /> Anomalia</span>
             <span className="flex items-center gap-1.5"><span className="inline-block rounded px-1 py-0.5 text-[9px] font-medium bg-blue-100 text-blue-800">Ferie</span> Approvata</span>
             <span className="flex items-center gap-1.5"><span className="inline-block rounded px-1 py-0.5 text-[9px] font-medium bg-yellow-100 text-yellow-800 ring-1 ring-inset ring-yellow-300"><Hourglass className="inline h-2.5 w-2.5" /></span> In attesa</span>
-            <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-full bg-primary text-[9px] text-on-primary flex items-center justify-center font-bold">25</span> Oggi</span>
+            <span className="flex items-center gap-1.5"><span className="h-4 w-4 rounded-full bg-primary text-[9px] text-on-primary flex items-center justify-center font-semibold">25</span> Oggi</span>
           </div>
 
           {/* Day detail panel */}
@@ -404,7 +404,7 @@ export default function EmployeeDetailPage() {
                   </h3>
                   <button
                     onClick={() => setSelectedDay(null)}
-                    className="text-outline-variant hover:text-on-surface-variant text-lg"
+                    className="text-on-surface-variant hover:text-on-surface-variant text-lg"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -559,6 +559,7 @@ export default function EmployeeDetailPage() {
                             </select>
                             <input
                               type="time"
+                              aria-label={`Orario ${TYPE_LABELS[rec.type] || rec.type} ${i + 1}`}
                               value={rec.declaredTime}
                               onChange={(e) => {
                                 const updated = [...editingRecords];
@@ -567,10 +568,10 @@ export default function EmployeeDetailPage() {
                               }}
                               className="rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-xs tabular-nums text-on-surface"
                             />
-                            <span className="text-[10px] text-outline-variant">{TYPE_LABELS[rec.type] || rec.type}</span>
+                            <span className="text-xs text-on-surface-variant">{TYPE_LABELS[rec.type] || rec.type}</span>
                             <button
                               title="Elimina record"
-                              className="ml-auto rounded-full p-1 text-outline-variant hover:bg-error/10 hover:text-error transition-colors"
+                              className="ml-auto rounded-full p-1 text-on-surface-variant hover:bg-error/10 hover:text-error transition-colors"
                               onClick={async () => {
                                 const ok = await confirm({
                                   title: "Elimina registrazione",
@@ -664,7 +665,7 @@ export default function EmployeeDetailPage() {
                       <Flame className="h-5 w-5 text-orange-500" />
                       Storico Straordinari — {MONTH_NAMES[m - 1]} {y}
                     </h3>
-                    <span className="rounded-full bg-primary-fixed px-3 py-1 text-sm font-bold tabular-nums text-primary">
+                    <span className="rounded-full bg-primary-fixed px-3 py-1 text-sm font-semibold tabular-nums text-primary">
                       Totale: {minutesToHHMM(totalOTMinutes)}
                     </span>
                   </div>
@@ -673,11 +674,11 @@ export default function EmployeeDetailPage() {
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-surface-container bg-surface-container-low/50">
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Data</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Mattina</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Pomeriggio</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Ore lavorate</th>
-                        <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Straordinario</th>
+                        <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Data</th>
+                        <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Mattina</th>
+                        <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Pomeriggio</th>
+                        <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Ore lavorate</th>
+                        <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Straordinario</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -699,7 +700,7 @@ export default function EmployeeDetailPage() {
                             <td className="px-4 py-3 tabular-nums text-on-surface">{morning}</td>
                             <td className="px-4 py-3 tabular-nums text-on-surface">{afternoon}</td>
                             <td className="px-4 py-3 tabular-nums font-medium text-on-surface">{hoursToHHMM(d.hoursWorked)}</td>
-                            <td className="px-4 py-3 tabular-nums font-bold text-primary">+{minutesToHHMM(otMinutes)}</td>
+                            <td className="px-4 py-3 tabular-nums font-semibold text-primary">+{minutesToHHMM(otMinutes)}</td>
                           </tr>
                         );
                       })}
@@ -722,7 +723,7 @@ function SummaryCard({ label, value, icon, color = "text-on-surface" }: { label:
         {icon}
         {label}
       </div>
-      <div className={`mt-1 text-lg font-bold tabular-nums ${color}`}>{value}</div>
+      <div className={`mt-1 text-lg font-semibold tabular-nums ${color}`}>{value}</div>
     </div>
   );
 }

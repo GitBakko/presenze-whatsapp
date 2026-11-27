@@ -53,8 +53,8 @@ function fmtDate(d: string): string {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg bg-surface-container-low px-3 py-2">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">{label}</p>
-      <p className="mt-0.5 text-sm font-extrabold tabular-nums text-on-surface">{value}</p>
+      <p className="text-xs font-semibold tracking-wider text-on-surface-variant">{label}</p>
+      <p className="mt-0.5 text-sm font-semibold tabular-nums text-on-surface">{value}</p>
     </div>
   );
 }
@@ -145,14 +145,14 @@ export function PlanByEmployee({
     <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-card">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 border-b border-surface-container px-5 py-3">
-        <h3 className="font-display text-sm font-bold text-on-surface">{emp.name}</h3>
+        <h3 className="font-display text-sm font-semibold text-on-surface">{emp.name}</h3>
         <div className="flex items-center gap-2">
           {toConfirm > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 text-[11px] font-bold text-warning">
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 text-xs font-semibold text-warning">
               {toConfirm} da confermare
             </span>
           ) : emp.days.length > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 text-[11px] font-bold text-success">
+            <span className="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 text-xs font-semibold text-success">
               <CheckCircle2 className="h-3 w-3" /> tutti confermati
             </span>
           ) : null}
@@ -191,7 +191,7 @@ export function PlanByEmployee({
 
       {/* Burn-down: monte per month (accrual up, planned leave down) */}
       <div className="border-b border-surface-container px-5 pb-1 pt-3">
-        <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+        <p className="mb-1 text-xs font-semibold tracking-wider text-on-surface-variant">
           Andamento monte (gg) — decrescita con il piano
         </p>
         <MonteSparkline months={months} trend={emp.trend} currentMonthLabel={currentMonthLabel} />
@@ -200,11 +200,11 @@ export function PlanByEmployee({
       {/* Admin-vetoed days */}
       {emp.exclusions.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-b border-surface-container px-5 py-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">Giorni esclusi</span>
+          <span className="text-xs font-semibold tracking-wider text-on-surface-variant">Giorni esclusi</span>
           {emp.exclusions.map((x) => (
             <span
               key={x.id}
-              className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 text-[11px] font-semibold text-on-surface-variant"
+              className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 text-xs font-semibold text-on-surface-variant"
               title="Il predittore non pianifica su questo giorno"
             >
               <CalendarX2 className="h-3 w-3" /> {fmtDate(x.date)}
@@ -236,8 +236,8 @@ export function PlanByEmployee({
           return (
             <div key={monthNum}>
               <div className="flex items-center justify-between gap-2 bg-surface-container-low/50 px-5 py-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">{label}</span>
-                <span className="text-[10px] tabular-nums text-on-surface-variant">
+                <span className="text-xs font-semibold tracking-wider text-on-surface-variant">{label}</span>
+                <span className="text-xs tabular-nums text-on-surface-variant">
                   {days.length} gg pianificati · +{emp.monthlyAccrualDays} gg maturati
                   {endOfMonthMonte != null && <> · monte {isCurrentMonth ? "oggi" : "a fine mese"} ≈ <b>{endOfMonthMonte} gg</b></>}
                 </span>
@@ -250,16 +250,16 @@ export function PlanByEmployee({
                     <li key={d.id} className="flex items-center justify-between gap-2 px-5 py-2">
                       <div className="flex items-center gap-2">
                         <span className="w-14 text-xs font-semibold tabular-nums text-on-surface">{fmtDate(d.date)}</span>
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${d.confirmedAt ? PREDICTOR_STYLES.confirmed : PREDICTOR_STYLES.unconfirmed}`}>
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${d.confirmedAt ? PREDICTOR_STYLES.confirmed : PREDICTOR_STYLES.unconfirmed}`}>
                           <Sparkles className="h-3 w-3" /> Ferie
                         </span>
                         {isCollision && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-warning" title="Più dipendenti in ferie in questo giorno">
+                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-warning" title="Più dipendenti in ferie in questo giorno">
                             <AlertTriangle className="h-3 w-3" /> collisione
                           </span>
                         )}
                         {d.confirmedAt && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-success">
+                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
                             <CheckCircle2 className="h-3 w-3" /> confermato
                           </span>
                         )}
@@ -271,7 +271,7 @@ export function PlanByEmployee({
                             disabled={busy}
                             aria-label="Conferma giorno"
                             title="Conferma"
-                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container disabled:opacity-50"
+                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container disabled:opacity-50"
                           >
                             <CheckCheck className="h-5 w-5" />
                           </button>
@@ -282,7 +282,7 @@ export function PlanByEmployee({
                             disabled={busy}
                             aria-label="Rischedula giorno"
                             title="Rischedula (il dipendente non può quel giorno)"
-                            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-outline-variant hover:bg-violet-50 hover:text-violet-700 disabled:opacity-50"
+                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-violet-50 hover:text-violet-700 disabled:opacity-50"
                           >
                             <CalendarX2 className="h-5 w-5" />
                           </button>
@@ -292,7 +292,7 @@ export function PlanByEmployee({
                           disabled={busy}
                           aria-label="Cancella giorno"
                           title="Cancella (non goduto)"
-                          className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-outline-variant hover:bg-surface-container-high hover:text-error disabled:opacity-50"
+                          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-error disabled:opacity-50"
                         >
                           <Trash2 className="h-5 w-5" />
                         </button>

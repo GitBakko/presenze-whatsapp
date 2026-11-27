@@ -64,11 +64,11 @@ export function LeaveBalanceTable({
                   <div className="flex flex-col gap-0.5">
                     <span className="font-medium text-on-surface">
                       {r.vacationRemaining}
-                      <span className="ml-1 text-[10px] font-normal text-on-surface-variant">
+                      <span className="ml-1 text-xs font-normal text-on-surface-variant">
                         / {r.vacationTotal} gg
                       </span>
                     </span>
-                    <span className="flex flex-wrap gap-x-2 text-[10px]">
+                    <span className="flex flex-wrap gap-x-2 text-xs">
                       <span className="text-primary" title="Goduti (passato)">
                         God {r.vacationUsedPast}
                       </span>
@@ -87,13 +87,13 @@ export function LeaveBalanceTable({
                   <div className="flex items-center gap-2">
                     <div className="h-2 flex-1 rounded-full bg-surface-container">
                       <div
-                        className={`h-full rounded-full transition-all ${barColor(r.vacationPercent)}`}
+                        className={`h-full rounded-full transition-colors ${barColor(r.vacationPercent)}`}
                         style={{
                           width: `${Math.min(100, Math.max(0, r.vacationPercent))}%`,
                         }}
                       />
                     </div>
-                    <span className="w-9 text-right text-[11px] tabular-nums text-on-surface-variant">
+                    <span className="w-9 text-right text-xs tabular-nums text-on-surface-variant">
                       {Math.round(r.vacationPercent)}%
                     </span>
                   </div>
@@ -105,7 +105,7 @@ export function LeaveBalanceTable({
                   {r.alert && (
                     <StatusBadge
                       kind="error"
-                      className="text-[10px]"
+                      className="text-xs"
                     >
                       Scadenza
                     </StatusBadge>

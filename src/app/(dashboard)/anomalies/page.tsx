@@ -321,7 +321,7 @@ export default function AnomaliesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Anomalie</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Anomalie</h1>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-on-surface-variant">
             <input
@@ -337,7 +337,7 @@ export default function AnomaliesPage() {
       </div>
 
       {loading ? (
-        <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento...</div>
+        <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento…</div>
       ) : filtered.length === 0 ? (
         <div className="flex items-center justify-center gap-2 rounded-lg bg-success-container p-8 text-on-success-container">
           <CheckCircle className="h-6 w-6 text-emerald-500" />
@@ -348,11 +348,11 @@ export default function AnomaliesPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low">
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Dipendente</th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Data</th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Problema</th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Stato</th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Azione</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Dipendente</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Data</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Problema</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Stato</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Azione</th>
               </tr>
             </thead>
             <tbody>
@@ -378,7 +378,7 @@ export default function AnomaliesPage() {
                       </span>
                     )}
                     {isComputed && (
-                      <span className="ml-2 rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-800 dark:text-amber-50">Possibile</span>
+                      <span className="ml-2 rounded border border-amber-300 bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-800 dark:text-amber-50">Possibile</span>
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -399,7 +399,7 @@ export default function AnomaliesPage() {
                         <button
                           onClick={() => openResolvePanel(a)}
                           disabled={submitting}
-                          className="min-h-[44px] inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-on-primary transition-shadow hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="min-h-11 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-on-primary transition-shadow hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Wrench className="h-3.5 w-3.5" />
                           Risolvi
@@ -409,7 +409,7 @@ export default function AnomaliesPage() {
                             <button
                               onClick={() => handleDismiss(a)}
                               disabled={submitting}
-                              className="min-h-[44px] inline-flex items-center gap-1 rounded-md bg-success px-3 py-1.5 text-xs font-medium text-on-primary transition-shadow hover:bg-success/90 hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="min-h-11 inline-flex items-center gap-1 rounded-md bg-success px-3 py-1.5 text-xs font-medium text-on-primary transition-shadow hover:bg-success/90 hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Corretto
@@ -442,12 +442,12 @@ export default function AnomaliesPage() {
         <ResolutionPanelOverlay onClose={closePanel}>
             <div className="mb-5 flex items-start justify-between">
               <div>
-                <h2 id="resolution-panel-title" className="font-display text-lg font-bold text-primary">Risolvi anomalia</h2>
+                <h2 id="resolution-panel-title" className="font-display text-lg font-semibold text-primary">Risolvi anomalia</h2>
                 <p className="mt-1 text-sm text-on-surface-variant">
                   {resolvingAnomaly.employee} — {formatDate(resolvingAnomaly.date)}
                 </p>
               </div>
-              <button onClick={closePanel} aria-label="Chiudi" className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
+              <button onClick={closePanel} aria-label="Chiudi" className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -463,7 +463,7 @@ export default function AnomaliesPage() {
             {/* Existing records for context */}
             {existingRecords.length > 0 && (
               <div className="mb-5">
-                <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <h3 className="mb-2 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Record esistenti per questa giornata
                 </h3>
                 <div className="space-y-1">
@@ -497,6 +497,7 @@ export default function AnomaliesPage() {
                               </select>
                               <input
                                 type="time"
+                                aria-label={`Orario ${TYPE_LABELS[edits[r.id].type] || edits[r.id].type}`}
                                 value={edits[r.id].declaredTime}
                                 onChange={(e) => updateEdit(r.id, { declaredTime: e.target.value })}
                                 className="w-24 rounded border-0 bg-surface-container-highest px-2 py-1 font-mono text-xs focus:ring-1 focus:ring-primary/40"
@@ -510,7 +511,7 @@ export default function AnomaliesPage() {
                               </span>
                               <span className="font-mono tabular-nums">{r.declaredTime}</span>
                               {r.isManual && (
-                                <span className="rounded bg-primary-fixed/20 px-1.5 py-0.5 text-[10px] text-primary">manuale</span>
+                                <span className="rounded bg-primary-fixed/20 px-1.5 py-0.5 text-xs text-primary">manuale</span>
                               )}
                             </>
                           )}
@@ -560,7 +561,7 @@ export default function AnomaliesPage() {
             {/* Add missing record */}
             {ANOMALY_CONFIG[resolvingAnomaly.type]?.addType && (
               <div className="mb-5">
-                <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <h3 className="mb-2 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   {ANOMALY_CONFIG[resolvingAnomaly.type]?.addLabel}
                 </h3>
                 <div className="flex items-center gap-2">
@@ -578,6 +579,7 @@ export default function AnomaliesPage() {
                     <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-on-surface-variant" />
                     <input
                       type="time"
+                      aria-label="Orario nuova timbratura"
                       value={addTime}
                       onChange={(e) => setAddTime(e.target.value)}
                       className="w-full rounded-md border-0 bg-surface-container-highest py-2 pl-10 pr-3 text-sm focus:ring-1 focus:ring-primary/20"
@@ -589,14 +591,14 @@ export default function AnomaliesPage() {
 
             {/* Notes */}
             <div className="mb-5">
-              <h3 className="mb-2 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+              <h3 className="mb-2 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                 Note (opzionale)
               </h3>
               <input
                 type="text"
                 value={resolution}
                 onChange={(e) => setResolution(e.target.value)}
-                placeholder="Es: confermato dall'impiegato..."
+                placeholder="Es: confermato dall'impiegato…"
                 className="w-full rounded-md border-0 bg-surface-container-highest px-3 py-2 text-sm focus:ring-1 focus:ring-primary/20"
               />
             </div>
@@ -604,7 +606,7 @@ export default function AnomaliesPage() {
             {/* Actions summary */}
             {(addTime || deleteIds.size > 0 || Object.keys(edits).length > 0) && (
               <div className="mb-5 rounded-md bg-primary-fixed/10 px-4 py-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-primary">Riepilogo azioni</p>
+                <p className="text-xs font-semibold tracking-[0.05em] text-primary">Riepilogo azioni</p>
                 <ul className="mt-1 space-y-0.5 text-sm text-on-surface-variant">
                   {addTime && (
                     <li className="flex items-center gap-1">
@@ -647,7 +649,7 @@ export default function AnomaliesPage() {
                 className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-shadow hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check className="h-3.5 w-3.5" />
-                {submitting ? "Salvataggio..." : "Conferma e risolvi"}
+                {submitting ? "Salvataggio…" : "Conferma e risolvi"}
               </button>
             </div>
         </ResolutionPanelOverlay>
@@ -667,14 +669,14 @@ function ResolutionPanelOverlay({
   useModalA11y(modalContentRef, onClose);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px]" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
         ref={modalContentRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="resolution-panel-title"
-        className="mx-4 w-full max-w-lg rounded-lg bg-surface-container-lowest p-6 shadow-editorial"
-        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg bg-surface-container-lowest p-6 shadow-elevated"
       >
         {children}
       </div>

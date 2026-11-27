@@ -86,7 +86,7 @@ export default function RegisterPage() {
                   onChange={(e) => setName(e.target.value)}
                   required
                   placeholder="Mario Rossi"
-                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
               </div>
 
@@ -106,7 +106,7 @@ export default function RegisterPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="mario@enterprise.it"
-                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
               </div>
 
@@ -124,7 +124,7 @@ export default function RegisterPage() {
                   required
                   minLength={6}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
               </div>
 

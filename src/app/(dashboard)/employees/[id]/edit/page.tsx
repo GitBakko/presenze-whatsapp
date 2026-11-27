@@ -288,15 +288,15 @@ export default function EmployeeEditPage() {
 
   if (loading) {
     return (
-      <div className="flex h-64 items-center justify-center text-outline-variant">
-        Caricamento...
+      <div className="flex h-64 items-center justify-center text-on-surface-variant">
+        Caricamento…
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-outline-variant">
+      <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-on-surface-variant">
         Dipendente non trovato
       </div>
     );
@@ -314,10 +314,10 @@ export default function EmployeeEditPage() {
       <div className="space-y-2">
         <Breadcrumb items={[
           { label: "Dipendenti", href: "/employees" },
-          { label: profile?.displayName || profile?.name || "..." },
+          { label: profile?.displayName || profile?.name || "…" },
           { label: "Modifica Profilo" },
         ]} />
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Modifica Profilo</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Modifica Profilo</h1>
       </div>
 
       <div className="mx-auto max-w-lg rounded-lg bg-surface-container-lowest shadow-card p-6">
@@ -326,7 +326,7 @@ export default function EmployeeEditPage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="group relative h-24 w-24 overflow-hidden rounded-full border-2 border-surface-container transition-all hover:border-primary hover:shadow-elevated"
+            className="group relative h-24 w-24 overflow-hidden rounded-full border-2 border-surface-container transition-colors hover:border-primary hover:shadow-elevated"
           >
             {preview ? (
               <Image
@@ -337,7 +337,7 @@ export default function EmployeeEditPage() {
                 className="h-full w-full object-cover"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-primary-container text-2xl font-bold text-on-primary-container">
+              <div className="flex h-full w-full items-center justify-center bg-primary-container text-2xl font-semibold text-on-primary-container">
                 {initials}
               </div>
             )}
@@ -352,7 +352,7 @@ export default function EmployeeEditPage() {
             onChange={handleFileChange}
             className="hidden"
           />
-          <p className="text-xs text-outline-variant">
+          <p className="text-xs text-on-surface-variant">
             Clicca per caricare un avatar (max 2MB)
           </p>
         </div>
@@ -360,10 +360,11 @@ export default function EmployeeEditPage() {
         {/* Name fields */}
         <div className="space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+            <label htmlFor="employee-name" className="mb-1 block text-sm font-medium text-on-surface-variant">
               Nome originale (WhatsApp)
             </label>
             <input
+              id="employee-name"
               type="text"
               value={profile.name}
               disabled
@@ -371,41 +372,44 @@ export default function EmployeeEditPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+            <label htmlFor="employee-display-name" className="mb-1 block text-sm font-medium text-on-surface-variant">
               Nome visualizzato
             </label>
             <input
+              id="employee-display-name"
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder={profile.name}
               className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
             />
-            <p className="mt-1 text-xs text-outline-variant">
+            <p className="mt-1 text-xs text-on-surface-variant">
               Lascia vuoto per usare il nome originale
             </p>
           </div>
 
           {/* Contract fields */}
           <div>
-            <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+            <label htmlFor="employee-hire-date" className="mb-1 block text-sm font-medium text-on-surface-variant">
               Data assunzione
             </label>
             <input
+              id="employee-hire-date"
               type="date"
               value={hireDate}
               onChange={(e) => setHireDate(e.target.value)}
               className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
             />
-            <p className="mt-1 text-xs text-outline-variant">
+            <p className="mt-1 text-xs text-on-surface-variant">
               Per il calcolo della maturazione ferie/ROL
             </p>
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+            <label htmlFor="employee-contract-type" className="mb-1 block text-sm font-medium text-on-surface-variant">
               Tipo contratto
             </label>
             <select
+              id="employee-contract-type"
               value={contractType}
               onChange={(e) => setContractType(e.target.value)}
               className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
@@ -426,7 +430,7 @@ export default function EmployeeEditPage() {
                 <span className="block text-sm font-medium text-on-surface">
                   Predittore ammortamento ferie
                 </span>
-                <span className="mt-0.5 block text-xs text-outline-variant">
+                <span className="mt-0.5 block text-xs text-on-surface-variant">
                   Distribuisce automaticamente il residuo ferie/permessi sui giorni lavorativi futuri,
                   ricalcolato a ogni upload del monte. I giorni proposti vanno confermati dall&apos;HR.
                 </span>
@@ -436,39 +440,41 @@ export default function EmployeeEditPage() {
 
           {/* ── Canali di contatto ─────────────────────────────────── */}
           <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+            <h3 className="mb-3 text-xs font-semibold tracking-wide text-on-surface-variant">
               Canali di contatto
             </h3>
 
             <div className="space-y-4">
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="employee-email" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   Email
                 </label>
                 <input
+                  id="employee-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="mario.rossi@example.com"
                   className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
                 />
-                <p className="mt-1 text-xs text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Usata per ricevere richieste ferie via email e per le notifiche di approvazione/rifiuto
                 </p>
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="employee-nfc-uid" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   UID tessera NFC
                 </label>
                 <input
+                  id="employee-nfc-uid"
                   type="text"
                   value={nfcUid}
                   onChange={(e) => setNfcUid(e.target.value)}
                   placeholder="es. 04A1B2C3"
                   className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
                 />
-                <p className="mt-1 text-xs text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Usa caratteri esadecimali. Puoi anche associare un UID dal pannello{" "}
                   <Link href="/settings/nfc" className="text-primary hover:underline">
                     Postazione NFC
@@ -489,17 +495,18 @@ export default function EmployeeEditPage() {
                   placeholder="es. 5"
                   className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
                 />
-                <p className="mt-1 text-xs text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Numero matricola del consulente paghe — usato per l&apos;import del tabulato.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                  <label htmlFor="employee-telegram-chat-id" className="mb-1 block text-sm font-medium text-on-surface-variant">
                     Telegram chat ID
                   </label>
                   <input
+                    id="employee-telegram-chat-id"
                     type="text"
                     value={telegramChatId}
                     onChange={(e) => setTelegramChatId(e.target.value)}
@@ -508,10 +515,11 @@ export default function EmployeeEditPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                  <label htmlFor="employee-telegram-username" className="mb-1 block text-sm font-medium text-on-surface-variant">
                     Username Telegram
                   </label>
                   <input
+                    id="employee-telegram-username"
                     type="text"
                     value={telegramUsername}
                     onChange={(e) => setTelegramUsername(e.target.value)}
@@ -520,7 +528,7 @@ export default function EmployeeEditPage() {
                   />
                 </div>
               </div>
-              <p className="text-xs text-outline-variant">
+              <p className="text-xs text-on-surface-variant">
                 Il dipendente ottiene il chat ID scrivendo <code className="font-mono">/start</code> al bot. Puoi anche collegarlo dal pannello{" "}
                 <Link href="/settings/telegram" className="text-primary hover:underline">
                   Bot Telegram
@@ -532,19 +540,20 @@ export default function EmployeeEditPage() {
 
           {/* ── Saldi ferie e permessi ─────────────────────────────── */}
           <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+            <h3 className="mb-1 text-xs font-semibold tracking-wide text-on-surface-variant">
               Saldi ferie e permessi (anno corrente)
             </h3>
-            <p className="mb-3 text-xs text-outline-variant">
+            <p className="mb-3 text-xs text-on-surface-variant">
               I valori di maturazione automatici (in base ad anzianità e contratto) e l&apos;utilizzato calcolato dalle richieste approvate restano gestiti dal sistema. Qui imposti i due riporti dall&apos;anno scorso e gli aggiustamenti manuali per allineare i totali alla busta paga.
             </p>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="vacation-carry-over" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   Riporto ferie da anno precedente (giorni)
                 </label>
                 <input
+                  id="vacation-carry-over"
                   type="number"
                   step="0.5"
                   value={vacationCarryOver}
@@ -553,10 +562,11 @@ export default function EmployeeEditPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="rol-carry-over" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   Riporto ROL da anno precedente (ore)
                 </label>
                 <input
+                  id="rol-carry-over"
                   type="number"
                   step="0.5"
                   value={rolCarryOver}
@@ -565,25 +575,27 @@ export default function EmployeeEditPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="vacation-accrual-adjust" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   Rettifica ferie maturate (giorni)
                 </label>
                 <input
+                  id="vacation-accrual-adjust"
                   type="number"
                   step="0.5"
                   value={vacationAccrualAdjust}
                   onChange={(e) => setVacationAccrualAdjust(e.target.value)}
                   className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm tabular-nums text-on-surface focus:border-primary focus:ring-0"
                 />
-                <p className="mt-1 text-[11px] text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Positivo se la busta paga ne mostra di più del sistema, negativo se di meno
                 </p>
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                <label htmlFor="rol-accrual-adjust" className="mb-1 block text-sm font-medium text-on-surface-variant">
                   Rettifica ROL maturati (ore)
                 </label>
                 <input
+                  id="rol-accrual-adjust"
                   type="number"
                   step="0.5"
                   value={rolAccrualAdjust}
@@ -597,16 +609,16 @@ export default function EmployeeEditPage() {
 
           {/* ── API Key personale ──────────────────────────────────── */}
           <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-on-surface-variant flex items-center gap-1.5">
+            <h3 className="mb-1 text-xs font-semibold tracking-wide text-on-surface-variant flex items-center gap-1.5">
               <KeyRound className="h-3.5 w-3.5" /> API Key personale
             </h3>
-            <p className="mb-3 text-xs text-outline-variant">
+            <p className="mb-3 text-xs text-on-surface-variant">
               Consente al dipendente (o a un&apos;applicazione esterna) di leggere le proprie timbrature via API.
-              Endpoint: <code className="font-mono text-[11px]">GET /api/employee-portal/records?from=...&amp;to=...</code>
+              Endpoint: <code className="font-mono text-xs">GET /api/employee-portal/records?from=...&amp;to=...</code>
             </p>
 
             {apiKeyState === null ? (
-              <div className="text-xs text-outline-variant">Caricamento…</div>
+              <div className="text-xs text-on-surface-variant">Caricamento…</div>
             ) : !apiKeyState.exists ? (
               <button
                 type="button"
@@ -622,7 +634,7 @@ export default function EmployeeEditPage() {
                   <StatusBadge kind={apiKeyState.active ? "success" : "error"}>
                     {apiKeyState.active ? "Attiva" : "Disattivata"}
                   </StatusBadge>
-                  <span className="text-outline-variant">
+                  <span className="text-on-surface-variant">
                     Creata il {apiKeyState.createdAt ? formatDateIsoIt(apiKeyState.createdAt) : "—"}
                   </span>
                 </div>
@@ -678,7 +690,7 @@ export default function EmployeeEditPage() {
 
           {/* ── Fine rapporto ──────────────────────────────────────── */}
           <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-error">
+            <h3 className="mb-1 text-xs font-semibold tracking-wide text-error">
               Fine rapporto
             </h3>
             {profile.terminationDate ? (
@@ -698,15 +710,16 @@ export default function EmployeeEditPage() {
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="mb-1 text-xs text-outline-variant">
+                <p className="mb-1 text-xs text-on-surface-variant">
                   Marca il dipendente come cessato dalla data scelta. Lo storico resta intatto; tessera NFC e chat Telegram vengono liberate.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                    <label htmlFor="termination-date" className="mb-1 block text-sm font-medium text-on-surface-variant">
                       Data cessazione
                     </label>
                     <input
+                      id="termination-date"
                       type="date"
                       value={terminationDate}
                       onChange={(e) => setTerminationDate(e.target.value)}
@@ -714,10 +727,11 @@ export default function EmployeeEditPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                    <label htmlFor="termination-reason" className="mb-1 block text-sm font-medium text-on-surface-variant">
                       Motivo
                     </label>
                     <select
+                      id="termination-reason"
                       value={terminationReason}
                       onChange={(e) => setTerminationReason(e.target.value as "RESIGNATION" | "DISMISSAL" | "OTHER")}
                       className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
@@ -729,10 +743,11 @@ export default function EmployeeEditPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-on-surface-variant">
+                  <label htmlFor="termination-note" className="mb-1 block text-sm font-medium text-on-surface-variant">
                     Nota (opzionale)
                   </label>
                   <input
+                    id="termination-note"
                     type="text"
                     value={terminationNote}
                     onChange={(e) => setTerminationNote(e.target.value)}
@@ -746,7 +761,7 @@ export default function EmployeeEditPage() {
                   disabled={terminating}
                   className="rounded-md bg-error-container px-4 py-2 text-sm font-medium text-error hover:bg-error-container/80 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {terminating ? "Elaborazione..." : "Termina rapporto"}
+                  {terminating ? "Elaborazione…" : "Termina rapporto"}
                 </button>
               </div>
             )}
@@ -773,9 +788,9 @@ export default function EmployeeEditPage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-card transition-all hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-card transition-colors hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {saving ? "Salvataggio..." : "Salva"}
+              {saving ? "Salvataggio…" : "Salva"}
             </button>
           </div>
         </div>

@@ -116,7 +116,7 @@ export default function UserDetailPage() {
       <div className="flex items-center gap-3">
         <Users className="h-7 w-7 text-primary" strokeWidth={1.5} />
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
             {user.name}
           </h1>
           <p className="text-sm text-on-surface-variant">{user.email}</p>
@@ -257,7 +257,7 @@ export default function UserDetailPage() {
           type="button"
           onClick={handleSave}
           disabled={saving || !name.trim() || !email.trim()}
-          className="rounded-lg bg-primary px-5 py-2 text-sm font-bold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? "Salvataggio…" : "Salva modifiche"}
         </button>

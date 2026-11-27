@@ -28,7 +28,7 @@ export function UpcomingLeavesBox({ leaves, today }: { leaves: LeaveListItem[]; 
           {leaves.map((l) => (
             <div key={`${l.employeeId}-${l.type}-${l.startDate}`} role="listitem" className="rounded-xl border border-outline-variant/20 bg-surface-container-low/50 p-3">
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-[10px] font-bold">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container text-on-primary-container text-xs font-semibold">
                   {getInitials(l.employeeName)}
                 </div>
                 <span className="truncate text-sm font-semibold text-on-surface">{l.employeeName}</span>

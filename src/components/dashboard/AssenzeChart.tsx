@@ -58,14 +58,14 @@ export function AssenzeChart({ data }: { data: AssenzaChartPoint[] }) {
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-2xl font-bold text-on-surface">{totalGiorni}</p>
-            <p className="text-[10px] text-on-surface-variant">giorni</p>
+            <p className="text-2xl font-semibold text-on-surface">{totalGiorni}</p>
+            <p className="text-xs text-on-surface-variant">giorni</p>
           </div>
         </div>
       </div>
       <div className="mt-3 flex flex-wrap justify-center gap-3">
         {data.map((d) => (
-          <div key={d.tipo} className="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+          <div key={d.tipo} className="flex items-center gap-1.5 text-xs text-on-surface-variant">
             <span
               className="inline-block h-2.5 w-2.5 rounded-full"
               style={{ backgroundColor: d.colore }}

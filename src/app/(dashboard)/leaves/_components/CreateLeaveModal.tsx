@@ -184,11 +184,11 @@ export function CreateLeaveModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-leave-dialog-title"
-        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-surface-container-lowest p-6 shadow-editorial"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-surface-container-lowest p-6 shadow-elevated"
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 id="create-leave-dialog-title" className="font-display text-lg font-semibold text-primary">Nuova richiesta</h2>
-          <button type="button" onClick={onClose} aria-label="Chiudi" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-outline-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+          <button type="button" onClick={onClose} aria-label="Chiudi" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -204,7 +204,7 @@ export function CreateLeaveModal({
               onChange={(e) => setEmployeeId(e.target.value)}
               className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             >
-              <option value="">Seleziona...</option>
+              <option value="">Seleziona…</option>
               {employees.map((emp) => (
                 <option key={emp.id} value={emp.id}>{emp.name}</option>
               ))}
@@ -325,7 +325,7 @@ export function CreateLeaveModal({
                   className={`w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${timeFrom && timeTo ? "bg-surface-container text-on-surface-variant" : ""}`}
                   placeholder="Es: 2"
                 />
-                <p className="mt-1 text-[11px] text-outline-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Specifica &quot;Dalle — Alle&quot; per inserire la fascia oraria esatta, oppure lascia vuoti e inserisci solo le ore totali.
                 </p>
               </div>

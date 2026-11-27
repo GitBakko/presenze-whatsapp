@@ -39,7 +39,7 @@ function Avatar({ emp, size = "md" }: { emp: Employee; size?: "sm" | "md" }) {
   }
   return (
     <div
-      className={`${dim} flex items-center justify-center rounded-full bg-primary-container font-bold text-on-primary-container ring-2 ring-surface-container-lowest`}
+      className={`${dim} flex items-center justify-center rounded-full bg-primary-container font-semibold text-on-primary-container ring-2 ring-surface-container-lowest`}
     >
       {initials}
     </div>
@@ -158,7 +158,7 @@ export default function EmployeesPage() {
     <div className="space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
             Dipendenti
           </h1>
           <p className="mt-1 text-secondary">Elenco completo del personale.</p>
@@ -184,7 +184,7 @@ export default function EmployeesPage() {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center text-on-surface-variant">
-          Caricamento...
+          Caricamento…
         </div>
       ) : visibleEmployees.length === 0 ? (
         <div className="rounded-lg bg-surface-container-lowest p-8 text-center text-on-surface-variant shadow-card">
@@ -195,14 +195,14 @@ export default function EmployeesPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low">
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Dipendente</th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Dipendente</th>
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Giorni Registrati
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Ultima Presenza
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Azioni
                 </th>
               </tr>
@@ -222,7 +222,7 @@ export default function EmployeesPage() {
                           <div className="text-xs text-on-surface-variant">{emp.name}</div>
                         )}
                         {emp.terminationDate && (
-                          <span className="mt-0.5 inline-block rounded bg-error-container px-1.5 py-0.5 text-[10px] font-medium text-error">
+                          <span className="mt-0.5 inline-block rounded bg-error-container px-1.5 py-0.5 text-xs font-medium text-error">
                             Cessato — {formatDate(emp.terminationDate)}
                           </span>
                         )}
@@ -321,18 +321,18 @@ function NewEmployeeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
       onClick={closeModal}
     >
       <div
         ref={modalContentRef}
         role="dialog"
         aria-modal="true"
-        className="mx-4 w-full max-w-md rounded-lg bg-surface-container-lowest p-6 shadow-editorial"
+        className="mx-4 w-full max-w-md rounded-lg bg-surface-container-lowest p-6 shadow-elevated"
         onClick={(e) => e.stopPropagation()}
       >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-on-surface flex items-center gap-2">
+              <h2 className="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-primary" />
                 Nuovo dipendente
               </h2>
@@ -340,7 +340,7 @@ function NewEmployeeModal({
                 type="button"
                 onClick={closeModal}
                 aria-label="Chiudi"
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container"
+                className="min-h-11 min-w-11 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -361,7 +361,7 @@ function NewEmployeeModal({
                   placeholder="es. Mario Rossi"
                   className="mt-1 w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40"
                 />
-                <p className="mt-1 text-[11px] text-on-surface-variant">
+                <p className="mt-1 text-xs text-on-surface-variant">
                   Nome &quot;tecnico&quot;, deve corrispondere al nome usato nei messaggi WhatsApp per il match automatico.
                 </p>
               </div>
@@ -427,7 +427,7 @@ function NewEmployeeModal({
                   disabled={submitting}
                   className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {submitting ? "Creazione..." : "Crea"}
+                  {submitting ? "Creazione…" : "Crea"}
                 </button>
               </div>
             </form>

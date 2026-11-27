@@ -19,22 +19,22 @@ export function BalanceMini({
   color: "blue" | "amber" | "red" | "teal";
 }) {
   const colorMap: Record<string, string> = {
-    blue: "text-on-primary-container",
+    blue: "text-primary",
     amber: "text-warning",
     red: "text-error",
     teal: "text-success",
   };
   return (
     <div className="rounded-md bg-surface-container-lowest px-3 py-2 shadow-card ring-1 ring-outline-variant/30">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
+      <p className="text-xs font-semibold tracking-wider text-on-surface-variant">
         {label}
       </p>
-      <p className={`mt-0.5 text-lg font-extrabold tabular-nums ${negative ? "text-red-600" : colorMap[color]}`}>
+      <p className={`mt-0.5 text-lg font-semibold tabular-nums ${negative ? "text-red-600" : colorMap[color]}`}>
         {value}
       </p>
-      <p className="mt-0.5 text-[10px] text-outline-variant">{sub}</p>
+      <p className="mt-0.5 text-xs text-on-surface-variant">{sub}</p>
       {adjust !== undefined && adjust !== 0 && (
-        <p className="mt-0.5 text-[10px] font-semibold text-violet-700">
+        <p className="mt-0.5 text-xs font-semibold text-violet-700">
           Rettifica: {adjust > 0 ? "+" : ""}{adjust}
         </p>
       )}
@@ -56,9 +56,9 @@ function BalanceItem({ label, value, sub, color, numericValue }: { label: string
     : (BALANCE_ITEM_COLORS[color] ?? { bg: "bg-surface-container-low", text: "text-on-surface" });
   return (
     <div className={`rounded-lg ${bg} p-3`}>
-      <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{label}</p>
-      <p className={`mt-1 text-xl font-extrabold ${text}`}>{value}</p>
-      <p className="mt-1 text-xs text-outline-variant">{sub}</p>
+      <p className="text-xs font-semibold tracking-wider text-on-surface-variant">{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${text}`}>{value}</p>
+      <p className="mt-1 text-xs text-on-surface-variant">{sub}</p>
     </div>
   );
 }
@@ -83,11 +83,11 @@ export function BalanceCard({ balance, employeeName, onClose }: { balance: Leave
   return (
     <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-card">
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-sm font-bold uppercase tracking-wider text-primary">
+        <h3 className="font-display text-sm font-semibold tracking-wider text-primary">
           Saldo {balance.year} — {employeeName}
         </h3>
-        <button onClick={onClose} className="text-outline-variant hover:text-on-surface">
-          <X className="h-5 w-5" />
+        <button type="button" onClick={onClose} aria-label="Chiudi saldo" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">

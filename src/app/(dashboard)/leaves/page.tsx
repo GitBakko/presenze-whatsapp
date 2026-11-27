@@ -270,7 +270,7 @@ export default function LeavesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
             Ferie & Permessi
           </h1>
           <p className="mt-1 text-sm text-on-surface-variant">
@@ -287,7 +287,7 @@ export default function LeavesPage() {
           {isLeavesAdmin && (
             <Link
               href="/leaves/amortization"
-              className="inline-flex items-center gap-2 rounded-lg bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface-variant transition-all hover:bg-surface-container-high"
+              className="inline-flex items-center gap-2 rounded-lg bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high"
             >
               <CalendarClock className="h-4 w-4" />
               Piano ammortamento
@@ -295,7 +295,7 @@ export default function LeavesPage() {
           )}
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm transition-all hover:bg-primary/90"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary/90"
           >
             <Plus className="h-4 w-4" />
             Nuova richiesta
@@ -317,7 +317,7 @@ export default function LeavesPage() {
           role="tab"
           aria-selected={tab === "calendar"}
           onClick={() => setTab("calendar")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-all ${tab === "calendar" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
+          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "calendar" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
         >
           <Calendar className="mr-1 inline h-4 w-4 align-middle text-primary" />
           Calendario
@@ -326,7 +326,7 @@ export default function LeavesPage() {
           role="tab"
           aria-selected={tab === "requests"}
           onClick={() => setTab("requests")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-all ${tab === "requests" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
+          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "requests" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
         >
           <List className="mr-1 inline h-4 w-4 align-middle text-tertiary" />
           Richieste
@@ -339,7 +339,7 @@ export default function LeavesPage() {
           role="tab"
           aria-selected={tab === "byEmployee"}
           onClick={() => setTab("byEmployee")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-all ${tab === "byEmployee" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
+          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "byEmployee" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
         >
           <Users className="mr-1 inline h-4 w-4 align-middle text-success" />
           Per dipendente

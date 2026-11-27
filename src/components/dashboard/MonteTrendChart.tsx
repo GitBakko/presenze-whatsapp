@@ -185,7 +185,7 @@ function FilterChip({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
         active
           ? "border-outline-variant/40 bg-surface-container text-on-surface"
           : "border-transparent bg-surface-container-low text-on-surface-variant/50 line-through"

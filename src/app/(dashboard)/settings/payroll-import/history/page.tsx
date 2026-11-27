@@ -51,7 +51,7 @@ export default function PayrollImportHistoryPage() {
 
       <div className="flex items-center gap-3">
         <FileSpreadsheet className="h-7 w-7 text-primary" strokeWidth={1.5} />
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
           Storico import paghe
         </h1>
       </div>
@@ -73,7 +73,7 @@ export default function PayrollImportHistoryPage() {
 
       {!loading && !error && items.length === 0 && (
         <div className="flex flex-col items-center justify-center rounded-xl border border-outline-variant/30 bg-surface-container-lowest py-12 text-center">
-          <History className="mb-3 h-12 w-12 text-outline-variant" strokeWidth={1.5} />
+          <History className="mb-3 h-12 w-12 text-on-surface-variant" strokeWidth={1.5} />
           <p className="text-sm text-on-surface-variant">
             Nessun import ancora eseguito
           </p>
@@ -85,22 +85,22 @@ export default function PayrollImportHistoryPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low/50">
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                   Data
                 </th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                   Utente
                 </th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                   Tabulato
                 </th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                   File
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                   Aggiornati
                 </th>
-                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+                <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                   Orfani
                 </th>
                 <th className="px-4 py-3"></th>

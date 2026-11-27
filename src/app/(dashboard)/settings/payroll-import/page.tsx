@@ -215,7 +215,7 @@ export default function PayrollImportPage() {
             className="h-7 w-7 text-primary"
             strokeWidth={1.5}
           />
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
             Import tabulato paghe
           </h1>
         </div>
@@ -305,7 +305,7 @@ export default function PayrollImportPage() {
         <>
           <section className="space-y-3">
             <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-4 shadow-card">
-              <h2 className="font-display text-base font-bold text-on-surface">
+              <h2 className="font-display text-base font-semibold text-on-surface">
                 Tabulato {preview.sourceMonthLabel}
               </h2>
               <p className="mt-1 text-sm text-on-surface-variant">
@@ -359,22 +359,22 @@ export default function PayrollImportPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-surface-container bg-surface-container-low/50">
-                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                     Matr.
                   </th>
-                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                     Dipendente PDF
                   </th>
-                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                     Dipendente app
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                     Ferie (gg)
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-right text-xs font-semibold tracking-wider text-on-surface-variant">
                     ROL (h)
                   </th>
-                  <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">
+                  <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">
                     Note
                   </th>
                 </tr>
@@ -443,7 +443,7 @@ export default function PayrollImportPage() {
             <button
               onClick={handleConfirm}
               disabled={!canConfirm}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-bold text-on-primary shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-on-primary shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
             >
               Conferma import
             </button>
@@ -467,7 +467,7 @@ function DiffCell({ pair }: { pair: DiffPair }) {
       <span className="text-on-surface-variant">
         {pair.currentRemaining.toFixed(2)}
       </span>
-      <span className="mx-1 text-outline-variant">→</span>
+      <span className="mx-1 text-on-surface-variant">→</span>
       <span className={`font-semibold ${color}`}>
         {pair.newRemaining.toFixed(2)}
       </span>

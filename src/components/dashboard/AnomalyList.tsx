@@ -8,7 +8,7 @@ import type { AnomalyRecent } from "@/types/dashboard";
 const SEVERITY_STYLE: Record<number, { bg: string; text: string }> = {
   2: { bg: "bg-error-container", text: "text-on-error-container" },
   1: { bg: "bg-warning-container/40", text: "text-warning" },
-  0: { bg: "bg-primary-container/40", text: "text-on-primary-container" },
+  0: { bg: "bg-primary-container/40", text: "text-primary" },
 };
 
 function relativeDate(dateStr: string): string {
@@ -55,7 +55,7 @@ export function AnomalyList({ anomalies }: { anomalies: AnomalyRecent[] }) {
                 key={a.id}
                 className="rounded-xl border border-outline-variant/20 bg-surface-container-low/50 p-3"
               >
-                <p className="truncate text-sm font-bold text-on-surface">
+                <p className="truncate text-sm font-semibold text-on-surface">
                   {a.employeeName}
                 </p>
                 <div className="mt-1.5 flex items-center gap-2">

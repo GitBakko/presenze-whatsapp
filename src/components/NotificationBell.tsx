@@ -99,7 +99,7 @@ export function NotificationBell() {
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute right-0 top-0 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white ring-2 ring-surface">
+          <span className="absolute right-0 top-0 inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-semibold text-white ring-2 ring-surface">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -110,7 +110,7 @@ export function NotificationBell() {
           <div className="border-b border-surface-container px-4 py-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-on-surface">Notifiche in tempo reale</h3>
-              <span className="text-[11px] text-on-surface-variant">{events.length} eventi</span>
+              <span className="text-xs text-on-surface-variant">{events.length} eventi</span>
             </div>
           </div>
           <div className="max-h-80 overflow-y-auto">
@@ -141,7 +141,7 @@ export function NotificationBell() {
                             : ACTION_LABELS[evt.action]}
                         </span>
                       </div>
-                      <div className="text-[11px] text-on-surface-variant">
+                      <div className="text-xs text-on-surface-variant">
                         {evt.action.startsWith("LEAVE_")
                           ? `${evt.date} — ${relativeTime(evt.ts)}`
                           : `${evt.time} — ${relativeTime(evt.ts)}`}

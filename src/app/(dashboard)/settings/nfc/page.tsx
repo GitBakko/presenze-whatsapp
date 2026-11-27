@@ -171,7 +171,7 @@ export default function NfcSettingsPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-primary flex items-center gap-2">
+          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
             <Nfc className="h-7 w-7 text-primary" /> Postazione NFC
           </h1>
           <p className="mt-1 text-sm text-on-surface-variant">
@@ -217,7 +217,7 @@ export default function NfcSettingsPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">UID</th>
                       <th className="px-4 py-2">Primo tap</th>
@@ -264,7 +264,7 @@ export default function NfcSettingsPage() {
                               type="button"
                               onClick={() => handleIgnore(u.id)}
                               aria-label="Elimina"
-                              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 rounded-md bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-highest"
+                              className="min-h-11 min-w-11 inline-flex items-center justify-center gap-1 rounded-md bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container-highest"
                               title="Rimuovi dalla lista"
                             >
                               <Trash2 className="h-3 w-3" />
@@ -292,7 +292,7 @@ export default function NfcSettingsPage() {
             ) : (
               <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
                 <table className="w-full text-left text-sm">
-                  <thead className="bg-surface-container-low text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="bg-surface-container-low text-xs tracking-wide text-on-surface-variant">
                     <tr>
                       <th className="px-4 py-2">Dipendente</th>
                       <th className="px-4 py-2">UID associato</th>

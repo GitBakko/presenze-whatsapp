@@ -21,6 +21,7 @@ whenToUse: Quando si progettano, modificano o revisionano pagine, componenti, st
 - Icone Lucide da 16–18 px, stroke 1.5, colore del testo secondario; niente emoji come icone o decorazione.
 - Target touch almeno 44×44 px, focus visibile, navigazione tastiera, autocomplete nei form e aggiornamenti asincroni annunciati.
 - Modali con Escape, focus trap/ripristino, backdrop non invasivo e `overscroll-contain`.
+- Focus iniziale sul primo campo del form, non sulla X; `useModalA11y` deve evitare refocus durante i rerender e preservare la digitazione nei campi tempo.
 - Niente `transition-all` o animazioni di layout; rispettare reduced motion.
 - Verificare contenuti lunghi, empty/loading/error state e assenza di scroll orizzontale a 375, 768 e 1280 px.
 

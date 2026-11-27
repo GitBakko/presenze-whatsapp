@@ -68,7 +68,7 @@ function colorClasses(action: NotificationAction): string {
     case "RECORD_UPDATED":
       return "border-warning/40 bg-warning-container/60 text-warning";
     case "PAUSE_END":
-      return "border-primary/30 bg-primary-container/30 text-on-primary-container";
+      return "border-primary/30 bg-primary-container/30 text-primary";
     case "LEAVE_PENDING":
       return "border-info/30 bg-info-container/60 text-info";
     case "LEAVE_CANCELLED":
@@ -137,14 +137,14 @@ function ToastItem({
           <span className="font-semibold">{subject}</span>{" "}
           <span className="text-on-surface-variant">{verb}</span>
         </div>
-        <div className="text-[11px] text-on-surface-variant">
+        <div className="text-xs text-on-surface-variant">
           {evt.action.startsWith("LEAVE_") ? evt.date : `alle ${evt.time}`}
         </div>
       </div>
       <button
         type="button"
         onClick={() => onDismiss(key)}
-        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-on-surface-variant hover:bg-black/5"
+        className="flex min-h-11 min-w-11 items-center justify-center rounded text-on-surface-variant hover:bg-black/5"
         aria-label="Chiudi"
       >
         <X className="h-3.5 w-3.5" />

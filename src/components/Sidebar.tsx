@@ -120,7 +120,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" width={48} height={32} className="h-8 w-12" />
           <div>
-            <span className="font-display text-base font-bold tracking-tight text-primary">
+            <span className="font-display text-base font-semibold tracking-tight text-primary">
               ePartner <span className="text-primary-container">HR</span>
             </span>
             <p className="text-xs text-on-surface-variant">Gestione presenze</p>

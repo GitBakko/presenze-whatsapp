@@ -108,7 +108,7 @@ export default function PresenzeReviewPage() {
   function cellClass(d: DayClassification): string {
     if (d.isRed) return "bg-red-500 text-white";
     if (d.isYellow || d.exceedsDailyCap) return "bg-yellow-300 text-black";
-    if (d.status === "non_working") return "bg-surface-container-low text-outline-variant";
+    if (d.status === "non_working") return "bg-surface-container-low text-on-surface-variant";
     return "bg-surface-container-lowest text-on-surface";
   }
 
@@ -244,7 +244,7 @@ export default function PresenzeReviewPage() {
       </p>
 
       {loading ? (
-        <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento...</div>
+        <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento…</div>
       ) : !data ? (
         <div className="text-error">Errore nel caricamento dei dati.</div>
       ) : (
@@ -269,12 +269,12 @@ export default function PresenzeReviewPage() {
                       <td className="sticky left-0 z-10 bg-surface-container-lowest px-3 py-1.5 font-semibold">{emp.displayName}</td>
                       {dayCols.map((d) => {
                         const c = byDay.get(d);
-                        if (!c) return <td key={d} className="px-1 py-1.5 text-center text-outline-variant">·</td>;
+                        if (!c) return <td key={d} className="px-1 py-1.5 text-center text-on-surface-variant">·</td>;
                         return (
                           <td
                             key={d}
                             title={cellTitle(c)}
-                            className={`select-none cursor-pointer px-1 py-1.5 text-center tabular-nums hover:ring-2 hover:ring-primary ${cellClass(c)} ${c.exceedsDailyCap ? "font-bold ring-1 ring-amber-600" : ""}`}
+                            className={`select-none cursor-pointer px-1 py-1.5 text-center tabular-nums hover:ring-2 hover:ring-primary ${cellClass(c)} ${c.exceedsDailyCap ? "font-semibold ring-1 ring-amber-600" : ""}`}
                             onDoubleClick={() => openEditor(emp.employeeId, emp.displayName, c.date)}
                           >
                             {cellLabel(c)}
@@ -418,28 +418,28 @@ function DayEditorModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
         ref={modalContentRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="day-editor-title"
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-surface-container-lowest p-6 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-lg bg-surface-container-lowest p-6 shadow-xl"
       >
         <h3 id="day-editor-title" className="mb-1 text-lg font-semibold">{editor.employeeName} — {formatDateIt(editor.date)}</h3>
 
         {cls?.exceedsDailyCap && (
           <div className="mb-4 rounded-lg border border-amber-500 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            ⚠ Ore lavorate + assenze = <strong>{cls.rawEffectiveHours}h</strong>, oltre il massimo
+            Ore lavorate + assenze = <strong>{cls.rawEffectiveHours}h</strong>, oltre il massimo
             giornaliero di <strong>{cls.dailyCapHours}h</strong>. Correggi timbrature o assenze qui sotto.
           </div>
         )}
 
         {/* ── Timbrature ─────────────────────────────────────────── */}
-        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Timbrature</div>
+        <div className="mb-2 text-xs font-semibold tracking-wide text-on-surface-variant">Timbrature</div>
         {editRecords === null ? (
-          <div className="py-4 text-center text-on-surface-variant">Caricamento...</div>
+          <div className="py-4 text-center text-on-surface-variant">Caricamento…</div>
         ) : (
           <>
             <div className="space-y-2">
@@ -459,6 +459,7 @@ function DayEditorModal({
                   </select>
                   <input
                     type="time"
+                    aria-label={`Orario ${TYPE_LABELS[rec.type] || rec.type} ${idx + 1}`}
                     value={rec.declaredTime}
                     onChange={(e) => {
                       const u = [...editRecords]; u[idx] = { ...rec, declaredTime: e.target.value }; setEditRecords(u);
@@ -466,7 +467,7 @@ function DayEditorModal({
                     className="rounded-md border border-outline-variant bg-surface-container-lowest px-2 py-1.5 text-xs tabular-nums"
                   />
                   <button
-                    className="ml-auto rounded-full p-1 text-outline-variant hover:text-error"
+                    className="ml-auto rounded-full p-1 text-on-surface-variant hover:text-error"
                     onClick={() => setEditRecords(editRecords.filter((_, j) => j !== idx))}
                   >✕</button>
                 </div>
@@ -485,9 +486,9 @@ function DayEditorModal({
         )}
 
         {/* ── Assenze (ferie / ROL / malattia / …) ───────────────── */}
-        <div className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Assenze</div>
+        <div className="mb-2 mt-6 text-xs font-semibold tracking-wide text-on-surface-variant">Assenze</div>
         {editLeaves === null ? (
-          <div className="py-4 text-center text-on-surface-variant">Caricamento...</div>
+          <div className="py-4 text-center text-on-surface-variant">Caricamento…</div>
         ) : (
           <>
             <div className="space-y-3">
@@ -516,7 +517,7 @@ function DayEditorModal({
                         />
                       )}
                       {l.status !== "APPROVED" && (
-                        <span className="rounded-full bg-surface-container-low px-2 py-0.5 text-[10px] uppercase text-on-surface-variant">{l.status}</span>
+                        <span className="rounded-full bg-surface-container-low px-2 py-0.5 text-xs text-on-surface-variant">{l.status}</span>
                       )}
                       <div className="ml-auto flex items-center gap-1">
                         <button
@@ -530,8 +531,8 @@ function DayEditorModal({
                       </div>
                     </div>
                     {l.spansMultipleDays && (
-                      <p className="mt-1 text-[11px] text-amber-700">
-                        ⚠ Copre dal {formatDateIt(l.startDate)} al {formatDateIt(l.endDate)} — la modifica
+                      <p className="mt-1 text-xs text-amber-700">
+                        Copre dal {formatDateIt(l.startDate)} al {formatDateIt(l.endDate)} — la modifica
                         agisce solo su questo giorno (il resto resta invariato).
                       </p>
                     )}

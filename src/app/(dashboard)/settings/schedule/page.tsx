@@ -127,7 +127,7 @@ export default function SchedulePage() {
   };
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center text-outline-variant">Caricamento...</div>;
+    return <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento…</div>;
   }
 
   return (
@@ -136,7 +136,7 @@ export default function SchedulePage() {
         <Link href="/settings" className="text-primary hover:text-primary-container text-sm">
           ← Impostazioni
         </Link>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Orari Dipendenti</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Orari Dipendenti</h1>
       </div>
 
       <p className="text-sm text-on-surface-variant">
@@ -145,7 +145,7 @@ export default function SchedulePage() {
       </p>
 
       {employees.length === 0 ? (
-        <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-outline-variant">
+        <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-on-surface-variant">
           Nessun dipendente trovato. Importa prima i dati.
         </div>
       ) : (
@@ -166,12 +166,12 @@ export default function SchedulePage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-surface-container bg-surface-container-low">
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Giorno</th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Mattina Inizio</th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Mattina Fine</th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Pomeriggio Inizio</th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Pomeriggio Fine</th>
-                  <th className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Giorno</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Mattina Inizio</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Mattina Fine</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Pomeriggio Inizio</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Pomeriggio Fine</th>
+                  <th className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                     <span className="sr-only">Azioni</span>
                   </th>
                 </tr>
@@ -186,6 +186,7 @@ export default function SchedulePage() {
                       <td className="px-4 py-3">
                         <input
                           type="time"
+                          aria-label={`${DAY_NAMES[day]} — inizio mattina`}
                           value={d.block1Start}
                           onChange={(e) => updateDay(day, "block1Start", e.target.value)}
                           className="rounded border-0 bg-surface-container-highest px-2 py-1 text-sm focus:ring-1 focus:ring-primary/20"
@@ -194,6 +195,7 @@ export default function SchedulePage() {
                       <td className="px-4 py-3">
                         <input
                           type="time"
+                          aria-label={`${DAY_NAMES[day]} — fine mattina`}
                           value={d.block1End}
                           onChange={(e) => updateDay(day, "block1End", e.target.value)}
                           className="rounded border-0 bg-surface-container-highest px-2 py-1 text-sm focus:ring-1 focus:ring-primary/20"
@@ -202,6 +204,7 @@ export default function SchedulePage() {
                       <td className="px-4 py-3">
                         <input
                           type="time"
+                          aria-label={`${DAY_NAMES[day]} — inizio pomeriggio`}
                           value={d.block2Start}
                           onChange={(e) => updateDay(day, "block2Start", e.target.value)}
                           className="rounded border-0 bg-surface-container-highest px-2 py-1 text-sm focus:ring-1 focus:ring-primary/20"
@@ -210,6 +213,7 @@ export default function SchedulePage() {
                       <td className="px-4 py-3">
                         <input
                           type="time"
+                          aria-label={`${DAY_NAMES[day]} — fine pomeriggio`}
                           value={d.block2End}
                           onChange={(e) => updateDay(day, "block2End", e.target.value)}
                           className="rounded border-0 bg-surface-container-highest px-2 py-1 text-sm focus:ring-1 focus:ring-primary/20"
@@ -240,7 +244,7 @@ export default function SchedulePage() {
             disabled={saving}
             className="rounded-lg bg-primary px-6 py-2 text-sm font-medium text-on-primary hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {saving ? "Salvataggio..." : "Salva Orari"}
+            {saving ? "Salvataggio…" : "Salva Orari"}
           </button>
         </>
       )}

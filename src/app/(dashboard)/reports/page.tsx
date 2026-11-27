@@ -54,7 +54,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Report Mensile</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Report Mensile</h1>
         <div className="flex items-center gap-3">
           <label htmlFor="report-month" className="sr-only">Mese di riferimento</label>
           <input
@@ -89,7 +89,7 @@ export default function ReportsPage() {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center text-on-surface-variant">
-          Caricamento...
+          Caricamento…
         </div>
       ) : data.length === 0 ? (
         <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-on-surface-variant">
@@ -100,28 +100,28 @@ export default function ReportsPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low">
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Dipendente
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Giorni
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Ore Totali
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Pausa Tot.
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Media Ore/Giorno
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Ritardi
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Straordinario
                 </th>
-                <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">
+                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
                   Anomalie
                 </th>
               </tr>
@@ -143,7 +143,7 @@ export default function ReportsPage() {
                     {emp.totalPauseMinutes > 0 ? (
                       <span className="text-tertiary">{minutesToHHMM(emp.totalPauseMinutes)}</span>
                     ) : (
-                      <span className="text-outline-variant">-</span>
+                      <span className="text-on-surface-variant">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 tabular-nums text-on-surface-variant">
@@ -155,7 +155,7 @@ export default function ReportsPage() {
                         {emp.totalDelays} giorni
                       </span>
                     ) : (
-                      <span className="text-outline-variant">-</span>
+                      <span className="text-on-surface-variant">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 tabular-nums">
@@ -164,7 +164,7 @@ export default function ReportsPage() {
                         +{hoursToHHMM(emp.totalOvertime)}
                       </span>
                     ) : (
-                      <span className="text-outline-variant">-</span>
+                      <span className="text-on-surface-variant">-</span>
                     )}
                   </td>
                   <td className="px-4 py-3 tabular-nums">
@@ -173,7 +173,7 @@ export default function ReportsPage() {
                         {emp.anomalies}
                       </span>
                     ) : (
-                      <span className="text-outline-variant">-</span>
+                      <span className="text-on-surface-variant">-</span>
                     )}
                   </td>
                 </tr>

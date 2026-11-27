@@ -76,7 +76,7 @@ export default function ApiKeysPage() {
         <Link href="/settings" className="text-sm text-primary hover:text-primary-container">← Impostazioni</Link>
       </div>
 
-      <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">Chiavi API</h1>
+      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Chiavi API</h1>
       <p className="text-sm text-on-surface-variant">
         Le chiavi API permettono ad applicazioni esterne di inviare richieste di ferie/permessi.
         Le richieste arrivano con stato &quot;In attesa&quot; e devono essere approvate da un admin.
@@ -94,7 +94,7 @@ export default function ApiKeysPage() {
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary shadow-sm transition-all hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Genera chiave
         </button>
@@ -118,7 +118,7 @@ export default function ApiKeysPage() {
       {/* Keys list */}
       {keys.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-outline-variant/30 bg-surface-container-lowest py-12 text-center">
-          <KeyRound className="mb-3 h-12 w-12 text-outline-variant" />
+          <KeyRound className="mb-3 h-12 w-12 text-on-surface-variant" />
           <p className="text-sm text-on-surface-variant">Nessuna chiave API creata</p>
         </div>
       ) : (
@@ -126,10 +126,10 @@ export default function ApiKeysPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low/50">
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Nome</th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Creata il</th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Stato</th>
-                <th className="px-4 py-3 text-xs font-bold uppercase tracking-wider text-outline-variant">Azioni</th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Nome</th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Creata il</th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Stato</th>
+                <th className="px-4 py-3 text-xs font-semibold tracking-wider text-on-surface-variant">Azioni</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-low">
@@ -148,7 +148,7 @@ export default function ApiKeysPage() {
                     <button
                       onClick={() => handleDelete(k.id)}
                       aria-label="Elimina chiave"
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg p-1 text-outline-variant hover:bg-red-50 hover:text-red-500"
+                      className="min-h-11 min-w-11 flex items-center justify-center rounded-lg p-1 text-on-surface-variant hover:bg-red-50 hover:text-red-500"
                       title="Elimina"
                     >
                       <Trash2 className="h-5 w-5" />
@@ -163,12 +163,12 @@ export default function ApiKeysPage() {
 
       {/* API usage docs */}
       <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-card">
-        <h3 className="mb-3 font-display text-sm font-bold uppercase tracking-wider text-primary">Documentazione API</h3>
+        <h3 className="mb-3 font-display text-sm font-semibold tracking-wider text-primary">Documentazione API</h3>
         <div className="space-y-3 text-xs text-on-surface-variant">
           <p><strong>Endpoint:</strong> <code className="rounded bg-surface-container-high px-1.5 py-0.5 font-mono">POST /api/external/leaves</code></p>
           <p><strong>Autenticazione:</strong> Header <code className="rounded bg-surface-container-high px-1.5 py-0.5 font-mono">Authorization: Bearer &lt;API_KEY&gt;</code></p>
           <p><strong>Body (JSON):</strong></p>
-          <pre className="rounded-lg bg-surface-container-low p-3 font-mono text-[11px] leading-relaxed">{`{
+          <pre className="rounded-lg bg-surface-container-low p-3 font-mono text-xs leading-relaxed">{`{
   "employeeName": "Mario Rossi",
   "type": "VACATION",
   "startDate": "2025-01-20",

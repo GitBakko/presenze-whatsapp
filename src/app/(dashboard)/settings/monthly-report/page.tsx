@@ -71,7 +71,7 @@ export default function MonthlyReportSettingsPage() {
 
       <div className="flex items-center gap-3">
         <FileSpreadsheet className="h-7 w-7 text-primary" strokeWidth={1.5} />
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
           Report automatico presenze
         </h1>
       </div>
@@ -121,7 +121,7 @@ export default function MonthlyReportSettingsPage() {
         </div>
         <button
           onClick={handleSave}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated"
         >
           Salva
         </button>
@@ -137,7 +137,7 @@ export default function MonthlyReportSettingsPage() {
         <button
           onClick={handleSendNow}
           disabled={sending}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container shadow-card transition-shadow hover:shadow-elevated disabled:cursor-not-allowed disabled:opacity-50"
         >
           {sending ? "Invio in corso…" : "Invia ora"}
         </button>

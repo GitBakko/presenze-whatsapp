@@ -241,7 +241,7 @@ export default function RecordsPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary flex items-center gap-2">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
             <Clock className="h-7 w-7" />
             Timbrature
           </h1>
@@ -260,14 +260,15 @@ export default function RecordsPage() {
 
       {/* ── Filtri ─────────────────────────────────────────────── */}
       <div className="rounded-lg bg-surface-container-lowest p-4 shadow-card">
-        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
+        <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-wide text-on-surface-variant">
           <Filter className="h-3.5 w-3.5" />
           Filtri
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div>
-            <label className="block text-[11px] font-medium text-on-surface-variant">Dal</label>
+            <label htmlFor="records-from" className="block text-xs font-medium text-on-surface-variant">Dal</label>
             <input
+              id="records-from"
               type="date"
               value={from}
               onChange={(e) => setFrom(e.target.value)}
@@ -275,8 +276,9 @@ export default function RecordsPage() {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-on-surface-variant">Al</label>
+            <label htmlFor="records-to" className="block text-xs font-medium text-on-surface-variant">Al</label>
             <input
+              id="records-to"
               type="date"
               value={to}
               onChange={(e) => setTo(e.target.value)}
@@ -284,8 +286,9 @@ export default function RecordsPage() {
             />
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-on-surface-variant">Dipendente</label>
+            <label htmlFor="records-employee" className="block text-xs font-medium text-on-surface-variant">Dipendente</label>
             <select
+              id="records-employee"
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
               className="mt-1 w-full rounded border-0 bg-surface-container-highest px-2 py-1.5 text-sm focus:ring-1 focus:ring-primary/40"
@@ -299,8 +302,9 @@ export default function RecordsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-on-surface-variant">Tipo</label>
+            <label htmlFor="records-type" className="block text-xs font-medium text-on-surface-variant">Tipo</label>
             <select
+              id="records-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="mt-1 w-full rounded border-0 bg-surface-container-highest px-2 py-1.5 text-sm focus:ring-1 focus:ring-primary/40"
@@ -314,8 +318,9 @@ export default function RecordsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-on-surface-variant">Origine</label>
+            <label htmlFor="records-source" className="block text-xs font-medium text-on-surface-variant">Origine</label>
             <select
+              id="records-source"
               value={source}
               onChange={(e) => setSource(e.target.value)}
               className="mt-1 w-full rounded border-0 bg-surface-container-highest px-2 py-1.5 text-sm focus:ring-1 focus:ring-primary/40"
@@ -357,13 +362,13 @@ export default function RecordsPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-surface-container bg-surface-container-low">
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Data</th>
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Ora</th>
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Dipendente</th>
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Tipo</th>
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Origine</th>
-                  <th scope="col" className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Note</th>
-                  <th scope="col" className="px-4 py-3 text-right text-[10px] font-bold uppercase tracking-[0.05em] text-on-surface-variant">Azioni</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Data</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Ora</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Dipendente</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Tipo</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Origine</th>
+                  <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Note</th>
+                  <th scope="col" className="px-4 py-3 text-right text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Azioni</th>
                 </tr>
               </thead>
               <tbody>
@@ -391,6 +396,7 @@ export default function RecordsPage() {
                         {editing ? (
                           <input
                             type="time"
+                            aria-label="Orario timbratura"
                             value={editTime}
                             onChange={(e) => setEditTime(e.target.value)}
                             className="w-24 rounded border-0 bg-surface-container-highest px-2 py-1 text-sm focus:ring-1 focus:ring-primary/40"
@@ -451,7 +457,7 @@ export default function RecordsPage() {
                                 type="button"
                                 onClick={() => saveEdit(r)}
                                 disabled={busy}
-                                className="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-primary px-3 py-2 text-xs font-medium text-on-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-md bg-primary px-3 py-2 text-xs font-medium text-on-primary hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <Save className="h-3 w-3" /> Salva
                               </button>
@@ -460,7 +466,7 @@ export default function RecordsPage() {
                                 onClick={cancelEdit}
                                 disabled={busy}
                                 aria-label="Annulla modifica"
-                                className="inline-flex min-h-[44px] items-center rounded-md bg-surface-container px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex min-h-11 items-center rounded-md bg-surface-container px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -472,7 +478,7 @@ export default function RecordsPage() {
                                 onClick={() => startEdit(r)}
                                 disabled={busy}
                                 aria-label="Modifica timbratura"
-                                className="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-surface-container-high px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-md bg-surface-container-high px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-50 disabled:cursor-not-allowed"
                                 title="Modifica"
                               >
                                 <Pencil className="h-3 w-3" />
@@ -482,7 +488,7 @@ export default function RecordsPage() {
                                 onClick={() => handleDelete(r)}
                                 disabled={busy}
                                 aria-label="Elimina timbratura"
-                                className="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-error-container px-3 py-2 text-xs font-medium text-error hover:bg-error-container/80 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="inline-flex min-h-11 items-center gap-1 rounded-md bg-error-container px-3 py-2 text-xs font-medium text-error hover:bg-error-container/80 disabled:opacity-50 disabled:cursor-not-allowed"
                                 title="Elimina"
                               >
                                 <Trash2 className="h-3 w-3" />
@@ -514,13 +520,13 @@ export default function RecordsPage() {
               </button>
               {pageButtons.map(({ i, show, showEllipsis }) => {
                 if (!show && !showEllipsis) return null;
-                if (showEllipsis) return <span key={i} className="px-1 text-outline-variant">…</span>;
+                if (showEllipsis) return <span key={i} className="px-1 text-on-surface-variant">…</span>;
                 return (
                   <button
                     key={i}
                     type="button"
                     onClick={() => setPage(i)}
-                    className={`min-w-[32px] rounded-md px-2.5 py-1.5 text-sm font-medium transition-all ${
+                    className={`min-w-[32px] rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors ${
                       i === page
                         ? "bg-primary text-on-primary shadow-sm"
                         : "bg-surface-container text-on-surface hover:bg-surface-container-high"

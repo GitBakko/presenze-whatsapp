@@ -4,7 +4,7 @@
 
 Presenze HR è un'applicazione italiana per timbrature, anomalie, ferie/ROL e report payroll. È single-tenant e gira su un singolo Windows Server con IIS/ARR e NSSM, non in ambiente serverless.
 
-Stack: Next.js 16 App Router, React 19, TypeScript strict, Prisma 6, SQLite, NextAuth v5, Tailwind 4, ExcelJS, Recharts e Vitest. Il servizio NFC in `tools/PresenzeNfcService` usa C# e .NET Framework 4.8.
+Stack: Next.js 16 App Router, React 19, TypeScript strict, Prisma 6, SQL Server, NextAuth v5, Tailwind 4, ExcelJS, Recharts e Vitest. Il servizio NFC in `tools/PresenzeNfcService` usa C# e .NET Framework 4.8.
 
 UI e messaggi di dominio sono in italiano. Mantenere lo stile e le convenzioni dei moduli esistenti; non aggiungere dipendenze senza una necessità concreta.
 

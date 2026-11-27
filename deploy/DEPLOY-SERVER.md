@@ -13,7 +13,7 @@ http://127.0.0.1:3100 — Node 26.13.1, servizio NSSM PresenzeHR
         ├── E:\www\hr              applicazione standalone
         ├── E:\www\hr\iis          physicalPath del sito IIS
         ├── E:\www\hr\public\uploads
-        ├── E:\HR\data\prod.db     database SQLite
+        ├── SQL Server 2019        database PresenzeHR
         ├── E:\HR\backups          backup database
         ├── E:\HR\incoming         pacchetti di release
         └── E:\HR\logs             stdout/stderr del servizio
@@ -60,7 +60,7 @@ Preparare i valori usando `deploy/env.production.template`, senza salvare secret
 
 Impostare almeno:
 
-- `DATABASE_URL=file:E:/HR/data/prod.db`
+- `DATABASE_URL=sqlserver://localhost:1433;database=PresenzeHR;integratedSecurity=true;encrypt=true;trustServerCertificate=false`
 - `AUTH_SECRET` e `NEXTAUTH_SECRET` con lo stesso valore casuale robusto
 - `NEXTAUTH_URL=https://hr.epartner.it`
 - `AUTH_TRUST_HOST=true`
@@ -79,9 +79,10 @@ Dopo avere installato il servizio, verificare la presenza dei valori senza stamp
 Per il primo database vuoto, dalla sessione PowerShell amministrativa:
 
 ```powershell
-$env:DATABASE_URL = 'file:E:/HR/data/prod.db'
+$env:DATABASE_URL = 'sqlserver://localhost:1433;database=PresenzeHR;integratedSecurity=true;encrypt=true;trustServerCertificate=false'
+npx -y prisma@6.19.2 db push --schema='E:\www\hr\prisma\schema.prisma'
+npx -y prisma@6.19.2 migrate resolve --applied 20261127160745_baseline --schema='E:\www\hr\prisma\schema.prisma'
 npx -y prisma@6.19.2 migrate deploy --schema='E:\www\hr\prisma\schema.prisma'
-Test-Path E:\HR\data\prod.db
 ```
 
 Per un database esistente già allineato ma privo di storico migration, registrare prima la baseline con `prisma migrate resolve --applied <baseline-name>`. Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` o `migrate deploy` senza avere verificato target e backup.

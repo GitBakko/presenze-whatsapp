@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
@@ -23,7 +23,7 @@ model User {
   leaveEdits     LeaveRequestEdit[] @relation("UserLeaveEdits")
   recordEdits    AttendanceRecordEdit[] @relation("UserRecordEdits")
   payrollImports PayrollImport[] @relation("PayrollImports")
-  employee       Employee?      @relation("UserEmployee", fields: [employeeId], references: [id])
+  employee       Employee?      @relation("UserEmployee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   terminatedEmployees Employee[] @relation("EmployeeTerminatedBy")
 }
 
@@ -32,7 +32,7 @@ model Employee {
   name         String             @unique
   displayName  String?            // Nome visualizzato in piattaforma (se diverso da name)
   avatarUrl    String?            // Path avatar relativo a /uploads/avatars/
-  aliases      String             @default("[]") // JSON array of alternative names
+  aliases      String             @default("[]") @db.Text // JSON array of alternative names
   hireDate     DateTime?          // Data assunzione (per calcolo maturazione ferie/ROL)
   contractType String             @default("FULL_TIME") // FULL_TIME | PART_TIME
   nfcUid       String?            @unique // UID tessera NFC/CIE associata (hex uppercase)
@@ -54,7 +54,7 @@ model Employee {
   leaves       LeaveRequest[]
   balances     LeaveBalance[]
   predictorExclusions LeavePredictorExclusion[]
-  terminatedBy User?              @relation("EmployeeTerminatedBy", fields: [terminatedById], references: [id])
+  terminatedBy User?              @relation("EmployeeTerminatedBy", fields: [terminatedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 model AttendanceRecord {
@@ -64,7 +64,7 @@ model AttendanceRecord {
   type         String   // ENTRY | EXIT | PAUSE_START | PAUSE_END | OVERTIME_START | OVERTIME_END
   declaredTime String   // HH:MM — the time declared by employee or from message timestamp
   messageTime  String   // HH:MM — WhatsApp message timestamp
-  rawMessage   String
+  rawMessage   String   @db.Text
   source       String   @default("PARSED") // PARSED | MANUAL | NFC | TELEGRAM
   isManual     Boolean  @default(false)
   createdAt    DateTime @default(now())
@@ -89,7 +89,7 @@ model Anomaly {
   createdAt    DateTime  @default(now())
 
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  resolvedBy User?    @relation("ResolvedBy", fields: [resolvedById], references: [id])
+  resolvedBy User?    @relation("ResolvedBy", fields: [resolvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([employeeId, date])
   @@index([resolved])
@@ -120,7 +120,7 @@ model ImportLog {
   filename        String
   recordsImported Int
   recordsSkipped  Int
-  errors          String   @default("[]") // JSON array of error strings
+  errors          String   @default("[]") @db.Text // JSON array of error strings
   importedAt      DateTime @default(now())
 }
 
@@ -133,9 +133,9 @@ model LeaveRequest {
   startDate    String    // YYYY-MM-DD
   endDate      String    // YYYY-MM-DD (= startDate for single day)
   hours        Float?    // For ROL/hourly permits: total hours
-  timeSlots    String?   // JSON: [{"from":"09:00","to":"10:00"}] for ROL blocks
+  timeSlots    String?   @db.Text // JSON: [{"from":"09:00","to":"10:00"}] for ROL blocks
   sickProtocol String?   // INPS certificate protocol number (optional, sick only)
-  notes        String?
+  notes        String?   @db.Text
   status       String    @default("APPROVED") // APPROVED | PENDING | REJECTED
   source       String    @default("MANAGER")  // MANAGER | EXTERNAL_API | PREDICTOR
   createdAt    DateTime  @default(now())
@@ -146,7 +146,7 @@ model LeaveRequest {
   confirmedById String?   // User.id che ha confermato il giorno-predittore
 
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  approvedBy User?    @relation("ApprovedLeaves", fields: [approvedById], references: [id])
+  approvedBy User?    @relation("ApprovedLeaves", fields: [approvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
   edits      LeaveRequestEdit[]
 
   @@index([employeeId, startDate])
@@ -181,7 +181,7 @@ model LeavePredictorRun {
   trigger       String   // "PAYROLL_IMPORT" | "MANUAL" | "RESCHEDULE"
   runAt         DateTime @default(now())
   year          Int
-  payload       String   // JSON: per-dipendente { employeeId, generated, vacDays, rolDays, scrapHours }
+  payload       String   @db.Text // JSON: per-dipendente { employeeId, generated, vacDays, rolDays, scrapHours }
 
   @@index([runAt])
 }
@@ -291,7 +291,7 @@ model PayrollImport {
   matchedEmployees Int
   skippedEmployees Int
   orphanEmployees  Int
-  payload          String   // JSON string
+  payload          String   @db.Text // JSON string
 
   user User @relation("PayrollImports", fields: [userId], references: [id])
 
@@ -302,7 +302,7 @@ model PayrollImport {
 
 model AppSetting {
   key   String @id
-  value String
+  value String @db.Text
 }
 
 model LeaveRequestEdit {
@@ -316,9 +316,9 @@ model LeaveRequestEdit {
   oldStartDate    String?
   oldEndDate      String?
   oldHours        Float?
-  oldTimeSlots    String?
+  oldTimeSlots    String?   @db.Text
   oldSickProtocol String?
-  oldNotes        String?
+  oldNotes        String?   @db.Text
   oldStatus       String?
 
   // Snapshot post-edit
@@ -326,16 +326,16 @@ model LeaveRequestEdit {
   newStartDate    String?
   newEndDate      String?
   newHours        Float?
-  newTimeSlots    String?
+  newTimeSlots    String?   @db.Text
   newSickProtocol String?
-  newNotes        String?
+  newNotes        String?   @db.Text
   newStatus       String?
 
-  reason        String?
-  changedFields String   // JSON array, denormalized for query speed
+  reason        String?   @db.Text
+  changedFields String   @db.Text // JSON array, denormalized for query speed
 
   leave    LeaveRequest @relation(fields: [leaveId], references: [id], onDelete: Cascade)
-  editedBy User         @relation("UserLeaveEdits", fields: [editedById], references: [id])
+  editedBy User         @relation("UserLeaveEdits", fields: [editedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([leaveId, editedAt])
   @@index([editedById])
@@ -360,9 +360,9 @@ model AttendanceRecordEdit {
   newDeclaredTime String?
   newDate         String?
 
-  reason        String?         // optional free text from the review UI
+  reason        String?         @db.Text // optional free text from the review UI
   source        String          // "REVIEW" | "RECORDS" | "ANOMALY_RESOLUTION"
-  changedFields String          @default("[]") // JSON array, denormalized
+  changedFields String          @default("[]") @db.Text // JSON array, denormalized
 
   editedBy User @relation("UserRecordEdits", fields: [editedById], references: [id])
 

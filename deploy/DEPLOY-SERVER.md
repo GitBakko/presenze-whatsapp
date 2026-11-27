@@ -8,7 +8,7 @@ Questa guida riguarda il **primo provisioning** del server. Per gli aggiornament
 https://hr.epartner.it
         │ IIS + ARR + URL Rewrite
         ▼
-http://127.0.0.1:3100 — Node 20, servizio NSSM PresenzeHR
+http://127.0.0.1:3100 — Node 26.13.1, servizio NSSM PresenzeHR
         │
         ├── E:\www\hr              applicazione standalone
         ├── E:\www\hr\iis          physicalPath del sito IIS
@@ -25,7 +25,7 @@ Le notifiche realtime usano anche un WebSocket dedicato sulla porta **3101**, no
 
 Sul server installare:
 
-- Node.js 20 LTS in `C:\Program Files\nodejs`.
+- Node.js 26.13.1 in `C:\Program Files\nodejs`.
 - IIS con URL Rewrite e Application Request Routing; abilitare il reverse proxy nelle impostazioni ARR del server.
 - NSSM in `C:\ProgramData\chocolatey\bin\nssm.exe`.
 - Certificato TLS valido per `hr.epartner.it`.

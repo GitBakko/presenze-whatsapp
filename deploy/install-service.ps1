@@ -2,7 +2,7 @@
 # in standalone mode all'avvio del server. Richiede NSSM.
 #
 # Prerequisiti:
-#   - Node.js 20 LTS installato in C:\Program Files\nodejs\node.exe
+#   - Node.js 26.13.1 installato in C:\Program Files\nodejs\node.exe
 #   - NSSM in C:\ProgramData\chocolatey\bin\nssm.exe
 #   - Il pacchetto Next.js estratto in E:\www\hr
 #   - E:\HR\data esistente e scrivibile

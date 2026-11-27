@@ -84,8 +84,8 @@ Molte PMI italiane gestiscono le presenze tramite messaggi WhatsApp di gruppo: _
 
 ### Prerequisiti
 
-- **Node.js** ≥ 20
-- **npm** ≥ 10
+- **Node.js** 26.13.1 (o successivo compatibile 26.x)
+- **npm** ≥ 11
 
 ### Installazione
 

@@ -13,6 +13,7 @@ import {
   Clock,
   ClipboardCheck,
   Settings,
+  X,
 } from "lucide-react";
 import { useNotificationsContext } from "./NotificationsProvider";
 
@@ -20,18 +21,17 @@ interface NavItem {
   href: string;
   label: string;
   icon: typeof LayoutDashboard;
-  color: string;
   adminOnly?: boolean;
 }
 
 const navItems: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard, color: "text-blue-500" },
-  { href: "/employees", label: "Dipendenti", icon: Users, color: "text-indigo-500", adminOnly: true },
-  { href: "/records", label: "Timbrature", icon: Clock, color: "text-teal-500" },
-  { href: "/presenze", label: "Revisione Presenze", icon: ClipboardCheck, color: "text-rose-500", adminOnly: true },
-  { href: "/leaves", label: "Ferie & Permessi", icon: CalendarCheck, color: "text-emerald-500" },
-  { href: "/anomalies", label: "Anomalie", icon: AlertTriangle, color: "text-amber-500", adminOnly: true },
-  { href: "/reports", label: "Report", icon: FileBarChart, color: "text-violet-500", adminOnly: true },
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/employees", label: "Dipendenti", icon: Users, adminOnly: true },
+  { href: "/records", label: "Timbrature", icon: Clock },
+  { href: "/presenze", label: "Revisione presenze", icon: ClipboardCheck, adminOnly: true },
+  { href: "/leaves", label: "Ferie e permessi", icon: CalendarCheck },
+  { href: "/anomalies", label: "Anomalie", icon: AlertTriangle, adminOnly: true },
+  { href: "/reports", label: "Report", icon: FileBarChart, adminOnly: true },
 ];
 
 interface SidebarProps {
@@ -39,7 +39,15 @@ interface SidebarProps {
   onClose: () => void;
 }
 
-export function Sidebar({ open, onClose: _onClose }: SidebarProps) {
+function navigationClass(active: boolean) {
+  return `mx-3 flex min-h-11 items-center gap-3 rounded-r-lg border-l-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:min-h-9 ${
+    active
+      ? "border-primary bg-surface-container font-semibold text-primary"
+      : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-primary"
+  }`;
+}
+
+export function Sidebar({ open, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const role = session?.user?.role ?? "EMPLOYEE";
@@ -68,7 +76,6 @@ export function Sidebar({ open, onClose: _onClose }: SidebarProps) {
     refetchAnomalies();
   }, [pathname, refetchPending, refetchAnomalies]);
 
-  // Reazione real-time a nuovi eventi sul bus WS.
   useEffect(() => {
     if (!lastEvent) return;
     if (lastEvent.action.startsWith("LEAVE_")) {
@@ -87,60 +94,74 @@ export function Sidebar({ open, onClose: _onClose }: SidebarProps) {
     }
   }, [lastEvent, refetchPending, refetchAnomalies]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
+  const handleNavigate = () => {
+    if (window.innerWidth < 1024) onClose();
+  };
+
   return (
     <aside
+      id="main-sidebar"
       aria-label="Navigazione principale"
-      className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col bg-surface-container-low py-6 transition-transform duration-300 ease-editorial ${
+      className={`fixed left-0 top-0 z-50 flex h-dvh w-64 flex-col bg-surface-container-low py-5 transition-transform duration-300 ease-editorial motion-reduce:transition-none ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      {/* Brand */}
-      <div className="mb-10 px-6">
+      <div className="mb-8 flex items-center justify-between px-5">
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="ePartner HR" className="h-8" />
+          <img src="/logo.svg" alt="" width={48} height={32} className="h-8 w-12" />
           <div>
-            <span className="font-display text-base font-extrabold tracking-tight text-primary">
+            <span className="font-display text-base font-bold tracking-tight text-primary">
               ePartner <span className="text-primary-container">HR</span>
             </span>
-            <p className="text-[10px] uppercase tracking-widest text-on-surface-variant">
-              Gestione Presenze
-            </p>
+            <p className="text-xs text-on-surface-variant">Gestione presenze</p>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Chiudi navigazione"
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:hidden"
+        >
+          <X className="h-5 w-5" aria-hidden="true" />
+        </button>
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 pl-3 pr-0">
+      <nav className="flex-1 overflow-y-auto overscroll-contain">
         <ul role="list" className="space-y-1">
           {navItems.filter((item) => !item.adminOnly || isAdmin).map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
+            const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  onClick={handleNavigate}
                   aria-current={isActive ? "page" : undefined}
-                  className={`flex items-center gap-3 px-4 py-3 transition-colors duration-200 ${
-                    isActive
-                      ? "border-r-4 border-primary-container bg-surface-container-low font-bold text-primary"
-                      : "mr-3 text-on-surface-variant hover:text-primary-container"
-                  }`}
+                  className={navigationClass(isActive)}
                 >
-                  <item.icon className={`h-5 w-5 ${isActive ? "text-primary" : item.color}`} strokeWidth={1.75} />
-                  <span className="text-xs uppercase tracking-wider">
-                    {item.label}
-                  </span>
+                  <item.icon
+                    className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-primary" : "text-on-surface-variant"}`}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
                   {item.href === "/leaves" && pendingLeaves > 0 && (
-                    <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-warning-container px-1 text-[10px] font-bold text-warning">
+                    <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-container px-1 text-xs font-semibold tabular-nums text-warning">
                       {pendingLeaves}
                       <span className="sr-only"> richieste in attesa</span>
                     </span>
                   )}
                   {item.href === "/anomalies" && anomalyCount > 0 && (
-                    <span className="ml-auto inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-warning-container px-1 text-[10px] font-bold text-warning">
+                    <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-container px-1 text-xs font-semibold tabular-nums text-warning">
                       {anomalyCount}
                       <span className="sr-only"> anomalie da verificare</span>
                     </span>
@@ -152,20 +173,20 @@ export function Sidebar({ open, onClose: _onClose }: SidebarProps) {
         </ul>
       </nav>
 
-      {/* Bottom */}
-      <div className="border-t border-outline-variant/30 pl-3 pr-0 pt-6">
+      <div className="border-t border-outline-variant/30 pt-4">
         {isAdmin && (
           <Link
             href="/settings"
+            onClick={handleNavigate}
             aria-current={pathname.startsWith("/settings") ? "page" : undefined}
-            className={`flex items-center gap-3 px-4 py-3 transition-colors duration-200 ${
-              pathname.startsWith("/settings")
-                ? "border-r-4 border-primary-container bg-surface-container-low font-bold text-primary"
-                : "mr-3 text-on-surface-variant hover:text-primary-container"
-            }`}
+            className={navigationClass(pathname.startsWith("/settings"))}
           >
-            <Settings className={`h-5 w-5 ${pathname.startsWith("/settings") ? "text-primary" : "text-outline-variant"}`} strokeWidth={1.75} />
-            <span className="text-xs uppercase tracking-wider">Impostazioni</span>
+            <Settings
+              className={`h-[18px] w-[18px] shrink-0 ${pathname.startsWith("/settings") ? "text-primary" : "text-on-surface-variant"}`}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+            <span>Impostazioni</span>
           </Link>
         )}
       </div>

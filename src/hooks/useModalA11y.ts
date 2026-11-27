@@ -21,6 +21,11 @@ export function useModalA11y(
   onClose: () => void,
 ) {
   const previouslyFocused = useRef<Element | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement;
@@ -41,7 +46,7 @@ export function useModalA11y(
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -78,5 +83,5 @@ export function useModalA11y(
         savedRef.focus();
       }
     };
-  }, [modalRef, onClose]);
+  }, [modalRef]);
 }

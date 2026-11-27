@@ -64,7 +64,7 @@ function timeToMinutes(time: string): number {
 
 /**
  * Calculate daily statistics for a single employee on a single day.
- * Handles: pauses (subtracted from hours), overtime (explicit + auto),
+ * Handles: pauses (not subtracted from hours), overtime (explicit + auto),
  * delays based on employee schedule, dual time tracking.
  */
 export function calculateDailyStats(

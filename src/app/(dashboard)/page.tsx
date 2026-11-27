@@ -79,7 +79,7 @@ export default function DashboardPage() {
       {/* ── TOPBAR ─────────────────────────────────────────────── */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="font-display text-2xl font-extrabold tracking-tight text-primary">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
             Dashboard
           </h1>
           <p className="mt-0.5 text-sm capitalize text-on-surface-variant">
@@ -89,12 +89,14 @@ export default function DashboardPage() {
         <div className="flex items-center gap-3">
           <DashboardPeriodFilter value={period} onChange={setPeriod} />
           <button
+            type="button"
             onClick={load}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-high px-3 py-2 text-xs font-medium text-on-surface-variant hover:bg-surface-container-highest disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label="Aggiorna dati dashboard"
             title="Aggiorna dati"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-container-high text-on-surface-variant transition-colors hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} aria-label="Aggiorna dashboard" />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -155,7 +157,7 @@ export default function DashboardPage() {
             >
               {data.nonWorkingLabel === "Sabato" || data.nonWorkingLabel === "Domenica"
                 ? "Giorno non lavorativo — i dati di presenza e assenza non sono rilevanti."
-                : "Giornata festiva nazionale — l'ufficio è chiuso. Buona festa! 🎉"}
+                : "Giornata festiva nazionale — l'ufficio è chiuso."}
             </InfoBanner>
           )}
 

@@ -190,18 +190,18 @@ function EventDetailPopup({
   useModalA11y(modalContentRef, onClose);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[2px]"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={onClose} />
       <div
         ref={modalContentRef}
-        className="mx-4 w-full max-w-md rounded-xl bg-surface-container-lowest p-6 shadow-elevated"
-        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calendar-event-dialog-title"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-xl bg-surface-container-lowest p-6 shadow-elevated"
       >
         <div className="mb-4 flex items-start justify-between">
           <div>
-            <h3 className="font-display text-base font-bold text-on-surface">
+            <h3 id="calendar-event-dialog-title" className="font-display text-base font-semibold text-on-surface">
               {event.employeeName}
             </h3>
             <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${TYPE_COLORS[event.type] ?? "bg-surface-container-high text-on-surface"}`}>
@@ -212,10 +212,12 @@ function EventDetailPopup({
             </span>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded p-1 text-on-surface-variant hover:bg-surface-container"
+            aria-label="Chiudi dettaglio"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 

@@ -60,8 +60,8 @@
   --color-warning-container: #ffdea2;
 
   /* ─ Typography ─ */
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   /* ─ Shadows ─ */
   --shadow-editorial: 0 20px 40px rgba(25, 28, 29, 0.06);
@@ -86,15 +86,6 @@
     font-family: var(--font-sans);
     color: var(--color-on-surface);
     background-color: var(--color-surface);
-  }
-
-  /* Micro-caps utility */
-  .micro-caps {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    font-weight: 700;
-    color: var(--color-on-surface-variant);
   }
 }
 

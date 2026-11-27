@@ -5,7 +5,7 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { CircleAlert, LogIn, Lock } from "lucide-react";
+import { CircleAlert, LogIn, LoaderCircle, Lock } from "lucide-react";
 import logoSrc from "@/../public/logo.svg";
 
 export default function LoginPage() {
@@ -31,13 +31,11 @@ export default function LoginPage() {
     if (result?.error) {
       setError("Le credenziali inserite non sono valide.");
     } else {
-      // Verifica se l'account è attivo leggendo la sessione
       const sessionRes = await fetch("/api/auth/session");
       const session = await sessionRes.json();
       if (session?.user && !(session.user as { active?: boolean }).active) {
         setError("Il tuo account è in attesa di attivazione da parte dell'amministratore.");
-        // Logout silenzioso per non lasciare una sessione inattiva
-        await fetch("/api/auth/signout", { method: "POST" }); // invalida la sessione
+        await fetch("/api/auth/signout", { method: "POST" });
         return;
       }
       router.push("/");
@@ -46,111 +44,88 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-surface to-surface-container-high p-6">
-      {/* Background decorative blobs */}
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-24 -left-24 h-96 w-96 rounded-full bg-primary-fixed opacity-10 blur-3xl" />
-        <div className="absolute top-1/2 -right-48 h-[32rem] w-[32rem] rounded-full bg-secondary-container opacity-20 blur-3xl" />
-      </div>
-
-      <div className="relative z-10 w-full max-w-md">
-        {/* Logo */}
-        <div className="mb-10 text-center">
-          <Image src={logoSrc} width={120} height={80} alt="E-Partner" priority className="mx-auto mb-6" />
-          <h1 className="mb-2 font-display text-4xl font-extrabold tracking-tight text-primary">
+    <main id="main-content" className="flex min-h-dvh items-center justify-center bg-surface p-6">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <Image src={logoSrc} width={120} height={80} alt="ePartner" priority className="mx-auto mb-6" />
+          <h1 className="mb-2 font-display text-4xl font-semibold tracking-tight text-primary">
             ePartner HR
           </h1>
-          <p className="tracking-wide text-on-surface-variant">
-            Accedi per gestire presenze e risorse umane
-          </p>
+          <p className="text-on-surface-variant">Accedi per gestire presenze e risorse umane</p>
         </div>
 
-        {/* Login Card */}
-        <div className="rounded-xl bg-surface-container-lowest/95 p-8 shadow-editorial backdrop-blur-sm md:p-10">
+        <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 shadow-card md:p-10">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Email */}
             <div className="space-y-2">
-              <label
-                htmlFor="email"
-                className="ml-1 block text-[0.7rem] font-bold uppercase tracking-[0.1em] text-on-surface-variant"
-              >
+              <label htmlFor="email" className="block text-sm font-medium text-on-surface">
                 Email
               </label>
               <input
                 id="email"
+                name="email"
                 type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 placeholder="mario.rossi@azienda.it"
-                className="w-full rounded-lg border-none bg-surface-container-highest px-4 py-3 text-on-surface transition-all placeholder:text-outline-variant focus:ring-2 focus:ring-primary/30"
+                className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               />
             </div>
 
-            {/* Password */}
             <div className="space-y-2">
-              <label
-                htmlFor="password"
-                className="ml-1 block text-[0.7rem] font-bold uppercase tracking-[0.1em] text-on-surface-variant"
-              >
+              <label htmlFor="password" className="block text-sm font-medium text-on-surface">
                 Password
               </label>
               <input
                 id="password"
+                name="password"
                 type="password"
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 placeholder="••••••••"
-                className="w-full rounded-lg border-none bg-surface-container-highest px-4 py-3 text-on-surface transition-all placeholder:text-outline-variant focus:ring-2 focus:ring-primary/30"
+                className="w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-4 py-3 text-on-surface transition-colors placeholder:text-outline-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               />
             </div>
 
-            {/* Error */}
             {error && (
-              <div className="flex items-center gap-3 rounded-lg border-l-4 border-error bg-error-container/30 p-4">
-                <CircleAlert className="h-5 w-5 text-error" />
-                <p className="text-sm font-medium text-on-error-container">
-                  {error}
-                </p>
+              <div role="alert" className="flex items-start gap-3 rounded-lg border-l-4 border-error bg-error-container/30 p-4">
+                <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-error" aria-hidden="true" />
+                <p className="text-sm font-medium text-on-error-container">{error}</p>
               </div>
             )}
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-4 font-bold text-on-primary shadow-elevated transition-all hover:bg-primary-container active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <span>{loading ? "Accesso in corso..." : "Accedi"}</span>
-              {!loading && (
-                <LogIn className="h-5 w-5" />
-              )}
+              {loading && <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden="true" />}
+              <span>{loading ? "Accesso in corso…" : "Accedi"}</span>
+              {!loading && <LogIn className="h-5 w-5" aria-hidden="true" />}
             </button>
           </form>
 
-          {/* Register link */}
-          <div className="mt-8 border-t border-surface-container-high pt-8 text-center">
+          <div className="mt-8 border-t border-surface-container-high pt-6 text-center">
             <p className="text-sm text-on-surface-variant">
               Non hai un account?
-              <Link
-                href="/register"
-                className="ml-1 font-bold text-primary underline-offset-4 hover:underline"
-              >
+              <Link href="/register" className="ml-1 font-semibold text-primary underline-offset-4 hover:underline">
                 Registrati
               </Link>
             </p>
           </div>
         </div>
 
-        {/* Footer security note */}
-        <div className="mt-8 flex items-center justify-center gap-2 opacity-40">
-          <Lock className="h-3 w-3" />
-          <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em]">
-            HTTPS / TLS
-          </span>
+        <div className="mt-6 flex items-center justify-center gap-2 text-xs text-on-surface-variant">
+          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Connessione HTTPS / TLS</span>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

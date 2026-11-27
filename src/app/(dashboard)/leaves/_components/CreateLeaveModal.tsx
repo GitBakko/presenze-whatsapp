@@ -177,12 +177,19 @@ export function CreateLeaveModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm" onClick={onClose}>
-      <div ref={modalContentRef} className="w-full max-w-lg rounded-2xl bg-surface-container-lowest p-6 shadow-editorial" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+      <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={onClose} />
+      <div
+        ref={modalContentRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-leave-dialog-title"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-surface-container-lowest p-6 shadow-editorial"
+      >
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-primary">Nuova Richiesta</h2>
-          <button onClick={onClose} aria-label="Chiudi" className="min-h-[44px] min-w-[44px] flex items-center justify-center text-outline-variant hover:text-on-surface">
-            <X className="h-5 w-5" />
+          <h2 id="create-leave-dialog-title" className="font-display text-lg font-semibold text-primary">Nuova richiesta</h2>
+          <button type="button" onClick={onClose} aria-label="Chiudi" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-outline-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -190,8 +197,9 @@ export function CreateLeaveModal({
           {/* Employee (solo per admin) */}
           {isModalAdmin ? (
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Dipendente</label>
+            <label htmlFor="create-leave-employee" className="mb-1 block text-xs font-medium text-on-surface-variant">Dipendente</label>
             <select
+              id="create-leave-employee"
               value={employeeId}
               onChange={(e) => setEmployeeId(e.target.value)}
               className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -206,8 +214,9 @@ export function CreateLeaveModal({
 
           {/* Type */}
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Tipo</label>
+            <label htmlFor="create-leave-type" className="mb-1 block text-xs font-medium text-on-surface-variant">Tipo</label>
             <select
+              id="create-leave-type"
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
@@ -221,10 +230,11 @@ export function CreateLeaveModal({
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+              <label htmlFor="create-leave-start" className="mb-1 block text-xs font-medium text-on-surface-variant">
                 {isHalfDay ? "Data" : "Data inizio"}
               </label>
               <input
+                id="create-leave-start"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
@@ -233,8 +243,9 @@ export function CreateLeaveModal({
             </div>
             {!isHalfDay && (
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Data fine</label>
+                <label htmlFor="create-leave-end" className="mb-1 block text-xs font-medium text-on-surface-variant">Data fine</label>
                 <input
+                  id="create-leave-end"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
@@ -265,8 +276,9 @@ export function CreateLeaveModal({
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Dalle</label>
+                  <label htmlFor="create-leave-from" className="mb-1 block text-xs font-medium text-on-surface-variant">Dalle</label>
                   <input
+                    id="create-leave-from"
                     type="time"
                     value={timeFrom}
                     onChange={(e) => {
@@ -281,8 +293,9 @@ export function CreateLeaveModal({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Alle</label>
+                  <label htmlFor="create-leave-to" className="mb-1 block text-xs font-medium text-on-surface-variant">Alle</label>
                   <input
+                    id="create-leave-to"
                     type="time"
                     value={timeTo}
                     onChange={(e) => {
@@ -298,10 +311,11 @@ export function CreateLeaveModal({
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">
+                <label htmlFor="create-leave-hours" className="mb-1 block text-xs font-medium text-on-surface-variant">
                   Ore totali {timeFrom && timeTo ? "(calcolate)" : ""}
                 </label>
                 <input
+                  id="create-leave-hours"
                   type="number"
                   step="0.5"
                   min="0.5"
@@ -321,8 +335,9 @@ export function CreateLeaveModal({
           {/* Sick protocol */}
           {isSick && (
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Protocollo INPS (opzionale)</label>
+              <label htmlFor="create-leave-protocol" className="mb-1 block text-xs font-medium text-on-surface-variant">Protocollo INPS (opzionale)</label>
               <input
+                id="create-leave-protocol"
                 type="text"
                 value={sickProtocol}
                 onChange={(e) => setSickProtocol(e.target.value)}
@@ -334,8 +349,9 @@ export function CreateLeaveModal({
 
           {/* Notes */}
           <div>
-            <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-on-surface-variant">Note (opzionale)</label>
+            <label htmlFor="create-leave-notes" className="mb-1 block text-xs font-medium text-on-surface-variant">Note (opzionale)</label>
             <textarea
+              id="create-leave-notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
@@ -344,23 +360,23 @@ export function CreateLeaveModal({
           </div>
 
           {error && (
-            <p className="text-sm font-semibold text-red-500">{error}</p>
+            <p role="alert" className="text-sm font-semibold text-error">{error}</p>
           )}
 
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high"
+              className="min-h-11 rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             >
               Annulla
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="min-h-11 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Salvataggio..." : "Crea richiesta"}
+              {loading ? "Salvataggio…" : "Crea richiesta"}
             </button>
           </div>
         </form>

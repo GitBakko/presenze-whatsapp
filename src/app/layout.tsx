@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
@@ -23,7 +23,12 @@ export const metadata: Metadata = {
     icon: "/favicon.png",
     apple: "/favicon.png",
   },
-  viewport: "width=device-width, initial-scale=1",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#f8f9fa",
 };
 
 export default function RootLayout({
@@ -33,7 +38,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="it" className={`${inter.variable} ${manrope.variable}`}>
-      <body className="bg-surface text-on-surface antialiased font-sans">
+      <body className="bg-surface font-sans text-on-surface antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[200] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary focus-visible:ring-2 focus-visible:ring-primary-container"

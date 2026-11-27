@@ -193,7 +193,7 @@ export async function POST(request: NextRequest) {
     console.error("[kiosk/punch] syncAnomalies failed:", err);
   }
 
-  // 7b. Notifica in tempo reale agli admin SSE-connessi
+  // 7b. Notifica in tempo reale agli admin connessi via WebSocket
   try {
     notificationsBus.publish({
       employeeId: employee.id,

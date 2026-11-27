@@ -1,13 +1,6 @@
 /**
- * Hook di Next.js per inizializzazioni a server start.
- *
- * Viene chiamato una sola volta quando il server Node parte (sia in
- * dev che in standalone). Lo usiamo per avviare il poller IMAP che
- * controlla periodicamente la casella ferie@... per nuove richieste.
- *
- * Nota: e' avvolto in `if (process.env.NEXT_RUNTIME === "nodejs")`
- * perche' Next chiama instrumentation anche per l'edge runtime, dove
- * il modulo IMAP non funzionerebbe.
+ * Inizializza i worker condivisi all'avvio del server Node, in dev e standalone.
+ * Il guard sul runtime evita di caricare nel runtime Edge moduli che richiedono Node.
  */
 
 export async function register() {

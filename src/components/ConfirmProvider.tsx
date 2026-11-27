@@ -142,14 +142,19 @@ function ConfirmDialog({
   useModalA11y(modalContentRef, handleClose);
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-[2px]"
-      onClick={() => { if (!opts?.danger) close(false); }}
-    >
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4">
+      {!opts.danger && (
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="absolute inset-0"
+          onClick={() => close(false)}
+        />
+      )}
       <div
         ref={modalContentRef}
-        className="mx-4 w-full max-w-md rounded-lg bg-surface-container-lowest p-6 shadow-elevated"
-        onClick={(e) => e.stopPropagation()}
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-lg bg-surface-container-lowest p-6 shadow-elevated"
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
@@ -161,7 +166,7 @@ function ConfirmDialog({
                 opts.danger ? "bg-rose-100 text-rose-600" : "bg-primary-fixed/30 text-primary"
               }`}
             >
-              <AlertTriangle className="h-5 w-5" />
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="flex-1">
               <h2 id="confirm-dialog-title" className="font-display text-base font-bold text-on-surface">
@@ -176,14 +181,14 @@ function ConfirmDialog({
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded text-on-surface-variant hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
             aria-label="Chiudi"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {isPrompt && (
           <div className="mt-4">
             {(opts as ConfirmWithPromptOptions).promptLabel && (
-              <label className="mb-1 block text-xs font-medium text-on-surface-variant">
+              <label htmlFor="confirm-prompt" className="mb-1 block text-xs font-medium text-on-surface-variant">
                 {(opts as ConfirmWithPromptOptions).promptLabel}
                 {(opts as ConfirmWithPromptOptions).promptRequired && (
                   <span className="text-error"> *</span>
@@ -194,6 +199,8 @@ function ConfirmDialog({
               <textarea
                 value={promptValue}
                 onChange={(e) => setPromptValue(e.target.value)}
+                id="confirm-prompt"
+                aria-label={(opts as ConfirmWithPromptOptions).promptLabel ?? "Motivo"}
                 placeholder={(opts as ConfirmWithPromptOptions).promptPlaceholder}
                 rows={3}
                 className="w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
@@ -204,6 +211,8 @@ function ConfirmDialog({
                 type="text"
                 value={promptValue}
                 onChange={(e) => setPromptValue(e.target.value)}
+                id="confirm-prompt"
+                aria-label={(opts as ConfirmWithPromptOptions).promptLabel ?? "Motivo"}
                 placeholder={(opts as ConfirmWithPromptOptions).promptPlaceholder}
                 className="w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none"
                 autoFocus
@@ -224,7 +233,7 @@ function ConfirmDialog({
             type="button"
             onClick={() => close(true)}
             disabled={!canConfirm}
-            className={`rounded-md px-4 py-2 text-sm font-medium shadow-card transition-shadow hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none ${
+            className={`min-h-11 rounded-md px-4 py-2 text-sm font-medium shadow-card transition-shadow hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus:outline-none ${
               opts.danger
                 ? "bg-rose-600 hover:bg-rose-700 text-white"
                 : "bg-primary hover:bg-primary-container text-on-primary"

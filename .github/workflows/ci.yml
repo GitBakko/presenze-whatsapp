@@ -81,7 +81,9 @@ jobs:
       - name: Provision schema and migrations
         run: |
           npx prisma db push
-          npx prisma migrate resolve --applied 20261127160745_baseline
+          for migration in prisma/migrations/*/; do
+            npx prisma migrate resolve --applied "$(basename "$migration")"
+          done
           npm run db:migrate:deploy
 
       - run: npm test
@@ -121,7 +123,9 @@ jobs:
       - name: Provision schema and migrations
         run: |
           npx prisma db push
-          npx prisma migrate resolve --applied 20261127160745_baseline
+          for migration in prisma/migrations/*/; do
+            npx prisma migrate resolve --applied "$(basename "$migration")"
+          done
           npm run db:migrate:deploy
 
       - run: npm run build

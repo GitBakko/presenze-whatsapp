@@ -16,7 +16,7 @@ import {
 import { getPayrollCutoffEnd } from "@/lib/leaves/balance-service";
 import { computePool } from "@/lib/leaves/amortization";
 import { computeMonteTrend, MONTE_DAILY_DIVISOR, type MonteTrendEmployeeInput } from "@/lib/leaves/monte-trend";
-import { CONTRACT_DAILY_HOURS } from "@/lib/employees/schedule-fallback";
+import { buildWorkingScheduleMap, CONTRACT_DAILY_HOURS } from "@/lib/employees/schedule-fallback";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -49,7 +49,7 @@ export async function GET() {
   });
   const empIds = employees.map((e) => e.id);
 
-  const [balances, allLeaves, cutoffEnd, exclusions] = await Promise.all([
+  const [balances, allLeaves, cutoffEnd, exclusions, workTimeAdjustments] = await Promise.all([
     prisma.leaveBalance.findMany({ where: { employeeId: { in: empIds }, year } }),
     prisma.leaveRequest.findMany({
       where: { employeeId: { in: empIds }, status: "APPROVED", startDate: { gte: yearStart, lte: yearEnd } },
@@ -62,8 +62,17 @@ export async function GET() {
       where: { employeeId: { in: empIds }, date: { gte: yearStart, lte: yearEnd } },
       orderBy: { date: "asc" },
     }),
+    prisma.workTimeAdjustment.findMany({
+      where: { employeeId: { in: empIds }, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+    }),
   ]);
   const balByEmp = new Map(balances.map((b) => [b.employeeId, b]));
+  const adjustmentsByEmp = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmp.set(adjustment.employeeId, rows);
+  }
   const leavesByEmp = new Map<string, typeof allLeaves>();
   for (const l of allLeaves) {
     const arr = leavesByEmp.get(l.employeeId) ?? [];
@@ -83,9 +92,8 @@ export async function GET() {
     name: e.displayName || e.name,
     employee: { id: e.id, hireDate: e.hireDate, terminationDate: e.terminationDate, contractType: e.contractType, schedule: e.schedule },
     balance: balByEmp.get(e.id) ?? null,
-    leaves: (leavesByEmp.get(e.id) ?? []).map((l) => ({
-      type: l.type, startDate: l.startDate, endDate: l.endDate, hours: l.hours, timeSlots: l.timeSlots, source: l.source,
-    })),
+    leaves: leavesByEmp.get(e.id) ?? [],
+    workTimeAdjustments: adjustmentsByEmp.get(e.id) ?? [],
   }));
   const trend = computeMonteTrend(trendInputs, year, now, cutoffEnd);
   const trendByEmp = new Map(trend.series.map((s) => [s.employeeId, s.points]));
@@ -98,10 +106,11 @@ export async function GET() {
       balance = computeLeaveBalanceFromData(
         { id: e.id, hireDate: e.hireDate, terminationDate: e.terminationDate, contractType: e.contractType, schedule: e.schedule },
         balByEmp.get(e.id) ?? null,
-        leaves.map((l) => ({ type: l.type, startDate: l.startDate, endDate: l.endDate, hours: l.hours, timeSlots: l.timeSlots, source: l.source })),
+        leaves,
         year,
         now,
         cutoffEnd,
+        adjustmentsByEmp.get(e.id) ?? [],
       );
     } catch {
       continue; // skip employees whose balance can't be computed
@@ -112,6 +121,7 @@ export async function GET() {
     // PROJECTED 31/12 monte, not just today's residual).
     const projected = projectYearEndResidual(
       balance.vacationRemaining, balance.rolRemaining, balance.weeklyHours, now, year, e.terminationDate,
+      buildWorkingScheduleMap(e.schedule, e.contractType), adjustmentsByEmp.get(e.id) ?? [],
     );
     const pool = computePool({
       id: e.id,

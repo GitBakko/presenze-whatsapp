@@ -22,6 +22,8 @@ const TENANT_MODELS = new Set([
   "AppSetting",
   "LeaveRequestEdit",
   "AttendanceRecordEdit",
+  "WorkTimeAdjustment",
+  "WorkTimeAdjustmentAudit",
   "TenantMembership",
 ]);
 

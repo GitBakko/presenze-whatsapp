@@ -23,7 +23,7 @@ import { prisma, getTenantId } from "./db";
 import { Prisma } from "@prisma/client";
 import { todayRome, nowRomeHHMM, dowRome } from "./tz";
 import { decideAction, type KioskAction } from "./kiosk-classifier";
-import { calculateDailyStats, type DailyRecord, type EmployeeScheduleDay } from "./calculator";
+import { calculateDailyStats, effectiveScheduledMinutes, type DailyRecord, type EmployeeScheduleDay } from "./calculator";
 import { syncAnomalies } from "./anomaly-sync";
 import { notificationsBus, type NotificationAction } from "./notifications-bus";
 import { getTelegramBot, type TelegramMessage, type TelegramUpdate } from "./telegram-bot";
@@ -32,6 +32,8 @@ import { PUNCH_KEYBOARD, BUTTON_ENTRY, BUTTON_EXIT, BUTTON_PAUSE_START, BUTTON_P
 import { parseLeaveDates } from "./leaves/validation";
 import { formatItDate } from "./leaves/format";
 import { isTerminatedOnDate } from "./employees/termination";
+import { getLeaveWorkTimeData } from "./leaves/work-time-snapshot-service";
+import { hourlyLeaveExceedsEffectiveMinutes } from "./leaves/work-time-snapshot";
 
 const DEBOUNCE_SECONDS = 10;
 
@@ -259,7 +261,10 @@ const handleStato: CommandHandler = async (ctx) => {
         block2End: schedule.block2End,
       }
     : null;
-  const stats = calculateDailyStats(dr, empSchedDay);
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { employeeId: ctx.employee.id, startDate: { lte: date }, endDate: { gte: date } },
+  });
+  const stats = calculateDailyStats(dr, empSchedDay, effectiveScheduledMinutes(empSchedDay, date, workTimeAdjustments));
 
   const statoLabel: Record<KioskAction, string> = {
     ENTRY: "Sei <b>fuori</b>. Prossima timbratura prevista: <b>Entrata</b>.",
@@ -383,9 +388,11 @@ const handleFerie: CommandHandler = async (ctx, args) => {
   const { startDate, endDate } = parsed;
 
   try {
+    const workTimeData = await getLeaveWorkTimeData(ctx.employee.id, { type: "VACATION", startDate, endDate });
     await supersedePredictorLeaves(ctx.employee.id, startDate, endDate);
     await prisma.leaveRequest.create({
       data: {
+        ...workTimeData,
         employeeId: ctx.employee.id,
         type: "VACATION",
         startDate,
@@ -443,9 +450,17 @@ const handlePermesso: CommandHandler = async (ctx, args) => {
     const hours = Math.round(((toMin - fromMin) / 60) * 10) / 10;
 
     try {
+      const workTimeData = await getLeaveWorkTimeData(ctx.employee.id, {
+        type: "ROL", startDate: parsed.startDate, endDate: parsed.startDate, hours,
+      });
+      if (hourlyLeaveExceedsEffectiveMinutes("ROL", hours, workTimeData.workTimeSnapshot)) {
+        await reply(ctx.chatId, "❌ Il permesso supera l'orario effettivo del giorno.");
+        return;
+      }
       await supersedePredictorLeaves(ctx.employee.id, parsed.startDate, parsed.startDate);
       await prisma.leaveRequest.create({
         data: {
+          ...workTimeData,
           employeeId: ctx.employee.id,
           type: "ROL",
           startDate: parsed.startDate,
@@ -480,9 +495,15 @@ const handlePermesso: CommandHandler = async (ctx, args) => {
   }
 
   try {
+    const workTimeData = await getLeaveWorkTimeData(ctx.employee.id, { type: "ROL", ...parsed, hours: 8 });
+    if (hourlyLeaveExceedsEffectiveMinutes("ROL", 8, workTimeData.workTimeSnapshot)) {
+      await reply(ctx.chatId, "❌ Il permesso supera l'orario effettivo del giorno.");
+      return;
+    }
     await supersedePredictorLeaves(ctx.employee.id, parsed.startDate, parsed.endDate);
     await prisma.leaveRequest.create({
       data: {
+        ...workTimeData,
         employeeId: ctx.employee.id,
         type: "ROL",
         startDate: parsed.startDate,
@@ -625,7 +646,10 @@ async function recalcAnomaliesForDay(employee: EmployeeRow, date: string) {
         block2End: schedule.block2End,
       }
     : null;
-  const stats = calculateDailyStats(dr, empScheduleDay);
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { employeeId: employee.id, startDate: { lte: date }, endDate: { gte: date } },
+  });
+  const stats = calculateDailyStats(dr, empScheduleDay, effectiveScheduledMinutes(empScheduleDay, date, workTimeAdjustments));
   await syncAnomalies([stats]);
 }
 

@@ -2,6 +2,7 @@
 import { prisma } from "@/lib/db";
 import {
   calculateDailyStats,
+  effectiveScheduledMinutes,
   type DailyRecord,
   type EmployeeScheduleDay,
 } from "@/lib/calculator";
@@ -61,6 +62,9 @@ export async function recomputeAnomaliesForDates(
   });
 
   const schedules = await prisma.employeeSchedule.findMany({ where: { employeeId } });
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { employeeId, startDate: { lte: maxDate }, endDate: { gte: minDate } },
+  });
   const empScheduleMap = new Map<number, EmployeeScheduleDay>();
   for (const s of schedules) {
     empScheduleMap.set(s.dayOfWeek, {
@@ -100,7 +104,7 @@ export async function recomputeAnomaliesForDates(
     const dow = new Date(y, m - 1, d).getDay();
     const dayOfWeek = dow === 0 ? 7 : dow;
     const schedule = empScheduleMap.get(dayOfWeek) ?? null;
-    return calculateDailyStats(dr, schedule);
+    return calculateDailyStats(dr, schedule, effectiveScheduledMinutes(schedule, dr.date, workTimeAdjustments));
   });
 
   await syncAnomalies(dailyStats, {

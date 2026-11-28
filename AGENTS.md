@@ -59,6 +59,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 - Gli import sono idempotenti tramite il vincolo su employee/date/type/declaredTime; preservarlo.
 - I saldi ferie/ROL sono ricalcolati dai record. Solo `*CarryOver` e `*AccrualAdjust` sono input manuali autorevoli; `*Accrued` e `*Used` persistiti non guidano il calcolo.
 - Giorni lavorativi e maturazione devono rispettare schedule, festività italiane, assunzione e cessazione.
+- `WorkTimeAdjustment` riduce l'orario effettivo senza alterare timbrature o schedule. Ferie, maturazione, malattia e permessi speciali sono proporzionali; ROL resta in ore effettive entro il limite giornaliero. Periodi non sovrapposti, modifiche auditate con `version`, niente cancellazione storica; gli snapshot delle richieste preservano minuti e consumo.
 - Le modifiche a ferie e presenze devono preservare audit trail e, per `LeaveRequest`, il controllo ottimistico tramite `version`.
 - Per parser, calcoli, saldi, sovrapposizioni ed export aggiungere o aggiornare test con dati sintetici e casi limite deterministici.
 

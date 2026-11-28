@@ -36,7 +36,7 @@ export async function computeLeaveBalance(
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
 
-  const [balance, approvedLeaves, cutoffEnd] = await Promise.all([
+  const [balance, approvedLeaves, cutoffEnd, workTimeAdjustments] = await Promise.all([
     prisma.leaveBalance.findFirst({
       where: { tenantId: getTenantId(), employeeId, year },
     }),
@@ -48,6 +48,9 @@ export async function computeLeaveBalance(
       },
     }),
     getPayrollCutoffEnd(year),
+    prisma.workTimeAdjustment.findMany({
+      where: { employeeId, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+    }),
   ]);
 
   return computeLeaveBalanceFromData(
@@ -63,6 +66,7 @@ export async function computeLeaveBalance(
     year,
     new Date(),
     cutoffEnd,
+    workTimeAdjustments,
   );
 }
 

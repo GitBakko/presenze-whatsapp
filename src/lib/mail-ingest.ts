@@ -27,6 +27,7 @@
  */
 
 import { createHash } from "crypto";
+import { getLeaveWorkTimeData } from "./leaves/work-time-snapshot-service";
 import { prisma, getTenantId, getUnscopedPrisma, runWithTenant } from "./db";
 import { parseLeaveDates, detectLeaveTypeFromSubject } from "./leaves/validation";
 import { checkOverlap, supersedePredictorLeaves } from "./leaves/overlap";
@@ -324,9 +325,11 @@ async function processOne(msg: GraphMessage, stats: IngestStats) {
   }
 
   // 7. Crea LeaveRequest PENDING (sovrascrivendo eventuali giorni del predittore)
+  const workTimeData = await getLeaveWorkTimeData(employee.id, { type, ...parsed });
   await supersedePredictorLeaves(employee.id, parsed.startDate, parsed.endDate);
   const leave = await prisma.leaveRequest.create({
     data: {
+      ...workTimeData,
       employeeId: employee.id,
       type,
       startDate: parsed.startDate,

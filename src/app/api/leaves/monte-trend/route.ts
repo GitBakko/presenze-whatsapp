@@ -20,13 +20,16 @@ export async function GET() {
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
 
-  const [employees, balances, leaves, cutoffEnd] = await Promise.all([
+  const [employees, balances, leaves, cutoffEnd, workTimeAdjustments] = await Promise.all([
     prisma.employee.findMany({ include: { schedule: true }, orderBy: { name: "asc" } }),
     prisma.leaveBalance.findMany({ where: { year } }),
     prisma.leaveRequest.findMany({
       where: { status: "APPROVED", startDate: { gte: yearStart, lte: yearEnd } },
     }),
     getPayrollCutoffEnd(year),
+    prisma.workTimeAdjustment.findMany({
+      where: { startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+    }),
   ]);
 
   // Drop employees who left before this year started — they would only flatline.
@@ -34,6 +37,12 @@ export async function GET() {
   const active = employees.filter((e) => !e.terminationDate || new Date(e.terminationDate) >= yearStartDate);
 
   const balByEmp = new Map(balances.map((b) => [b.employeeId, b]));
+  const adjustmentsByEmp = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmp.set(adjustment.employeeId, rows);
+  }
   const leavesByEmp = new Map<string, typeof leaves>();
   for (const l of leaves) {
     const arr = leavesByEmp.get(l.employeeId) ?? [];
@@ -52,9 +61,8 @@ export async function GET() {
       schedule: e.schedule,
     },
     balance: balByEmp.get(e.id) ?? null,
-    leaves: (leavesByEmp.get(e.id) ?? []).map((l) => ({
-      type: l.type, startDate: l.startDate, endDate: l.endDate, hours: l.hours, timeSlots: l.timeSlots, source: l.source,
-    })),
+    leaves: leavesByEmp.get(e.id) ?? [],
+    workTimeAdjustments: adjustmentsByEmp.get(e.id) ?? [],
   }));
 
   return NextResponse.json(computeMonteTrend(inputs, year, now, cutoffEnd));

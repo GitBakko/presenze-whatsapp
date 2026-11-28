@@ -485,3 +485,89 @@ describe("payroll cutoff — carico commercialista già ingloba le ferie pregres
     expect(r.sickDays).toBe(3); // malattia sempre conteggiata (non fa parte del carico ferie/permessi)
   });
 });
+
+
+describe("computeLeaveBalanceFromData — cassa integrazione", () => {
+  const employee = {
+    id: "cassa",
+    hireDate: new Date("2020-01-01"),
+    terminationDate: null,
+    contractType: "FULL_TIME",
+    schedule: fullTimeSchedule(),
+  };
+  const now = new Date("2026-06-30T12:00:00");
+  const june50 = [{ startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 50 }];
+
+  it("proportions June accrual on actual working days at 50%", () => {
+    const result = computeLeaveBalanceFromData(employee, null, [], 2026, now, null, june50);
+    expect(result.vacationAccrued).toBe(11);
+    expect(result.rolAccrued).toBe(22);
+  });
+
+  it("does not accrue during a full month at 100%", () => {
+    const result = computeLeaveBalanceFromData(employee, null, [], 2026, now, null, [
+      { startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 100 },
+    ]);
+    expect(result.vacationAccrued).toBe(10);
+    expect(result.rolAccrued).toBe(20);
+  });
+
+  it("consumes proportional full and half vacation days", () => {
+    const result = computeLeaveBalanceFromData(employee, null, [
+      { type: "VACATION", startDate: "2026-06-01", endDate: "2026-06-05", hours: null, timeSlots: null },
+      { type: "VACATION_HALF_AM", startDate: "2026-06-08", endDate: "2026-06-08", hours: null, timeSlots: null },
+    ], 2026, now, null, june50);
+    expect(result.vacationUsed).toBe(2.25);
+  });
+
+  it("keeps ROL hours unchanged and proportions sickness and special leave", () => {
+    const result = computeLeaveBalanceFromData(employee, null, [
+      { type: "ROL", startDate: "2026-06-08", endDate: "2026-06-08", hours: 2, timeSlots: null },
+      { type: "MEDICAL_VISIT", startDate: "2026-06-09", endDate: "2026-06-09", hours: 2, timeSlots: null },
+      { type: "SICK", startDate: "2026-06-10", endDate: "2026-06-12", hours: null, timeSlots: null },
+    ], 2026, now, null, june50);
+    expect(result.rolUsed).toBe(3);
+    expect(result.sickDays).toBe(1.5);
+  });
+
+  it("uses the historical request snapshot after a later adjustment change", () => {
+    const workTimeSnapshot = JSON.stringify({
+      consumption: 0.5,
+      days: [{
+        date: "2026-06-08",
+        reductionPercent: 50,
+        contractMinutes: 480,
+        effectiveMinutes: 240,
+        workFactor: 0.5,
+      }],
+    });
+    const result = computeLeaveBalanceFromData(employee, null, [{
+      type: "VACATION_HALF_AM",
+      startDate: "2026-06-08",
+      endDate: "2026-06-08",
+      hours: null,
+      timeSlots: null,
+      consumption: 0.5,
+      workTimeSnapshot,
+    }], 2026, now, null, [{ startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 100 }]);
+    expect(result.vacationUsed).toBe(0.5);
+  });
+});
+
+
+describe("projectYearEndResidual — cassa integrazione futura", () => {
+  it("applies the reduction to months still to accrue", () => {
+    const scheduleMap = new Map(fullTimeSchedule().map((row) => [row.dayOfWeek, row]));
+    const result = projectYearEndResidual(
+      0,
+      0,
+      40,
+      new Date("2026-11-30T12:00:00"),
+      2026,
+      null,
+      scheduleMap,
+      [{ startDate: "2026-12-01", endDate: "2026-12-31", reductionPercent: 50 }],
+    );
+    expect(result).toEqual({ vacationRemaining: 1, rolRemaining: 2 });
+  });
+});

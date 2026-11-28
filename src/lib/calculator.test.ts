@@ -189,6 +189,20 @@ describe("calculateDailyStats", () => {
       expect(stats.hoursWorkedMsg).toBeCloseTo(3.95, 1); // message time: ~3h57min
     });
   });
+
+  it("calculates overtime above effective minutes without changing punches", () => {
+    const dr = makeRecord([
+      { type: "ENTRY", declaredTime: "09:00" },
+      { type: "EXIT", declaredTime: "13:00" },
+      { type: "ENTRY", declaredTime: "14:30" },
+      { type: "EXIT", declaredTime: "18:30" },
+    ]);
+    const stats = calculateDailyStats(dr, DEFAULT_SCHEDULE, 240);
+    expect(stats.hoursWorked).toBe(8);
+    expect(stats.contractMinutes).toBe(480);
+    expect(stats.effectiveMinutes).toBe(240);
+    expect(stats.overtime).toBe(4);
+  });
 });
 
 describe("aggregateMonthlyStats", () => {

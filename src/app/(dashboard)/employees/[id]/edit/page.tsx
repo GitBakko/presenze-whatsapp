@@ -11,6 +11,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { StatusBadge } from "@/components/StatusBadge";
 import { InfoBanner } from "@/components/InfoBanner";
 import { formatDateIsoIt } from "@/lib/date-utils";
+import { WorkTimeAdjustments } from "@/components/WorkTimeAdjustments";
 
 interface EmployeeProfile {
   id: string;
@@ -605,6 +606,8 @@ export default function EmployeeEditPage() {
               </div>
             </div>
           </div>
+
+          <WorkTimeAdjustments employeeId={id} />
         </div>
 
           {/* ── API Key personale ──────────────────────────────────── */}

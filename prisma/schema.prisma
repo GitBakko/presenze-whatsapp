@@ -36,6 +36,8 @@ model Tenant {
   appSettings AppSetting[]
   leaveEdits LeaveRequestEdit[]
   attendanceEdits AttendanceRecordEdit[]
+  workTimeAdjustments WorkTimeAdjustment[]
+  workTimeAdjustmentAudits WorkTimeAdjustmentAudit[]
 }
 
 model TenantMembership {
@@ -108,6 +110,8 @@ model Employee {
   balances     LeaveBalance[]
   predictorExclusions LeavePredictorExclusion[]
   terminatedBy User?              @relation("EmployeeTerminatedBy", fields: [terminatedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workTimeAdjustments WorkTimeAdjustment[]
+  workTimeAdjustmentAudits WorkTimeAdjustmentAudit[]
 
   @@unique([tenantId, name])
 }
@@ -191,6 +195,47 @@ model ImportLog {
   importedAt      DateTime @default(now())
 }
 
+model WorkTimeAdjustment {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               String   @id @default(cuid())
+  employeeId       String
+  startDate        String
+  endDate          String
+  reductionPercent Float
+  source           String   @default("MANUAL")
+  notes            String?  @db.Text
+  createdById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  version          Int      @default(1)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  audits   WorkTimeAdjustmentAudit[]
+
+  @@index([tenantId, employeeId, startDate, endDate])
+}
+
+model WorkTimeAdjustmentAudit {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                   String   @id @default(cuid())
+  adjustmentId         String
+  employeeId           String
+  action               String
+  oldValue             String?  @db.Text
+  newValue             String?  @db.Text
+  reason               String?  @db.Text
+  editedById           String?
+  editedAt             DateTime @default(now())
+
+  adjustment WorkTimeAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  employee   Employee           @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, employeeId, editedAt])
+  @@index([adjustmentId, editedAt])
+}
+
 // ── Leave Management ──
 
 model LeaveRequest {
@@ -213,6 +258,10 @@ model LeaveRequest {
   version      Int       @default(0)  // optimistic-lock counter, incremented on every update
   confirmedAt   DateTime? // predittore: null = da confermare dall'HR; valorizzato = confermato
   confirmedById String?   // User.id che ha confermato il giorno-predittore
+  contractMinutes Int?
+  effectiveMinutes Int?
+  consumption Float?
+  workTimeSnapshot String? @db.Text
 
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   approvedBy User?    @relation("ApprovedLeaves", fields: [approvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)

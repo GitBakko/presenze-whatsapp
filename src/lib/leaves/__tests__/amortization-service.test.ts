@@ -7,6 +7,7 @@ vi.mock("../../db", () => {
     leaveRequest: { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() },
     leavePredictorRun: { create: vi.fn() },
     leavePredictorExclusion: { findMany: vi.fn() },
+    workTimeAdjustment: { findMany: vi.fn() },
     payrollImport: { findFirst: vi.fn() },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
   };
@@ -57,6 +58,7 @@ beforeEach(() => {
   mock.leaveRequest.createMany.mockResolvedValue({ count: 0 });
   mock.leavePredictorRun.create.mockResolvedValue({ id: "run1" });
   mock.leavePredictorExclusion.findMany.mockResolvedValue([]);
+  mock.workTimeAdjustment.findMany.mockResolvedValue([]);
   mock.payrollImport.findFirst.mockResolvedValue(null); // no payroll cutoff in these tests
 });
 

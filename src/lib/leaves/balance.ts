@@ -1,5 +1,13 @@
-import { countWorkDays } from "./working-days";
+import { expandToWorkingDays } from "./working-days";
 import { buildWorkingScheduleMap } from "../employees/schedule-fallback";
+import {
+  adjustedCalendarDays,
+  adjustedHourlyLeave,
+  monthlyAccrualFactor,
+  parseLeaveWorkTimeSnapshot,
+  reductionPercentOn,
+  type WorkTimeAdjustmentPeriod,
+} from "../work-time-adjustments";
 
 // ── Leave type definitions ──
 
@@ -115,8 +123,23 @@ export function projectYearEndResidual(
   now: Date,
   year: number,
   terminationDate: Date | null,
+  scheduleMap?: Map<number, unknown>,
+  workTimeAdjustments: WorkTimeAdjustmentPeriod[] = [],
 ): { vacationRemaining: number; rolRemaining: number } {
-  const months = remainingAccrualMonths(now, year, terminationDate);
+  let months = remainingAccrualMonths(now, year, terminationDate);
+  if (scheduleMap && now.getFullYear() <= year) {
+    const firstMonth = now.getFullYear() < year ? 0 : now.getMonth() + 1;
+    let endMonth = 11;
+    if (terminationDate) {
+      const termination = new Date(terminationDate);
+      if (termination.getFullYear() < year) endMonth = -1;
+      else if (termination.getFullYear() === year) endMonth = Math.min(endMonth, termination.getMonth());
+    }
+    months = 0;
+    for (let month = firstMonth; month <= endMonth; month++) {
+      months += monthlyAccrualFactor(year, month, scheduleMap, workTimeAdjustments);
+    }
+  }
   return {
     vacationRemaining: Math.round((vacationRemaining + months * monthlyVacationAccrual(weeklyHours)) * 100) / 100,
     rolRemaining: Math.round((rolRemaining + months * monthlyRolAccrual(weeklyHours)) * 100) / 100,
@@ -181,6 +204,8 @@ export interface ApprovedLeaveRow {
   hours: number | null;
   timeSlots: string | null;
   source?: string;
+  consumption?: number | null;
+  workTimeSnapshot?: string | null;
 }
 
 /**
@@ -204,60 +229,34 @@ export function computeLeaveBalanceFromData(
    * Malattia (SICK) is never part of the ferie/permessi carico → always counted.
    */
   cutoffEnd: string | null = null,
+  workTimeAdjustments: WorkTimeAdjustmentPeriod[] = [],
 ): LeaveBalanceSummary {
   const weeklyHours = employee.schedule.length > 0
     ? calcWeeklyHours(employee.schedule)
     : (employee.contractType === "FULL_TIME" ? FULL_TIME_WEEKLY_HOURS : 0);
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
+  const scheduleMap = buildWorkingScheduleMap(employee.schedule, employee.contractType);
 
-  let monthsAccrued: number;
   const hireDate = employee.hireDate ? new Date(employee.hireDate) : null;
-
-  if (hireDate && hireDate.getFullYear() === year) {
-    const hireMonth = hireDate.getMonth();
-    if (year === currentYear) {
-      monthsAccrued = currentMonth - hireMonth + 1;
-    } else if (year < currentYear) {
-      monthsAccrued = 12 - hireMonth;
-    } else {
-      monthsAccrued = 0;
-    }
-  } else if (hireDate && hireDate.getFullYear() > year) {
-    monthsAccrued = 0;
-  } else {
-    if (year === currentYear) {
-      monthsAccrued = currentMonth + 1;
-    } else if (year < currentYear) {
-      monthsAccrued = 12;
-    } else {
-      monthsAccrued = 0;
-    }
+  const terminationDate = employee.terminationDate ? new Date(employee.terminationDate) : null;
+  const firstMonth = hireDate && hireDate.getFullYear() === year ? hireDate.getMonth() : 0;
+  let lastMonth = year < currentYear ? 11 : year === currentYear ? currentMonth : -1;
+  if (hireDate && hireDate.getFullYear() > year) lastMonth = -1;
+  if (terminationDate && terminationDate.getFullYear() < year) lastMonth = -1;
+  if (terminationDate && terminationDate.getFullYear() === year) {
+    lastMonth = Math.min(lastMonth, terminationDate.getMonth());
   }
 
-  // ── Termination ceiling (cap upper month at termination month, inclusive) ──
-  // Uses the SAME local-Date convention as hireDate above
-  // (new Date(...).getFullYear()/getMonth()).
-  if (employee.terminationDate) {
-    const term = new Date(employee.terminationDate);
-    const termYear = term.getFullYear();
-    const termMonth = term.getMonth();
-    if (termYear < year) {
-      monthsAccrued = 0;
-    } else if (termYear === year) {
-      // effectiveEndMonth = the last month currently counted for this year:
-      // currentMonth if computing the running year, else December (11).
-      const effectiveEndMonth = year === currentYear ? currentMonth : 11;
-      if (termMonth < effectiveEndMonth) {
-        monthsAccrued -= effectiveEndMonth - termMonth;
-      }
-    }
-  }
+  const accrualMonths: number[] = [];
+  for (let month = firstMonth; month <= lastMonth; month++) accrualMonths.push(month);
+  const accrualFactor = accrualMonths.reduce(
+    (sum, month) => sum + monthlyAccrualFactor(year, month, scheduleMap, workTimeAdjustments),
+    0,
+  );
 
-  monthsAccrued = Math.max(0, Math.min(12, monthsAccrued));
-
-  const vacationAccrued = Math.round(monthsAccrued * monthlyVacationAccrual(weeklyHours) * 100) / 100;
-  const rolAccrued = Math.round(monthsAccrued * monthlyRolAccrual(weeklyHours) * 100) / 100;
+  const vacationAccrued = Math.round(accrualFactor * monthlyVacationAccrual(weeklyHours) * 100) / 100;
+  const rolAccrued = Math.round(accrualFactor * monthlyRolAccrual(weeklyHours) * 100) / 100;
 
   const vacationCarryOver = balance?.vacationCarryOver ?? 0;
   const rolCarryOver = balance?.rolCarryOver ?? 0;
@@ -266,12 +265,6 @@ export function computeLeaveBalanceFromData(
 
   const monthStart = `${year}-${String(currentMonth + 1).padStart(2, "0")}-01`;
   const monthEnd = `${year}-${String(currentMonth + 1).padStart(2, "0")}-31`;
-
-  // Working-day map keyed by the days the employee ACTUALLY works: real rows are
-  // kept only when they carry work hours (a stray empty Sat/Sun row must NOT make
-  // the weekend count toward ferie), and schedule-less FULL_TIME falls back to
-  // Mon-Fri — same rule the leave popup (api/leaves/preview-days) uses.
-  const scheduleMap = buildWorkingScheduleMap(employee.schedule, employee.contractType);
 
   const pad2 = (n: number) => String(n).padStart(2, "0");
   const today = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
@@ -293,6 +286,15 @@ export function computeLeaveBalanceFromData(
     const type = leave.type as LeaveType;
     const isThisMonth = leave.startDate >= monthStart && leave.startDate <= monthEnd;
     const isPredictor = leave.source === "PREDICTOR";
+    const snapshotDays = new Map(
+      (parseLeaveWorkTimeSnapshot(leave.workTimeSnapshot)?.days ?? []).map((day) => [day.date, day]),
+    );
+    const factorOn = (date: string) => snapshotDays.get(date)?.workFactor
+      ?? (100 - reductionPercentOn(date, workTimeAdjustments)) / 100;
+    const daysBetween = (startDate: string, endDate: string) => Math.round(
+      expandToWorkingDays(startDate, endDate, scheduleMap)
+        .reduce((sum, date) => sum + factorOn(date), 0) * 100,
+    ) / 100;
 
     // Carico commercialista: ferie/permessi entro il mese di taglio sono già
     // nel residuo certificato → saltali (no doppio conteggio). Malattia esclusa
@@ -300,31 +302,32 @@ export function computeLeaveBalanceFromData(
     if (cutoffEnd !== null && type !== "SICK" && leave.startDate <= cutoffEnd) continue;
 
     if (type === "VACATION") {
-      const days = countWorkDays(leave.startDate, leave.endDate, scheduleMap);
+      const days = leave.consumption ?? daysBetween(leave.startDate, leave.endDate);
       vacationUsed += days;
       if (isThisMonth) vacationUsedThisMonth += days;
       // Past = working days with date ≤ today; future = the remainder.
       let pastDays = 0;
       if (leave.startDate <= today) {
         const upper = leave.endDate <= today ? leave.endDate : today;
-        pastDays = countWorkDays(leave.startDate, upper, scheduleMap);
+        pastDays = daysBetween(leave.startDate, upper);
       }
       const futureDays = Math.round((days - pastDays) * 100) / 100;
       vacationUsedPast += pastDays;
       if (isPredictor) vacationFuturePredictor += futureDays;
       else vacationFutureHuman += futureDays;
     } else if (type === "VACATION_HALF_AM" || type === "VACATION_HALF_PM") {
-      vacationUsed += 0.5;
-      if (isThisMonth) vacationUsedThisMonth += 0.5;
-      if (leave.startDate <= today) vacationUsedPast += 0.5;
-      else if (isPredictor) vacationFuturePredictor += 0.5;
-      else vacationFutureHuman += 0.5;
+      const days = leave.consumption ?? Math.round(0.5 * factorOn(leave.startDate) * 100) / 100;
+      vacationUsed += days;
+      if (isThisMonth) vacationUsedThisMonth += days;
+      if (leave.startDate <= today) vacationUsedPast += days;
+      else if (isPredictor) vacationFuturePredictor += days;
+      else vacationFutureHuman += days;
     } else if (type === "SICK") {
-      const days = countCalendarDays(leave.startDate, leave.endDate);
+      const days = leave.consumption ?? adjustedCalendarDays(leave.startDate, leave.endDate, workTimeAdjustments);
       sickDays += days;
       if (isThisMonth) sickDaysThisMonth += days;
     } else {
-      const hours = leave.hours ?? 0;
+      const hours = leave.consumption ?? adjustedHourlyLeave(type, leave.hours ?? 0, leave.startDate, workTimeAdjustments);
       rolUsed += hours;
       if (isThisMonth) rolUsedThisMonth += hours;
       if (leave.startDate <= today) rolUsedPast += hours;
@@ -371,18 +374,4 @@ export function computeLeaveBalanceFromData(
     weeklyHours,
     contractType: employee.contractType,
   };
-}
-
-// ── Helpers ──
-
-/** Count calendar days between two dates (inclusive) */
-function countCalendarDays(startDate: string, endDate: string): number {
-  const start = parseDate(startDate);
-  const end = parseDate(endDate);
-  return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-}
-
-function parseDate(dateStr: string): Date {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y, m - 1, d);
 }

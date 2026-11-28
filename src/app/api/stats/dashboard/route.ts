@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import {
   calculateDailyStats,
+  effectiveScheduledMinutes,
   type DailyRecord,
   type DailyStats,
   type EmployeeScheduleDay,
@@ -85,6 +86,7 @@ export async function GET(request: NextRequest) {
     anomaliesTotalPrev,
     recentAnomalies,
     dismissedAnomalies,
+    attendanceAdjustments,
   ] = await Promise.all([
     prisma.employee.findMany({
       select: { id: true, name: true, displayName: true, avatarUrl: true, contractType: true, hireDate: true, terminationDate: true },
@@ -146,6 +148,9 @@ export async function GET(request: NextRequest) {
       where: { resolved: true },
       select: { employeeId: true, date: true, type: true, description: true },
     }),
+    prisma.workTimeAdjustment.findMany({
+      where: { startDate: { lte: to }, endDate: { gte: prevFrom } },
+    }),
   ]);
 
   // ── Schedule map ───────────────────────────────────────────────────
@@ -164,6 +169,13 @@ export async function GET(request: NextRequest) {
     const arr = scheduleRowsByEmp.get(s.employeeId) ?? [];
     arr.push(s);
     scheduleRowsByEmp.set(s.employeeId, arr);
+  }
+
+  const attendanceAdjustmentsByEmp = new Map<string, typeof attendanceAdjustments>();
+  for (const adjustment of attendanceAdjustments) {
+    const rows = attendanceAdjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    attendanceAdjustmentsByEmp.set(adjustment.employeeId, rows);
   }
 
   const dismissedSet = new Set(
@@ -192,7 +204,7 @@ export async function GET(request: NextRequest) {
     return Array.from(grouped.values()).map((dr) => {
       const dow = getDayOfWeek(dr.date);
       const empSchedule = scheduleMap.get(dr.employeeId)?.get(dow) ?? null;
-      const s = calculateDailyStats(dr, empSchedule);
+      const s = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, attendanceAdjustmentsByEmp.get(dr.employeeId) ?? []));
       s.anomalies = s.anomalies.filter(
         (a) => !dismissedSet.has(`${s.employeeId}|${s.date}|${a.type}|${a.description}`)
       );
@@ -395,7 +407,7 @@ export async function GET(request: NextRequest) {
   const yearStartIso = `${currentYear}-01-01`;
   const yearEndIso = `${currentYear}-12-31`;
 
-  const [balanceRows, approvedLeavesAllYear] = await Promise.all([
+  const [balanceRows, approvedLeavesAllYear, workTimeAdjustments] = await Promise.all([
     prisma.leaveBalance.findMany({
       where: { employeeId: { in: empIds }, year: currentYear },
     }),
@@ -406,9 +418,18 @@ export async function GET(request: NextRequest) {
         startDate: { gte: yearStartIso, lte: yearEndIso },
       },
     }),
+    prisma.workTimeAdjustment.findMany({
+      where: { employeeId: { in: empIds }, startDate: { lte: yearEndIso }, endDate: { gte: yearStartIso } },
+    }),
   ]);
 
   const balanceByEmp = new Map(balanceRows.map((b) => [b.employeeId, b]));
+  const adjustmentsByEmp = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmp.set(adjustment.employeeId, rows);
+  }
   const leavesByEmp = new Map<string, typeof approvedLeavesAllYear>();
   for (const l of approvedLeavesAllYear) {
     const arr = leavesByEmp.get(l.employeeId) ?? [];
@@ -432,6 +453,7 @@ export async function GET(request: NextRequest) {
         currentYear,
         new Date(),
         payrollCutoffEnd,
+        adjustmentsByEmp.get(emp.id) ?? [],
       );
       const vacTotal = bal.vacationCarryOver + bal.vacationAccrued + bal.vacationAccrualAdjust;
       // Progress "to today": only goduto (past) consumption fills the bar, so
@@ -714,6 +736,19 @@ async function computeOreChart(
     include: { employee: true },
     orderBy: [{ date: "asc" }, { declaredTime: "asc" }],
   });
+  const chartAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: {
+      startDate: { lte: rangeTo },
+      endDate: { gte: rangeFrom },
+      ...(filterEmployeeId ? { employeeId: filterEmployeeId } : {}),
+    },
+  });
+  const chartAdjustmentsByEmp = new Map<string, typeof chartAdjustments>();
+  for (const adjustment of chartAdjustments) {
+    const rows = chartAdjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    chartAdjustmentsByEmp.set(adjustment.employeeId, rows);
+  }
 
   const recordsByMonth = new Map<string, typeof allRecords>();
   for (const r of allRecords) {
@@ -744,17 +779,12 @@ async function computeOreChart(
         const dow = getDayOfWeek(dateStr);
         const sched = empSched?.get(dow);
         if (sched) {
-          let mins = 0;
-          if (sched.block1Start && sched.block1End)
-            mins += hmToMinutes(sched.block1End) - hmToMinutes(sched.block1Start);
-          if (sched.block2Start && sched.block2End)
-            mins += hmToMinutes(sched.block2End) - hmToMinutes(sched.block2Start);
-          contratto += mins / 60;
+          contratto += effectiveScheduledMinutes(sched, dateStr, chartAdjustmentsByEmp.get(emp.id) ?? []) / 60;
         } else if (!empSched || empSched.size === 0) {
           // Nessuno schedule configurato: fallback a 8h per giorno lavorativo
           // solo se il dipendente non ha nessun giorno configurato (per non
           // contare 0 solo perche' manca un singolo giorno della settimana).
-          contratto += 8;
+          contratto += effectiveScheduledMinutes(null, dateStr, chartAdjustmentsByEmp.get(emp.id) ?? []) / 60;
         }
         // Se ha lo schedule ma NON per questo giorno specifico della
         // settimana → non lavora quel giorno → 0 ore (non 8h fallback)
@@ -785,7 +815,7 @@ async function computeOreChart(
     for (const dr of grouped.values()) {
       const dow = getDayOfWeek(dr.date);
       const empSchedule = scheduleMap.get(dr.employeeId)?.get(dow) ?? null;
-      const s = calculateDailyStats(dr, empSchedule);
+      const s = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, chartAdjustmentsByEmp.get(dr.employeeId) ?? []));
       s.anomalies = s.anomalies.filter(
         (a) => !dismissedSet.has(`${s.employeeId}|${s.date}|${a.type}|${a.description}`)
       );

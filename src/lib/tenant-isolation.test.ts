@@ -6,6 +6,8 @@ const TENANT_B = "tenant-b";
 
 async function cleanup() {
   const db = getUnscopedPrisma();
+  await db.workTimeAdjustmentAudit.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.workTimeAdjustment.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.tenantMembership.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.employee.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.tenant.deleteMany({ where: { id: { in: [TENANT_A, TENANT_B] } } });
@@ -58,6 +60,43 @@ describe("tenant isolation on SQL Server", () => {
     await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "NFC B", nfcUid: "ABC123" } }));
 
     expect(await getUnscopedPrisma().employee.count({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } })).toBe(4);
+  });
+
+  it("isolates work-time adjustments and preserves optimistic audit history", async () => {
+    const { createWorkTimeAdjustment, updateWorkTimeAdjustment } = await import("./work-time-adjustments-service");
+    const employeeA = await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Cassa A" } }));
+    const employeeB = await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Cassa B" } }));
+    const input = { startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 50, notes: "Test" };
+
+    const created = await runWithTenant(TENANT_A, () => createWorkTimeAdjustment(employeeA.id, input, "root-test"));
+    expect(created.tenantId).toBe(TENANT_A);
+    await runWithTenant(TENANT_B, () => createWorkTimeAdjustment(employeeB.id, { ...input, reductionPercent: 25 }, "root-test"));
+    await expect(runWithTenant(TENANT_A, () => createWorkTimeAdjustment(employeeA.id, input, "root-test")))
+      .rejects.toMatchObject({ status: 409 });
+    await expect(runWithTenant(TENANT_B, () => updateWorkTimeAdjustment(created.id, input, 1, "root-test")))
+      .rejects.toMatchObject({ status: 404 });
+
+    const updated = await runWithTenant(TENANT_A, () =>
+      updateWorkTimeAdjustment(created.id, { ...input, reductionPercent: 75 }, 1, "root-test", "Rettifica"),
+    );
+    expect(updated?.version).toBe(2);
+    await expect(runWithTenant(TENANT_A, () => updateWorkTimeAdjustment(created.id, input, 1, "root-test")))
+      .rejects.toMatchObject({ status: 409 });
+    const audits = await runWithTenant(TENANT_A, () => prisma.workTimeAdjustmentAudit.findMany({
+      where: { adjustmentId: created.id }, orderBy: { editedAt: "asc" },
+    }));
+    expect(audits).toHaveLength(2);
+    expect(audits.map((audit) => audit.action)).toEqual(["CREATE", "UPDATE"]);
+
+    const { getLeaveWorkTimeData } = await import("./leaves/work-time-snapshot-service");
+    const snapshotA = await runWithTenant(TENANT_A, () => getLeaveWorkTimeData(employeeA.id, {
+      type: "VACATION", startDate: "2026-06-08", endDate: "2026-06-08",
+    }));
+    const snapshotB = await runWithTenant(TENANT_B, () => getLeaveWorkTimeData(employeeB.id, {
+      type: "VACATION", startDate: "2026-06-08", endDate: "2026-06-08",
+    }));
+    expect(snapshotA.consumption).toBe(0.25);
+    expect(snapshotB.consumption).toBe(0.75);
   });
 
   it("tags realtime notifications with the active tenant", async () => {

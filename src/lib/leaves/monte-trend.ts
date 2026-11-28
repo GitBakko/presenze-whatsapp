@@ -18,6 +18,7 @@ import {
   type BalanceAdjustments,
   type ApprovedLeaveRow,
 } from "./balance";
+import type { WorkTimeAdjustmentPeriod } from "../work-time-adjustments";
 
 /** Italian month abbreviations, 1-based (index 0 unused). */
 const MESI_ABBR = ["", "Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
@@ -31,6 +32,7 @@ export interface MonteTrendEmployeeInput {
   employee: EmployeeForBalance;
   balance: BalanceAdjustments | null;
   leaves: ApprovedLeaveRow[];
+  workTimeAdjustments?: WorkTimeAdjustmentPeriod[];
 }
 
 export interface MonteTrendSeries {
@@ -92,7 +94,7 @@ export function computeMonteTrend(
         continue;
       }
 
-      const bal = computeLeaveBalanceFromData(e.employee, e.balance, e.leaves, year, snapshot, cutoffEnd);
+      const bal = computeLeaveBalanceFromData(e.employee, e.balance, e.leaves, year, snapshot, cutoffEnd, e.workTimeAdjustments);
       const monteDays = round2(bal.vacationRemainingAsOfToday + bal.rolRemainingAsOfToday / MONTE_DAILY_DIVISOR);
       points.push(monteDays);
       total[m - 1] = round2(total[m - 1] + monteDays);

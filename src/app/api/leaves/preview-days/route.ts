@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { checkAuthAny, isAuthUser, resolveEmployeeId } from "@/lib/auth-guard";
-import { expandToWorkingDays } from "@/lib/leaves/working-days";
 import { isPublicHoliday } from "@/lib/leaves/holidays";
 import { buildWorkingScheduleMap } from "@/lib/employees/schedule-fallback";
+import { buildLeaveWorkTimeData } from "@/lib/leaves/work-time-snapshot";
+import { parseLeaveWorkTimeSnapshot } from "@/lib/work-time-adjustments";
 
 export async function POST(request: NextRequest) {
   const authResult = await checkAuthAny();
@@ -41,24 +42,38 @@ export async function POST(request: NextRequest) {
   // FULL_TIME falls back to Mon-Fri. Shared rule (schedule-fallback.ts) with
   // balance.ts ed excel-presenze.ts.
   const scheduleMap = buildWorkingScheduleMap(employee.schedule, employee.contractType);
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { employeeId, startDate: { lte: endDate }, endDate: { gte: startDate } },
+  });
+  const workTimeData = buildLeaveWorkTimeData({
+    type, startDate, endDate, employee, workTimeAdjustments,
+  });
+  const snapshotDays = parseLeaveWorkTimeSnapshot(workTimeData.workTimeSnapshot)?.days ?? [];
 
   if (type === "VACATION_HALF_AM" || type === "VACATION_HALF_PM") {
     return NextResponse.json({
-      effectiveDays: 0.5,
-      breakdown: [{ date: startDate, working: true }],
+      effectiveDays: workTimeData.consumption,
+      breakdown: [{ ...snapshotDays[0], date: startDate, working: true }],
     });
   }
   if (["ROL", "BEREAVEMENT", "MARRIAGE", "LAW_104", "MEDICAL_VISIT"].includes(type)) {
     return NextResponse.json({
       effectiveDays: null,
       hoursMode: true,
+      effectiveMinutes: snapshotDays[0]?.effectiveMinutes ?? 0,
     });
   }
 
-  const workingDays = expandToWorkingDays(startDate, endDate, scheduleMap);
-  const effectiveDays = workingDays.length;
+  const effectiveDays = workTimeData.consumption;
 
-  const breakdown: Array<{ date: string; working: boolean; reason?: string }> = [];
+  const breakdown: Array<{
+    date: string;
+    working: boolean;
+    reason?: string;
+    reductionPercent?: number;
+    contractMinutes?: number;
+    effectiveMinutes?: number;
+  }> = [];
   const dowMap: Record<number, string> = {
     0: "Domenica",
     1: "Lunedì",
@@ -81,7 +96,16 @@ export async function POST(request: NextRequest) {
     } else if (!working) {
       reason = dowMap[jsDow];
     }
-    breakdown.push({ date: cur, working, reason });
+    const workTime = snapshotDays.find((day) => day.date === cur);
+    if (workTime?.reductionPercent === 100) reason = "Cassa integrazione 100%";
+    breakdown.push({
+      date: cur,
+      working,
+      reason,
+      reductionPercent: workTime?.reductionPercent,
+      contractMinutes: workTime?.contractMinutes,
+      effectiveMinutes: workTime?.effectiveMinutes,
+    });
 
     const t = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
     t.setUTCDate(t.getUTCDate() + 1);

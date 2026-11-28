@@ -10,6 +10,8 @@ function statsWith(partial: Partial<DailyStats>): DailyStats {
     date: "2026-05-04",
     hoursWorked: 0,
     hoursWorkedMsg: 0,
+    contractMinutes: 0,
+    effectiveMinutes: 0,
     pauseMinutes: 0,
     pauses: [],
     morningDelay: 0,

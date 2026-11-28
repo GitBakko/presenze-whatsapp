@@ -8,6 +8,8 @@ import { checkOverlap, supersedePredictorLeaves } from "@/lib/leaves/overlap";
 import { notifyAdminsOfPendingLeave } from "@/lib/leave-notifications";
 import { notificationsBus } from "@/lib/notifications-bus";
 import { isTerminatedOnDate } from "@/lib/employees/termination";
+import { getLeaveWorkTimeData } from "@/lib/leaves/work-time-snapshot-service";
+import { hourlyLeaveExceedsEffectiveMinutes } from "@/lib/leaves/work-time-snapshot";
 
 export async function GET(request: NextRequest) {
   const authResult = await checkAuthAny();
@@ -132,10 +134,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const workTimeData = await getLeaveWorkTimeData(body.employeeId, body);
+    if (hourlyLeaveExceedsEffectiveMinutes(body.type, body.hours, workTimeData.workTimeSnapshot)) {
+      return NextResponse.json({ error: "Le ore ROL superano l'orario effettivo del giorno" }, { status: 400 });
+    }
+
     await supersedePredictorLeaves(body.employeeId, body.startDate, body.endDate);
 
     const leave = await prisma.leaveRequest.create({
       data: {
+        ...workTimeData,
         employeeId: body.employeeId,
         type: body.type,
         startDate: body.startDate,

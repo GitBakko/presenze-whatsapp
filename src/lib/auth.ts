@@ -52,10 +52,11 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
   session: { strategy: "jwt" },
   callbacks: {
     async jwt({ token, user, trigger, session }) {
-      if (trigger === "update" && session?.activeTenantId) {
-        token.activeTenantId = session.activeTenantId;
-        token.tenantRole = session.tenantRole;
-        token.employeeId = session.employeeId;
+      const updatedTenant = session?.activeTenantId ? session : session?.user;
+      if (trigger === "update" && updatedTenant?.activeTenantId) {
+        token.activeTenantId = updatedTenant.activeTenantId;
+        token.tenantRole = updatedTenant.tenantRole;
+        token.employeeId = updatedTenant.employeeId;
       }
       if (user) {
         token.id = user.id;

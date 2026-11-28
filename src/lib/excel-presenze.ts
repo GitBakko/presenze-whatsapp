@@ -18,9 +18,10 @@ import { isNonWorkingDay } from "./holidays-it";
 import { prisma } from "./db";
 import { getDayOfWeek } from "./date-utils";
 import { activeInRangeWhere, isActiveOn } from "@/lib/employees/active";
-import { appliesScheduleFallback, effectiveScheduledHours } from "@/lib/employees/schedule-fallback";
+import { appliesScheduleFallback } from "@/lib/employees/schedule-fallback";
 import {
   calculateDailyStats,
+  effectiveScheduledMinutes,
   type DailyRecord,
   type DailyStats,
   type EmployeeScheduleDay,
@@ -125,21 +126,6 @@ function roundHalf(n: number): number {
 /** Arrotonda al quarto d'ora più vicino (es. 0.83h → 0.75h, 0.42h → 0.5h). */
 function roundQuarter(n: number): number {
   return Math.round(n * 4) / 4;
-}
-
-/** Calcola le ore pianificate per un giorno dato lo schedule (block1 + block2). */
-function scheduledHoursForDay(schedule: EmployeeScheduleDay | null | undefined): number {
-  if (!schedule) return 0;
-  if (!schedule.block1Start || !schedule.block1End) return 0;
-  const toMin = (t: string): number => {
-    const [h, m] = t.split(":").map(Number);
-    return h * 60 + m;
-  };
-  let minutes = toMin(schedule.block1End) - toMin(schedule.block1Start);
-  if (schedule.block2Start && schedule.block2End) {
-    minutes += toMin(schedule.block2End) - toMin(schedule.block2Start);
-  }
-  return minutes / 60;
 }
 
 // ── Generatore principale ────────────────────────────────────────────
@@ -393,7 +379,7 @@ export interface LeaveDayInfo {
  * dato giorno vince.
  */
 export function buildLeaveDayMap(
-  leaves: Array<{ employeeId: string; type: string; hours: number | null; startDate: string; endDate: string }>,
+  leaves: Array<{ employeeId: string; type: string; hours: number | null; consumption?: number | null; startDate: string; endDate: string }>,
   from: string,
   to: string,
 ): Map<string, LeaveDayInfo> {
@@ -409,7 +395,7 @@ export function buildLeaveDayMap(
       if (!isNonWorkingDay(dateStr)) {
         const key = `${l.employeeId}|${dateStr}`;
         if (!leaveMap.has(key)) {
-          leaveMap.set(key, { type: l.type, hours: l.hours ?? null });
+          leaveMap.set(key, { type: l.type, hours: l.type === "ROL" ? l.hours : (l.consumption ?? l.hours) });
         }
       }
       cur.setUTCDate(cur.getUTCDate() + 1);
@@ -467,7 +453,7 @@ export function classifyEmployeeDays(
             employeeName: realStats?.employeeName ?? "",
             date: dateStr,
             hoursWorked: oreOrdinario, // PRINTED value → effectiveHours === totale
-            hoursWorkedMsg: 0, pauseMinutes: 0, pauses: [],
+            hoursWorkedMsg: 0, contractMinutes: 0, effectiveMinutes: 0, pauseMinutes: 0, pauses: [],
             morningDelay: 0, afternoonDelay: 0, overtime: 0, overtimeBlocks: [],
             hasAnomaly: (realStats?.anomalies.length ?? 0) > 0,
             anomalies: realStats?.anomalies ?? [],
@@ -545,6 +531,16 @@ export async function buildPresenzeMonthData(
     });
   }
 
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { startDate: { lte: to }, endDate: { gte: from } },
+  });
+  const adjustmentsByEmployee = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmployee.set(adjustment.employeeId, rows);
+  }
+
   // ── 4. Leaves approvati che si sovrappongono al mese ─────────────
   const leaves = await prisma.leaveRequest.findMany({
     where: {
@@ -583,7 +579,7 @@ export async function buildPresenzeMonthData(
   for (const dr of grouped.values()) {
     const dayOfWeek = getDayOfWeek(dr.date);
     const empSchedule = scheduleMap.get(dr.employeeId)?.get(dayOfWeek) ?? null;
-    const stats = calculateDailyStats(dr, empSchedule);
+    const stats = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, adjustmentsByEmployee.get(dr.employeeId) ?? []));
     hoursMap.set(`${dr.employeeId}|${dr.date}`, stats.hoursWorked);
     statsMap.set(`${dr.employeeId}|${dr.date}`, stats);
   }
@@ -617,12 +613,9 @@ export async function buildPresenzeMonthData(
       // Ore pianificate per questo giorno specifico (dipende dal giorno della settimana)
       const dayOfWeek = getDayOfWeek(dateStr);
       const daySchedule = scheduleMap.get(emp.id)?.get(dayOfWeek) ?? null;
-      const scheduledHours = effectiveScheduledHours(
-        scheduledHoursForDay(daySchedule),
-        scheduleFallback,
-        dayOfWeek,
-        emp.contractType,
-      );
+      const scheduledHours = daySchedule || scheduleFallback
+        ? effectiveScheduledMinutes(daySchedule, dateStr, adjustmentsByEmployee.get(emp.id) ?? []) / 60
+        : 0;
       if (scheduledHours > 0) {
         scheduledHoursPerDay.set(d, scheduledHours);
       }

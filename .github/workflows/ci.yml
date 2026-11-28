@@ -60,10 +60,10 @@ jobs:
         ports:
           - 1433:1433
         options: >-
-          --health-cmd "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Ci_Strong_Password_123 -Q 'SELECT 1' -b -l 1"
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Ci_Strong_Password_123 -C -Q 'SELECT 1' -b -l 1"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +76,7 @@ jobs:
       - run: npm run db:generate
 
       - name: Create test database
-        run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
+        run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -C -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
 
       - name: Provision schema and migrations
         run: |
@@ -100,10 +100,10 @@ jobs:
         ports:
           - 1433:1433
         options: >-
-          --health-cmd "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P Ci_Strong_Password_123 -Q 'SELECT 1' -b -l 1"
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Ci_Strong_Password_123 -C -Q 'SELECT 1' -b -l 1"
           --health-interval 10s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
 
@@ -116,7 +116,7 @@ jobs:
       - run: npm run db:generate
 
       - name: Create test database
-        run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
+        run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -C -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
 
       - name: Provision schema and migrations
         run: |

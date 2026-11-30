@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { checkAuth } from "@/lib/auth-guard";
-import { computeLeaveBalance, LEAVE_TYPES, type LeaveType } from "@/lib/leaves";
+import { LEAVE_TYPES, type LeaveType } from "@/lib/leaves";
+import { computeLeaveBalance } from "@/lib/leaves/balance-service";
 import { activeOnWhere } from "@/lib/employees/active";
 import { todayRome } from "@/lib/tz";
 

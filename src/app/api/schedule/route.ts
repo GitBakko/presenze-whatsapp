@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { prisma, getTenantId } from "@/lib/db";
 import { checkAuth } from "@/lib/auth-guard";
 
 export async function GET(request: NextRequest) {
@@ -58,13 +58,13 @@ export async function PUT(request: NextRequest) {
     }
   }
 
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+  const employee = await prisma.employee.findFirst({ where: { id: employeeId } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }
 
   const schedule = await prisma.employeeSchedule.upsert({
-    where: { employeeId_dayOfWeek: { employeeId, dayOfWeek } },
+    where: { tenantId_employeeId_dayOfWeek: { tenantId: getTenantId(), employeeId, dayOfWeek } },
     create: { employeeId, dayOfWeek, block1Start, block1End, block2Start, block2End },
     update: { block1Start, block1End, block2Start, block2End },
   });

@@ -7,7 +7,7 @@ whenToUse: Deploy o rollback di produzione, packaging di una release, modifica s
 
 # Deploy produzione Presenze HR
 
-Deploy e rollback sono operazioni ad alto rischio e richiedono autorizzazione esplicita. Non eseguire automaticamente push, tag, copia sul server, `db:push`, stop del servizio o rollback. Per packaging e verifiche locali non toccare la produzione.
+Deploy e rollback sono operazioni ad alto rischio e richiedono autorizzazione esplicita. Non eseguire automaticamente push, tag, copia sul server, `db:migrate:deploy`, stop del servizio o rollback. Per packaging e verifiche locali non toccare la produzione.
 
 Server: IIS ARR + NSSM `PresenzeHR`, HTTP 3100 e WebSocket 3101. Un incidente del 2026-04-17 causò circa 40 minuti di downtime: non improvvisare operazioni su filesystem o IIS.
 
@@ -49,12 +49,12 @@ Lo script esegue build, assembla standalone/static/public/Prisma e valida `serve
 
 ## Cambio schema
 
-Seguire anche `hr-schema-change`. Le modifiche additive compatibili vengono applicate prima dello swap, solo dopo autorizzazione e backup verificato:
+Seguire anche `hr-schema-change`. Le migration compatibili vengono applicate prima dello swap, solo dopo autorizzazione e backup verificato:
 
 ```powershell
 Expand-Archive 'E:\HR\incoming\presenze-hr-deploy.zip' -DestinationPath 'E:\HR\incoming\schema-stage' -Force
 $env:DATABASE_URL = 'file:E:/HR/data/prod.db'
-prisma db push --schema='E:\HR\incoming\schema-stage\prisma\schema.prisma'
+npx prisma migrate deploy --schema='E:\HR\incoming\schema-stage\prisma\schema.prisma'
 ```
 
 La CLI Prisma deve corrispondere a `@prisma/client`. Modifiche non additive richiedono una strategia separata; non procedere con questa sequenza.

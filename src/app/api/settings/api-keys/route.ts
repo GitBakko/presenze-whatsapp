@@ -54,7 +54,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "ID obbligatorio" }, { status: 400 });
   }
 
-  const key = await prisma.apiKey.findUnique({ where: { id } });
+  const key = await prisma.apiKey.findFirst({ where: { id } });
   if (!key) {
     return NextResponse.json({ error: "Chiave API non trovata" }, { status: 404 });
   }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseWhatsAppExport } from "@/lib/parser";
 import { checkAuth } from "@/lib/auth-guard";
-import { calculateDailyStats, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
+import { calculateDailyStats, effectiveScheduledMinutes, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
 import { syncAnomalies } from "@/lib/anomaly-sync";
 import { isTerminatedOnDate } from "@/lib/employees/termination";
 
@@ -124,6 +124,14 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    const adjustments = await prisma.workTimeAdjustment.findMany();
+    const adjustmentsByEmployee = new Map<string, typeof adjustments>();
+    for (const adjustment of adjustments) {
+      const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];
+      rows.push(adjustment);
+      adjustmentsByEmployee.set(adjustment.employeeId, rows);
+    }
+
     const grouped = new Map<string, DailyRecord>();
     for (const r of attendanceRecords) {
       const key = `${r.employeeId}-${r.date}`;
@@ -147,7 +155,7 @@ export async function POST(request: NextRequest) {
       const dow = new Date(y, m - 1, d).getDay();
       const dayOfWeek = dow === 0 ? 7 : dow;
       const empSchedule = scheduleMap.get(dr.employeeId)?.get(dayOfWeek) ?? null;
-      return calculateDailyStats(dr, empSchedule);
+      return calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, adjustmentsByEmployee.get(dr.employeeId) ?? []));
     });
 
     await syncAnomalies(dailyStats);

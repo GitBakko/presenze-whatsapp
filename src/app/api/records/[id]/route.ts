@@ -34,7 +34,7 @@ export async function PUT(
   }
 
   // Load original to know old date and employeeId
-  const original = await prisma.attendanceRecord.findUnique({
+  const original = await prisma.attendanceRecord.findFirst({
     where: { id },
     include: { employee: true },
   });
@@ -142,7 +142,7 @@ export async function DELETE(
 
   const { id } = await params;
 
-  const existing = await prisma.attendanceRecord.findUnique({
+  const existing = await prisma.attendanceRecord.findFirst({
     where: { id },
     include: { employee: true },
   });

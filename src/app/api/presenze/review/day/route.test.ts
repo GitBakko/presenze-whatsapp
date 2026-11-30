@@ -81,6 +81,7 @@ const h = vi.hoisted(() => {
   const prismaMock = {
     employee: {
       findUnique: async () => ({ id: "e1", name: "Rossi", displayName: "ROSSI" }),
+      findFirst: async () => ({ id: "e1", name: "Rossi", displayName: "ROSSI" }),
     },
     attendanceRecord: {
       findMany: async () =>

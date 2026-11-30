@@ -30,9 +30,9 @@ export async function GET(request: NextRequest) {
 
   const [data, daySetting, enabledSetting, lastSentSetting] = await Promise.all([
     buildPresenzeMonthData(year, month),
-    prisma.appSetting.findUnique({ where: { key: "monthlyReportDay" } }),
-    prisma.appSetting.findUnique({ where: { key: "monthlyReportEnabled" } }),
-    prisma.appSetting.findUnique({ where: { key: "lastReportSent" } }),
+    prisma.appSetting.findFirst({ where: { key: "monthlyReportDay" } }),
+    prisma.appSetting.findFirst({ where: { key: "monthlyReportEnabled" } }),
+    prisma.appSetting.findFirst({ where: { key: "lastReportSent" } }),
   ]);
 
   // buildPresenzeMonthData now exposes the stable Employee.id on each row

@@ -21,7 +21,7 @@ export async function GET(
   if (denied) return denied;
 
   const { id } = await params;
-  const key = await prisma.employeeApiKey.findUnique({
+  const key = await prisma.employeeApiKey.findFirst({
     where: { employeeId: id },
   });
 
@@ -47,7 +47,7 @@ export async function POST(
   const { id } = await params;
 
   // Verifica che il dipendente esista
-  const emp = await prisma.employee.findUnique({ where: { id } });
+  const emp = await prisma.employee.findFirst({ where: { id } });
   if (!emp) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }
@@ -86,7 +86,7 @@ export async function PUT(
   const body = await request.json();
   const { active } = body as { active: boolean };
 
-  const key = await prisma.employeeApiKey.findUnique({
+  const key = await prisma.employeeApiKey.findFirst({
     where: { employeeId: id },
   });
   if (!key) {

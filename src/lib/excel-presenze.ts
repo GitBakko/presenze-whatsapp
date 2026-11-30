@@ -18,9 +18,11 @@ import { isNonWorkingDay } from "./holidays-it";
 import { prisma } from "./db";
 import { getDayOfWeek } from "./date-utils";
 import { activeInRangeWhere, isActiveOn } from "@/lib/employees/active";
-import { appliesScheduleFallback, effectiveScheduledHours } from "@/lib/employees/schedule-fallback";
+import { appliesScheduleFallback } from "@/lib/employees/schedule-fallback";
 import {
   calculateDailyStats,
+  effectiveScheduledMinutes,
+  scheduledContractMinutes,
   type DailyRecord,
   type DailyStats,
   type EmployeeScheduleDay,
@@ -125,21 +127,6 @@ function roundHalf(n: number): number {
 /** Arrotonda al quarto d'ora più vicino (es. 0.83h → 0.75h, 0.42h → 0.5h). */
 function roundQuarter(n: number): number {
   return Math.round(n * 4) / 4;
-}
-
-/** Calcola le ore pianificate per un giorno dato lo schedule (block1 + block2). */
-function scheduledHoursForDay(schedule: EmployeeScheduleDay | null | undefined): number {
-  if (!schedule) return 0;
-  if (!schedule.block1Start || !schedule.block1End) return 0;
-  const toMin = (t: string): number => {
-    const [h, m] = t.split(":").map(Number);
-    return h * 60 + m;
-  };
-  let minutes = toMin(schedule.block1End) - toMin(schedule.block1Start);
-  if (schedule.block2Start && schedule.block2End) {
-    minutes += toMin(schedule.block2End) - toMin(schedule.block2Start);
-  }
-  return minutes / 60;
 }
 
 // ── Generatore principale ────────────────────────────────────────────
@@ -360,7 +347,7 @@ export function presenzeFilename(year: number, month: number): string {
 
 // ── Leave-type sets (condivisi con buildPresenzeMonthData) ────────────
 
-/** Leave types considerati "giornata intera": assenza totale → 8 ore in F/P */
+/** Leave types considerati "giornata intera": assenza totale → ore effettive in F/P */
 export const FULL_DAY_LEAVE_TYPES = new Set([
   "VACATION",
   "SICK",
@@ -369,7 +356,7 @@ export const FULL_DAY_LEAVE_TYPES = new Set([
   "LAW_104",
 ]);
 
-/** Leave types "mezza giornata": 4 ore in F/P, il resto lavorato va in O */
+/** Leave types "mezza giornata": metà delle ore effettive in F/P, il resto lavorato va in O */
 export const HALF_DAY_LEAVE_TYPES = new Set([
   "VACATION_HALF_AM",
   "VACATION_HALF_PM",
@@ -393,7 +380,7 @@ export interface LeaveDayInfo {
  * dato giorno vince.
  */
 export function buildLeaveDayMap(
-  leaves: Array<{ employeeId: string; type: string; hours: number | null; startDate: string; endDate: string }>,
+  leaves: Array<{ employeeId: string; type: string; hours: number | null; consumption?: number | null; startDate: string; endDate: string }>,
   from: string,
   to: string,
 ): Map<string, LeaveDayInfo> {
@@ -409,7 +396,7 @@ export function buildLeaveDayMap(
       if (!isNonWorkingDay(dateStr)) {
         const key = `${l.employeeId}|${dateStr}`;
         if (!leaveMap.has(key)) {
-          leaveMap.set(key, { type: l.type, hours: l.hours ?? null });
+          leaveMap.set(key, { type: l.type, hours: l.type === "ROL" ? l.hours : (l.consumption ?? l.hours) });
         }
       }
       cur.setUTCDate(cur.getUTCDate() + 1);
@@ -467,7 +454,7 @@ export function classifyEmployeeDays(
             employeeName: realStats?.employeeName ?? "",
             date: dateStr,
             hoursWorked: oreOrdinario, // PRINTED value → effectiveHours === totale
-            hoursWorkedMsg: 0, pauseMinutes: 0, pauses: [],
+            hoursWorkedMsg: 0, contractMinutes: 0, effectiveMinutes: 0, pauseMinutes: 0, pauses: [],
             morningDelay: 0, afternoonDelay: 0, overtime: 0, overtimeBlocks: [],
             hasAnomaly: (realStats?.anomalies.length ?? 0) > 0,
             anomalies: realStats?.anomalies ?? [],
@@ -545,6 +532,16 @@ export async function buildPresenzeMonthData(
     });
   }
 
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { startDate: { lte: to }, endDate: { gte: from } },
+  });
+  const adjustmentsByEmployee = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmployee.set(adjustment.employeeId, rows);
+  }
+
   // ── 4. Leaves approvati che si sovrappongono al mese ─────────────
   const leaves = await prisma.leaveRequest.findMany({
     where: {
@@ -583,7 +580,7 @@ export async function buildPresenzeMonthData(
   for (const dr of grouped.values()) {
     const dayOfWeek = getDayOfWeek(dr.date);
     const empSchedule = scheduleMap.get(dr.employeeId)?.get(dayOfWeek) ?? null;
-    const stats = calculateDailyStats(dr, empSchedule);
+    const stats = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, adjustmentsByEmployee.get(dr.employeeId) ?? []));
     hoursMap.set(`${dr.employeeId}|${dr.date}`, stats.hoursWorked);
     statsMap.set(`${dr.employeeId}|${dr.date}`, stats);
   }
@@ -617,12 +614,12 @@ export async function buildPresenzeMonthData(
       // Ore pianificate per questo giorno specifico (dipende dal giorno della settimana)
       const dayOfWeek = getDayOfWeek(dateStr);
       const daySchedule = scheduleMap.get(emp.id)?.get(dayOfWeek) ?? null;
-      const scheduledHours = effectiveScheduledHours(
-        scheduledHoursForDay(daySchedule),
-        scheduleFallback,
-        dayOfWeek,
-        emp.contractType,
-      );
+      const hasSchedule = daySchedule !== null || scheduleFallback;
+      const contractScheduledHours = hasSchedule ? scheduledContractMinutes(daySchedule) / 60 : 0;
+      const scheduledHours = hasSchedule
+        ? effectiveScheduledMinutes(daySchedule, dateStr, adjustmentsByEmployee.get(emp.id) ?? []) / 60
+        : 0;
+      const isZeroedByAdjustment = contractScheduledHours > 0 && scheduledHours === 0;
       if (scheduledHours > 0) {
         scheduledHoursPerDay.set(d, scheduledHours);
       }
@@ -634,14 +631,14 @@ export async function buildPresenzeMonthData(
         if (FULL_DAY_LEAVE_TYPES.has(leave.type)) {
           oreOrdinario = null;
           // La ferie vale le ore pianificate quel giorno (es. 4h se part-time, 8h se giornata piena)
-          oreFuoriSede = scheduledHours > 0 ? roundHalf(scheduledHours) : 8;
+          oreFuoriSede = scheduledHours > 0 ? roundHalf(scheduledHours) : isZeroedByAdjustment ? 0 : 8;
         } else if (HALF_DAY_LEAVE_TYPES.has(leave.type)) {
-          // Se la giornata ha ≤4h pianificate (es. part-time), "ferie mattina/pomeriggio" = intera giornata
-          const isShortDay = scheduledHours > 0 && scheduledHours <= 4;
+          // Se la giornata contrattuale ha ≤4h (es. part-time), "ferie mattina/pomeriggio" = intera giornata
+          const isShortDay = contractScheduledHours > 0 && contractScheduledHours <= 4;
           oreOrdinario = hoursWorked > 0 ? roundHalf(hoursWorked) : null;
           oreFuoriSede = isShortDay
             ? roundHalf(scheduledHours)
-            : scheduledHours > 0 ? roundHalf(scheduledHours / 2) : 4;
+            : scheduledHours > 0 ? roundHalf(scheduledHours / 2) : isZeroedByAdjustment ? 0 : 4;
         } else {
           // ROL / MEDICAL_VISIT / altri a ore
           const leaveHours = leave.hours ?? 0;
@@ -658,7 +655,9 @@ export async function buildPresenzeMonthData(
         }
       } else if (hoursWorked > 0) {
         // Giorno lavorativo puro: calcola straordinari e ore nette
-        const effectiveSoglia = scheduledHours > 0 ? scheduledHours : (CONTRACT_HOURS[emp.contractType] ?? 8);
+        const effectiveSoglia = scheduledHours > 0
+          ? scheduledHours
+          : isZeroedByAdjustment ? 0 : (CONTRACT_HOURS[emp.contractType] ?? 8);
         const overtime = Math.max(0, hoursWorked - effectiveSoglia);
         overtimeTotal += overtime;
         oreOrdinario = roundHalf(hoursWorked - overtime); // ore nette al netto degli straordinari
@@ -675,12 +674,12 @@ export async function buildPresenzeMonthData(
         const rawWorked = hoursWorked > 0 ? roundHalf(hoursWorked) : 0;
         let rawLeave: number;
         if (FULL_DAY_LEAVE_TYPES.has(leave.type)) {
-          rawLeave = scheduledHours > 0 ? roundHalf(scheduledHours) : 8;
+          rawLeave = scheduledHours > 0 ? roundHalf(scheduledHours) : isZeroedByAdjustment ? 0 : 8;
         } else if (HALF_DAY_LEAVE_TYPES.has(leave.type)) {
-          const isShortDay = scheduledHours > 0 && scheduledHours <= 4;
+          const isShortDay = contractScheduledHours > 0 && contractScheduledHours <= 4;
           rawLeave = isShortDay
             ? roundHalf(scheduledHours)
-            : scheduledHours > 0 ? roundHalf(scheduledHours / 2) : 4;
+            : scheduledHours > 0 ? roundHalf(scheduledHours / 2) : isZeroedByAdjustment ? 0 : 4;
         } else {
           // ROL / MEDICAL_VISIT / hour-based
           rawLeave = leave.hours && leave.hours > 0 ? roundHalf(leave.hours) : 0;

@@ -4,6 +4,7 @@ import {
 } from "./constants";
 
 import type { RecordType } from "./parser";
+import { effectiveContractMinutes, type WorkTimeAdjustmentPeriod } from "./work-time-adjustments";
 
 export interface DailyRecord {
   employeeId: string;
@@ -45,6 +46,8 @@ export interface DailyStats {
   hoursWorked: number;
   // Message-time based (for comparison)
   hoursWorkedMsg: number;
+  contractMinutes: number;
+  effectiveMinutes: number;
   pauseMinutes: number;
   pauses: PauseBlock[];
   morningDelay: number;
@@ -62,6 +65,27 @@ function timeToMinutes(time: string): number {
   return h * 60 + m;
 }
 
+export function scheduledContractMinutes(schedule?: EmployeeScheduleDay | null): number {
+  const value = schedule ?? {
+    block1Start: WORK_SCHEDULE.morning.start,
+    block1End: WORK_SCHEDULE.morning.end,
+    block2Start: WORK_SCHEDULE.afternoon.start,
+    block2End: WORK_SCHEDULE.afternoon.end,
+  };
+  let minutes = 0;
+  if (value.block1Start && value.block1End) minutes += timeToMinutes(value.block1End) - timeToMinutes(value.block1Start);
+  if (value.block2Start && value.block2End) minutes += timeToMinutes(value.block2End) - timeToMinutes(value.block2Start);
+  return minutes;
+}
+
+export function effectiveScheduledMinutes(
+  schedule: EmployeeScheduleDay | null,
+  date: string,
+  periods: WorkTimeAdjustmentPeriod[],
+): number {
+  return effectiveContractMinutes(scheduledContractMinutes(schedule), date, periods);
+}
+
 /**
  * Calculate daily statistics for a single employee on a single day.
  * Handles: pauses (not subtracted from hours), overtime (explicit + auto),
@@ -69,7 +93,8 @@ function timeToMinutes(time: string): number {
  */
 export function calculateDailyStats(
   record: DailyRecord,
-  schedule?: EmployeeScheduleDay | null
+  schedule?: EmployeeScheduleDay | null,
+  expectedMinutes?: number,
 ): DailyStats {
   const { records, employeeId, employeeName, date } = record;
   const anomalies: AnomalyItem[] = [];
@@ -335,18 +360,12 @@ export function calculateDailyStats(
     }
   }
 
-  // Calculate contracted minutes from schedule blocks
-  let contractedMinutes = 0;
-  if (sched.block1Start && sched.block1End) {
-    contractedMinutes += timeToMinutes(sched.block1End) - timeToMinutes(sched.block1Start);
-  }
-  if (sched.block2Start && sched.block2End) {
-    contractedMinutes += timeToMinutes(sched.block2End) - timeToMinutes(sched.block2Start);
-  }
+  const contractedMinutes = scheduledContractMinutes(sched);
+  const effectiveMinutes = expectedMinutes ?? contractedMinutes;
 
-  // Overtime = minutes worked exceeding contracted hours
-  if (contractedMinutes > 0 && totalMinutesWorked > contractedMinutes) {
-    totalOvertimeMinutes = totalMinutesWorked - contractedMinutes;
+  // Overtime = minutes worked exceeding the effective daily hours.
+  if (effectiveMinutes > 0 && totalMinutesWorked > effectiveMinutes) {
+    totalOvertimeMinutes = totalMinutesWorked - effectiveMinutes;
   }
 
   const overtime = Math.round((totalOvertimeMinutes / 60) * 100) / 100;
@@ -357,6 +376,8 @@ export function calculateDailyStats(
     date,
     hoursWorked,
     hoursWorkedMsg,
+    contractMinutes: contractedMinutes,
+    effectiveMinutes,
     pauseMinutes: totalPauseMinutes,
     pauses,
     morningDelay,

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { prisma, getTenantId } from "@/lib/db";
 import { validateApiKey } from "@/lib/api-key-auth";
 import { todayRome, nowRomeHHMM, dowRome } from "@/lib/tz";
 import { decideAction } from "@/lib/kiosk-classifier";
-import { calculateDailyStats, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
+import { calculateDailyStats, effectiveScheduledMinutes, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
 import { syncAnomalies } from "@/lib/anomaly-sync";
 import { notificationsBus, type NotificationAction } from "@/lib/notifications-bus";
 import { isTerminatedOnDate } from "@/lib/employees/termination";
@@ -54,12 +54,12 @@ export async function POST(request: NextRequest) {
   }
 
   // 1. Risolvi dipendente
-  const employee = await prisma.employee.findUnique({ where: { nfcUid: uid } });
+  const employee = await prisma.employee.findFirst({ where: { nfcUid: uid } });
 
   if (!employee) {
     // Upsert UnrecognizedNfc per review admin
     await prisma.unrecognizedNfc.upsert({
-      where: { uid },
+      where: { tenantId_uid: { tenantId: getTenantId(), uid } },
       create: { uid },
       update: {
         lastSeenAt: new Date(),
@@ -119,8 +119,8 @@ export async function POST(request: NextRequest) {
 
   // 4. Carica schedule del giorno (può essere null → fallback ai defaults)
   const dayOfWeek = dowRome(now);
-  const schedule = await prisma.employeeSchedule.findUnique({
-    where: { employeeId_dayOfWeek: { employeeId: employee.id, dayOfWeek } },
+  const schedule = await prisma.employeeSchedule.findFirst({
+    where: { tenantId: getTenantId(), employeeId: employee.id, dayOfWeek },
   });
 
   // 5. Classifica
@@ -187,7 +187,10 @@ export async function POST(request: NextRequest) {
           block2End: schedule.block2End,
         }
       : null;
-    const stats = calculateDailyStats(dr, empScheduleDay);
+    const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+      where: { employeeId: employee.id, startDate: { lte: date }, endDate: { gte: date } },
+    });
+    const stats = calculateDailyStats(dr, empScheduleDay, effectiveScheduledMinutes(empScheduleDay, date, workTimeAdjustments));
     await syncAnomalies([stats]);
   } catch (err) {
     console.error("[kiosk/punch] syncAnomalies failed:", err);

@@ -5,8 +5,8 @@
  * HTTP dietro reverse proxy IIS/ARR, che inoltra tutti gli header
  * inclusi i Cookie di sessione NextAuth. Decodifichiamo qui il JWT
  * direttamente dal cookie (stesso formato / stesso secret usato da
- * `next-auth`) per conoscere `role` + `employeeId` dell'utente
- * prima di sottoscriverlo al bus.
+ * `next-auth`) per identificare l'utente; tenant, ruolo ed employeeId
+ * vengono poi ricaricati dal database prima di sottoscriverlo al bus.
  *
  * Senza un session cookie valido la connessione viene rifiutata
  * (ws.close(1008)). Questo impedisce a un dipendente di ricevere le
@@ -15,12 +15,17 @@
 
 import type { IncomingMessage } from "http";
 import { decode } from "next-auth/jwt";
+import { DEFAULT_TENANT_ID } from "./tenant-context";
+import { resolveTenantAccess, type TenantRole } from "./tenant-access";
 
 export interface WsAuthUser {
   id: string;
   role: "ADMIN" | "EMPLOYEE";
   active: boolean;
   employeeId: string | null;
+  activeTenantId: string;
+  tenantRole: TenantRole;
+  platformRole: "USER" | "ROOT";
 }
 
 const SECRET = process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET;
@@ -65,12 +70,22 @@ export async function authenticateWsRequest(
         salt: name,
       });
       if (!token) continue;
-      const role = (token.role as string) === "ADMIN" ? "ADMIN" : "EMPLOYEE";
       const id = (token.id as string) || (token.sub as string) || "";
       const active = (token.active as boolean) ?? false;
-      const employeeId = (token.employeeId as string | null) ?? null;
       if (!id || !active) return null;
-      return { id, role, active, employeeId };
+      const activeTenantId = (token.activeTenantId as string) || DEFAULT_TENANT_ID;
+      const platformRole = (token.platformRole as WsAuthUser["platformRole"]) || "USER";
+      const access = await resolveTenantAccess(id, activeTenantId, platformRole);
+      if (!access) return null;
+      return {
+        id,
+        role: access.role,
+        active,
+        employeeId: access.employeeId,
+        activeTenantId: access.tenantId,
+        tenantRole: access.tenantRole,
+        platformRole,
+      };
     } catch {
       continue;
     }

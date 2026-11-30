@@ -20,6 +20,8 @@
  * single-day ROL coexisting with timbrature) never splits.
  */
 import { prisma } from "../db";
+import { getLeaveWorkTimeData } from "./work-time-snapshot-service";
+import { hourlyLeaveExceedsEffectiveMinutes } from "./work-time-snapshot";
 
 export class DayLeaveError extends Error {
   constructor(public code: string, message: string) {
@@ -34,6 +36,7 @@ export const DAY_LEAVE_ERROR_STATUS: Record<string, number> = {
   NOT_FOUND: 404,
   EDIT_NOT_ALLOWED_REJECTED: 403,
   DAY_NOT_IN_RANGE: 409,
+  INVALID_HOURS: 400,
 };
 
 export interface DateRange {
@@ -129,9 +132,12 @@ async function detachDay(
 
   // First surviving range stays on the original leave (shrink), audited UPDATE.
   const first = ranges[0];
+  const firstWorkTime = await getLeaveWorkTimeData(leave.employeeId, {
+    type: leave.type, startDate: first.start, endDate: first.end, hours: leave.hours,
+  }, tx);
   await tx.leaveRequest.update({
     where: { id: leave.id },
-    data: { startDate: first.start, endDate: first.end, version: { increment: 1 } },
+    data: { ...firstWorkTime, startDate: first.start, endDate: first.end, version: { increment: 1 } },
   });
   await tx.leaveRequestEdit.create({
     data: {
@@ -154,8 +160,12 @@ async function detachDay(
   // Mid-range removal → a second range survives as a NEW tail leave (audited CREATE).
   if (ranges.length === 2) {
     const second = ranges[1];
+    const tailWorkTime = await getLeaveWorkTimeData(leave.employeeId, {
+      type: leave.type, startDate: second.start, endDate: second.end, hours: leave.hours,
+    }, tx);
     const tail = await tx.leaveRequest.create({
       data: {
+        ...tailWorkTime,
         employeeId: leave.employeeId,
         type: leave.type,
         startDate: second.start,
@@ -203,7 +213,7 @@ export async function applyDayLeaveOp(input: DayLeaveOpInput): Promise<DayLeaveO
     // 1. Detach the day from the target leave (removeDay / editDay).
     if (op === "removeDay" || op === "editDay") {
       if (!leaveId) throw new DayLeaveError("BAD_REQUEST", "leaveId richiesto");
-      const leave = (await tx.leaveRequest.findUnique({ where: { id: leaveId } })) as LeaveRow | null;
+      const leave = (await tx.leaveRequest.findFirst({ where: { id: leaveId } })) as LeaveRow | null;
       if (!leave) throw new DayLeaveError("NOT_FOUND", "Richiesta non trovata");
       if (leave.employeeId !== employeeId) throw new DayLeaveError("BAD_REQUEST", "Dipendente non corrisponde");
       if (leave.status === "REJECTED") throw new DayLeaveError("EDIT_NOT_ALLOWED_REJECTED", "Richiesta rifiutata non modificabile");
@@ -216,8 +226,13 @@ export async function applyDayLeaveOp(input: DayLeaveOpInput): Promise<DayLeaveO
     // 2. Create the replacement / added single-day leave (editDay / add).
     if (op === "editDay" || op === "add") {
       if (!type) throw new DayLeaveError("BAD_REQUEST", "type richiesto");
+      const workTimeData = await getLeaveWorkTimeData(employeeId, { type, startDate: date, endDate: date, hours }, tx);
+      if (hourlyLeaveExceedsEffectiveMinutes(type, hours, workTimeData.workTimeSnapshot)) {
+        throw new DayLeaveError("INVALID_HOURS", "Le ore ROL superano l'orario effettivo del giorno");
+      }
       const created = await tx.leaveRequest.create({
         data: {
+          ...workTimeData,
           employeeId,
           type,
           startDate: date,

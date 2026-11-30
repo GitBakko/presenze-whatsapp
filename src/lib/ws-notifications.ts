@@ -40,7 +40,8 @@ let _started = false;
 const WORKER = "ws-notifications";
 
 function shouldDeliverTo(evt: NotificationEvent, user: WsAuthUser): boolean {
-  if (user.role === "ADMIN") return true;
+  if (evt.tenantId !== user.activeTenantId) return false;
+  if (user.platformRole === "ROOT" || user.tenantRole === "OWNER" || user.tenantRole === "ADMIN") return true;
   if (!user.employeeId) return false;
   if (evt.employeeId !== user.employeeId) return false;
   return EMPLOYEE_SELF_ACTIONS.has(evt.action);

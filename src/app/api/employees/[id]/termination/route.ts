@@ -34,7 +34,7 @@ export async function POST(
     return NextResponse.json({ error: "Body JSON non valido" }, { status: 400 });
   }
 
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { id },
     select: { id: true, hireDate: true, nfcUid: true, telegramChatId: true },
   });
@@ -87,7 +87,7 @@ export async function DELETE(
   if (denied) return denied;
 
   const { id } = await params;
-  const employee = await prisma.employee.findUnique({ where: { id }, select: { id: true } });
+  const employee = await prisma.employee.findFirst({ where: { id }, select: { id: true } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }

@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findFirst({ where: { id: userId } });
   if (!user) {
     return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
   }
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
   // Only validate employee when an association is requested
   let employee = null;
   if (employeeId) {
-    employee = await prisma.employee.findUnique({
+    employee = await prisma.employee.findFirst({
       where: { id: employeeId },
     });
     if (!employee) {
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Verifica che l'employee non sia già associato a un altro user
-    const existingLink = await prisma.user.findUnique({
+    const existingLink = await prisma.user.findFirst({
       where: { employeeId },
     });
     if (existingLink && existingLink.id !== userId) {
@@ -251,7 +251,7 @@ export async function PATCH(request: NextRequest) {
     const newEmpId = body.employeeId as string | null;
     if (newEmpId) {
       // Verify employee exists and is not already linked to another user
-      const emp = await prisma.employee.findUnique({ where: { id: newEmpId } });
+      const emp = await prisma.employee.findFirst({ where: { id: newEmpId } });
       if (!emp) return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
       const existing = await prisma.user.findFirst({ where: { employeeId: newEmpId, id: { not: userId } } });
       if (existing) return NextResponse.json({ error: `Dipendente già associato a ${existing.name}` }, { status: 409 });
@@ -263,7 +263,7 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
   }
 
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findFirst({ where: { id: userId } });
   if (!user || !user.active) {
     return NextResponse.json({ error: "Utente non trovato o non attivo" }, { status: 404 });
   }

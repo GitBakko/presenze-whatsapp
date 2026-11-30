@@ -1,14 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("../../db", () => {
-  const db = {
-    leaveRequest: {
+  const leaveRequest = {
       findUnique: vi.fn(),
       update: vi.fn(),
       create: vi.fn(),
       delete: vi.fn(),
-    },
+    };
+  const db = {
+    leaveRequest: { ...leaveRequest, findFirst: leaveRequest.findUnique },
     leaveRequestEdit: { create: vi.fn() },
+    employee: { findFirst: vi.fn() },
+    workTimeAdjustment: { findMany: vi.fn() },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
   };
   return { prisma: db };
@@ -30,6 +33,8 @@ const mockPrisma = prisma as unknown as {
     delete: ReturnType<typeof vi.fn>;
   };
   leaveRequestEdit: { create: ReturnType<typeof vi.fn> };
+  employee: { findFirst: ReturnType<typeof vi.fn> };
+  workTimeAdjustment: { findMany: ReturnType<typeof vi.fn> };
   $transaction: ReturnType<typeof vi.fn>;
 };
 
@@ -55,6 +60,8 @@ beforeEach(() => {
   mockPrisma.leaveRequest.update.mockResolvedValue(baseLeave);
   mockPrisma.leaveRequest.delete.mockResolvedValue(baseLeave);
   mockPrisma.leaveRequestEdit.create.mockResolvedValue({ id: "edit_1" });
+  mockPrisma.employee.findFirst.mockResolvedValue({ id: "emp_1", contractType: "FULL_TIME", schedule: [] });
+  mockPrisma.workTimeAdjustment.findMany.mockResolvedValue([]);
 });
 
 describe("shiftIsoDate", () => {
@@ -119,7 +126,7 @@ describe("applyDayLeaveOp", () => {
     });
     expect(mockPrisma.leaveRequest.update).toHaveBeenCalledWith({
       where: { id: "lr_1" },
-      data: { startDate: "2026-06-04", endDate: "2026-06-07", version: { increment: 1 } },
+      data: expect.objectContaining({ startDate: "2026-06-04", endDate: "2026-06-07", version: { increment: 1 } }),
     });
     expect(mockPrisma.leaveRequest.create).not.toHaveBeenCalled();
     expect(r.detachedFrom).toBe("lr_1");
@@ -136,7 +143,7 @@ describe("applyDayLeaveOp", () => {
     });
     expect(mockPrisma.leaveRequest.update).toHaveBeenCalledWith({
       where: { id: "lr_1" },
-      data: { startDate: "2026-06-03", endDate: "2026-06-04", version: { increment: 1 } },
+      data: expect.objectContaining({ startDate: "2026-06-03", endDate: "2026-06-04", version: { increment: 1 } }),
     });
     expect(mockPrisma.leaveRequest.create).toHaveBeenCalledTimes(1);
     const tailArg = mockPrisma.leaveRequest.create.mock.calls[0][0].data;

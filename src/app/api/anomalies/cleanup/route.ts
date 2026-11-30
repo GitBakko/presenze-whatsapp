@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { checkAuth } from "@/lib/auth-guard";
-import { calculateDailyStats, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
+import { calculateDailyStats, effectiveScheduledMinutes, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
 
 /**
  * POST /api/anomalies/cleanup
@@ -32,6 +32,14 @@ export async function POST() {
     orderBy: [{ date: "asc" }, { declaredTime: "asc" }],
   });
 
+  const adjustments = await prisma.workTimeAdjustment.findMany();
+  const adjustmentsByEmployee = new Map<string, typeof adjustments>();
+  for (const adjustment of adjustments) {
+    const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmployee.set(adjustment.employeeId, rows);
+  }
+
   const grouped = new Map<string, DailyRecord>();
   for (const r of records) {
     const key = `${r.employeeId}-${r.date}`;
@@ -56,7 +64,7 @@ export async function POST() {
     const dow = new Date(y, m - 1, d).getDay();
     const dayOfWeek = dow === 0 ? 7 : dow;
     const empSchedule = scheduleMap.get(dr.employeeId)?.get(dayOfWeek) ?? null;
-    const stats = calculateDailyStats(dr, empSchedule);
+    const stats = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, adjustmentsByEmployee.get(dr.employeeId) ?? []));
     for (const a of stats.anomalies) {
       stillValid.add(`${dr.employeeId}|${dr.date}|${a.type}|${a.description}`);
     }

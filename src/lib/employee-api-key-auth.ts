@@ -8,7 +8,8 @@
 
 import { NextRequest } from "next/server";
 import { createHash } from "crypto";
-import { prisma } from "@/lib/db";
+import { getUnscopedPrisma } from "@/lib/db";
+import { enterTenantContext } from "@/lib/tenant-context";
 
 export interface EmployeeKeyResult {
   valid: true;
@@ -33,11 +34,12 @@ export async function validateEmployeeApiKey(
   const token = authHeader.slice(7);
   const hash = createHash("sha256").update(token).digest("hex");
 
-  const key = await prisma.employeeApiKey.findUnique({
+  const key = await getUnscopedPrisma().employeeApiKey.findFirst({
     where: { keyHash: hash },
   });
 
   if (!key || !key.active) return { valid: false };
 
+  enterTenantContext(key.tenantId);
   return { valid: true, employeeId: key.employeeId };
 }

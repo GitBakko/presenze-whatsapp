@@ -12,8 +12,11 @@
  *   4. records a LeavePredictorRun for observability.
  */
 import { prisma } from "../db";
-import { computeLeaveBalanceFromData, projectYearEndResidual, getPayrollCutoffEnd } from "./balance";
+import { computeLeaveBalanceFromData, projectYearEndResidual } from "./balance";
+import { getPayrollCutoffEnd } from "./balance-service";
 import { computePool, planAmortization, type EmployeeAmortInput, type PlannedDay } from "./amortization";
+import { buildWorkingScheduleMap } from "../employees/schedule-fallback";
+import { buildLeaveWorkTimeData } from "./work-time-snapshot";
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -58,7 +61,7 @@ export async function recomputeAmortization(
   }
 
   const empIds = employees.map((e) => e.id);
-  const [balances, allLeaves, cutoffEnd, exclusions] = await Promise.all([
+  const [balances, allLeaves, cutoffEnd, exclusions, workTimeAdjustments] = await Promise.all([
     prisma.leaveBalance.findMany({ where: { employeeId: { in: empIds }, year } }),
     prisma.leaveRequest.findMany({
       where: { employeeId: { in: empIds }, status: "APPROVED", startDate: { gte: yearStart, lte: yearEnd } },
@@ -67,8 +70,17 @@ export async function recomputeAmortization(
     prisma.leavePredictorExclusion.findMany({
       where: { employeeId: { in: empIds }, date: { gte: yearStart, lte: yearEnd } },
     }),
+    prisma.workTimeAdjustment.findMany({
+      where: { employeeId: { in: empIds }, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+    }),
   ]);
   const balByEmp = new Map(balances.map((b) => [b.employeeId, b]));
+  const adjustmentsByEmp = new Map<string, typeof workTimeAdjustments>();
+  for (const adjustment of workTimeAdjustments) {
+    const rows = adjustmentsByEmp.get(adjustment.employeeId) ?? [];
+    rows.push(adjustment);
+    adjustmentsByEmp.set(adjustment.employeeId, rows);
+  }
   const leavesByEmp = new Map<string, typeof allLeaves>();
   for (const l of allLeaves) {
     const arr = leavesByEmp.get(l.employeeId) ?? [];
@@ -98,10 +110,11 @@ export async function recomputeAmortization(
     const bal = computeLeaveBalanceFromData(
       { id: e.id, hireDate: e.hireDate, terminationDate: e.terminationDate, contractType: e.contractType, schedule: e.schedule },
       balByEmp.get(e.id) ?? null,
-      leaves.map((l) => ({ type: l.type, startDate: l.startDate, endDate: l.endDate, hours: l.hours, timeSlots: l.timeSlots, source: l.source })),
+      leaves,
       year,
       now,
       cutoffEnd,
+      adjustmentsByEmp.get(e.id) ?? [],
     );
     // Occupied = every date covered by an existing approved leave we are keeping
     // (predictor must never double up on a day the employee is already off).
@@ -118,6 +131,7 @@ export async function recomputeAmortization(
     // leave the rest-of-year accrual unamortised → monte not zeroed at 31/12.
     const projected = projectYearEndResidual(
       bal.vacationRemaining, bal.rolRemaining, bal.weeklyHours, now, year, e.terminationDate,
+      buildWorkingScheduleMap(e.schedule, e.contractType), adjustmentsByEmp.get(e.id) ?? [],
     );
     return {
       id: e.id,
@@ -149,6 +163,7 @@ export async function recomputeAmortization(
       // Every planned day is a whole ferie day now; the pool's vac/rol split is
       // kept only for audit transparency (how much came from ROL conversion).
       const inp = poolByEmp.get(employeeId);
+      const employee = employees.find((item) => item.id === employeeId);
       const pool = inp ? computePool(inp) : null;
       perEmployee.push({
         employeeId,
@@ -158,7 +173,16 @@ export async function recomputeAmortization(
         scrapHours: pool?.scrapHours ?? 0,
       });
       for (const d of dayList) {
+        if (!employee) continue;
+        const workTimeData = buildLeaveWorkTimeData({
+          type: d.type,
+          startDate: d.date,
+          endDate: d.date,
+          employee,
+          workTimeAdjustments: adjustmentsByEmp.get(employeeId) ?? [],
+        });
         rows.push({
+          ...workTimeData,
           employeeId,
           type: d.type, // always VACATION
           startDate: d.date,

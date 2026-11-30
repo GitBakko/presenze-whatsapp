@@ -3,8 +3,58 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  status    String   @default("ACTIVE")
+  timezone  String   @default("Europe/Rome")
+  createdAt DateTime @default(now())
+
+  memberships TenantMembership[]
+  employees Employee[]
+  attendanceRecords AttendanceRecord[]
+  anomalies Anomaly[]
+  excludedNames ExcludedName[]
+  schedules EmployeeSchedule[]
+  importLogs ImportLog[]
+  leaveRequests LeaveRequest[]
+  leaveBalances LeaveBalance[]
+  predictorRuns LeavePredictorRun[]
+  predictorExclusions LeavePredictorExclusion[]
+  apiKeys ApiKey[]
+  employeeApiKeys EmployeeApiKey[]
+  unrecognizedNfc UnrecognizedNfc[]
+  unrecognizedTelegramChats UnrecognizedTelegramChat[]
+  unrecognizedEmails UnrecognizedEmail[]
+  emailIngestLogs EmailIngestLog[]
+  payrollImports PayrollImport[]
+  appSettings AppSetting[]
+  leaveEdits LeaveRequestEdit[]
+  attendanceEdits AttendanceRecordEdit[]
+  workTimeAdjustments WorkTimeAdjustment[]
+  workTimeAdjustmentAudits WorkTimeAdjustmentAudit[]
+}
+
+model TenantMembership {
+  id         String   @id @default(cuid())
+  tenantId   String   @default("ePartner")
+  userId     String
+  employeeId String?
+  role       String   // OWNER | ADMIN | EMPLOYEE | VIEWER
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  tenant   Tenant    @relation(fields: [tenantId], references: [id])
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employee Employee? @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([tenantId, userId])
+  @@index([userId, active])
 }
 
 model User {
@@ -12,7 +62,9 @@ model User {
   email          String         @unique
   name           String
   passwordHash   String
-  role           String         @default("EMPLOYEE") // ADMIN | EMPLOYEE
+  role           String         @default("EMPLOYEE") // legacy ADMIN | EMPLOYEE
+  platformRole  String         @default("USER") // USER | ROOT
+  memberships   TenantMembership[]
   active         Boolean        @default(false)      // true dopo attivazione admin
   employeeId     String?        @unique              // link al dipendente associato (null per admin puri)
   receiveLeaveNotifications Boolean @default(true)
@@ -23,29 +75,32 @@ model User {
   leaveEdits     LeaveRequestEdit[] @relation("UserLeaveEdits")
   recordEdits    AttendanceRecordEdit[] @relation("UserRecordEdits")
   payrollImports PayrollImport[] @relation("PayrollImports")
-  employee       Employee?      @relation("UserEmployee", fields: [employeeId], references: [id])
+  employee       Employee?      @relation("UserEmployee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   terminatedEmployees Employee[] @relation("EmployeeTerminatedBy")
 }
 
 model Employee {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id           String             @id @default(cuid())
-  name         String             @unique
+  name         String
   displayName  String?            // Nome visualizzato in piattaforma (se diverso da name)
   avatarUrl    String?            // Path avatar relativo a /uploads/avatars/
-  aliases      String             @default("[]") // JSON array of alternative names
+  aliases      String             @default("[]") @db.Text // JSON array of alternative names
   hireDate     DateTime?          // Data assunzione (per calcolo maturazione ferie/ROL)
   contractType String             @default("FULL_TIME") // FULL_TIME | PART_TIME
-  nfcUid       String?            @unique // UID tessera NFC/CIE associata (hex uppercase)
-  telegramChatId   String?        @unique // chat_id Telegram (string per evitare overflow Int64)
+  nfcUid       String? // UID tessera NFC/CIE associata (hex uppercase)
+  telegramChatId   String? // chat_id Telegram (string per evitare overflow Int64)
   telegramUsername String?                // @username Telegram (cosmetico, mostrato nella UI admin)
-  email        String?            @unique // email associata per richieste ferie via mail
-  payrollId    String?            @unique // matricola from payroll system
+  email        String? // email associata per richieste ferie via mail
+  payrollId    String? // matricola from payroll system
   createdAt    DateTime           @default(now())
   terminationDate   DateTime?     // null = attivo; valorizzato = ultimo giorno lavorativo (incluso)
   terminationReason String?       // "RESIGNATION" | "DISMISSAL" | "OTHER" (+ nota libera opzionale)
   terminatedById    String?       // admin che ha eseguito la cessazione (audit)
   terminatedAt      DateTime?     // quando e' stata eseguita l'azione
   leavePredictorEnabled Boolean @default(false) // opt-in: predittore ammortamento ferie distribuisce il residuo
+  memberships  TenantMembership[]
   records      AttendanceRecord[]
   employeeApiKey EmployeeApiKey?
   userAccount  User?              @relation("UserEmployee")
@@ -54,29 +109,37 @@ model Employee {
   leaves       LeaveRequest[]
   balances     LeaveBalance[]
   predictorExclusions LeavePredictorExclusion[]
-  terminatedBy User?              @relation("EmployeeTerminatedBy", fields: [terminatedById], references: [id])
+  terminatedBy User?              @relation("EmployeeTerminatedBy", fields: [terminatedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  workTimeAdjustments WorkTimeAdjustment[]
+  workTimeAdjustmentAudits WorkTimeAdjustmentAudit[]
+
+  @@unique([tenantId, name])
 }
 
 model AttendanceRecord {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id           String   @id @default(cuid())
   employeeId   String
   date         String   // YYYY-MM-DD
   type         String   // ENTRY | EXIT | PAUSE_START | PAUSE_END | OVERTIME_START | OVERTIME_END
   declaredTime String   // HH:MM — the time declared by employee or from message timestamp
   messageTime  String   // HH:MM — WhatsApp message timestamp
-  rawMessage   String
+  rawMessage   String   @db.Text
   source       String   @default("PARSED") // PARSED | MANUAL | NFC | TELEGRAM
   isManual     Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@unique([employeeId, date, type, declaredTime])
+  @@unique([tenantId, employeeId, date, type, declaredTime])
   @@index([employeeId, date])
   @@index([date, type])
 }
 
 model Anomaly {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id           String    @id @default(cuid())
   employeeId   String
   date         String    // YYYY-MM-DD
@@ -89,18 +152,24 @@ model Anomaly {
   createdAt    DateTime  @default(now())
 
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  resolvedBy User?    @relation("ResolvedBy", fields: [resolvedById], references: [id])
+  resolvedBy User?    @relation("ResolvedBy", fields: [resolvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([employeeId, date])
   @@index([resolved])
 }
 
 model ExcludedName {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id   String @id @default(cuid())
-  name String @unique
+  name String
+
+  @@unique([tenantId, name])
 }
 
 model EmployeeSchedule {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id         String  @id @default(cuid())
   employeeId String
   dayOfWeek  Int     // 1=Monday ... 5=Friday
@@ -111,31 +180,76 @@ model EmployeeSchedule {
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@unique([employeeId, dayOfWeek])
+  @@unique([tenantId, employeeId, dayOfWeek])
   @@index([employeeId])
 }
 
 model ImportLog {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id              String   @id @default(cuid())
   filename        String
   recordsImported Int
   recordsSkipped  Int
-  errors          String   @default("[]") // JSON array of error strings
+  errors          String   @default("[]") @db.Text // JSON array of error strings
   importedAt      DateTime @default(now())
+}
+
+model WorkTimeAdjustment {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               String   @id @default(cuid())
+  employeeId       String
+  startDate        String
+  endDate          String
+  reductionPercent Float
+  source           String   @default("MANUAL")
+  notes            String?  @db.Text
+  createdById      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  version          Int      @default(1)
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  audits   WorkTimeAdjustmentAudit[]
+
+  @@index([tenantId, employeeId, startDate, endDate])
+}
+
+model WorkTimeAdjustmentAudit {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id                   String   @id @default(cuid())
+  adjustmentId         String
+  employeeId           String
+  action               String
+  oldValue             String?  @db.Text
+  newValue             String?  @db.Text
+  reason               String?  @db.Text
+  editedById           String?
+  editedAt             DateTime @default(now())
+
+  adjustment WorkTimeAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  employee   Employee           @relation(fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, employeeId, editedAt])
+  @@index([adjustmentId, editedAt])
 }
 
 // ── Leave Management ──
 
 model LeaveRequest {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id           String    @id @default(cuid())
   employeeId   String
   type         String    // VACATION | VACATION_HALF_AM | VACATION_HALF_PM | ROL | SICK | BEREAVEMENT | MARRIAGE | LAW_104 | MEDICAL_VISIT
   startDate    String    // YYYY-MM-DD
   endDate      String    // YYYY-MM-DD (= startDate for single day)
   hours        Float?    // For ROL/hourly permits: total hours
-  timeSlots    String?   // JSON: [{"from":"09:00","to":"10:00"}] for ROL blocks
+  timeSlots    String?   @db.Text // JSON: [{"from":"09:00","to":"10:00"}] for ROL blocks
   sickProtocol String?   // INPS certificate protocol number (optional, sick only)
-  notes        String?
+  notes        String?   @db.Text
   status       String    @default("APPROVED") // APPROVED | PENDING | REJECTED
   source       String    @default("MANAGER")  // MANAGER | EXTERNAL_API | PREDICTOR
   createdAt    DateTime  @default(now())
@@ -144,9 +258,13 @@ model LeaveRequest {
   version      Int       @default(0)  // optimistic-lock counter, incremented on every update
   confirmedAt   DateTime? // predittore: null = da confermare dall'HR; valorizzato = confermato
   confirmedById String?   // User.id che ha confermato il giorno-predittore
+  contractMinutes Int?
+  effectiveMinutes Int?
+  consumption Float?
+  workTimeSnapshot String? @db.Text
 
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  approvedBy User?    @relation("ApprovedLeaves", fields: [approvedById], references: [id])
+  approvedBy User?    @relation("ApprovedLeaves", fields: [approvedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
   edits      LeaveRequestEdit[]
 
   @@index([employeeId, startDate])
@@ -156,6 +274,8 @@ model LeaveRequest {
 }
 
 model LeaveBalance {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id               String @id @default(cuid())
   employeeId       String
   year             Int
@@ -171,17 +291,19 @@ model LeaveBalance {
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@unique([employeeId, year])
+  @@unique([tenantId, employeeId, year])
   @@index([employeeId])
 }
 
 model LeavePredictorRun {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id            String   @id @default(cuid())
   triggeredById String?  // null = ricalcolo automatico da import tabulato paghe
   trigger       String   // "PAYROLL_IMPORT" | "MANUAL" | "RESCHEDULE"
   runAt         DateTime @default(now())
   year          Int
-  payload       String   // JSON: per-dipendente { employeeId, generated, vacDays, rolDays, scrapHours }
+  payload       String   @db.Text // JSON: per-dipendente { employeeId, generated, vacDays, rolDays, scrapHours }
 
   @@index([runAt])
 }
@@ -190,6 +312,8 @@ model LeavePredictorRun {
 // proposto → il giorno diventa esclusione permanente e il piano viene rigenerato
 // altrove. Rimuovibile dalla pagina Piano ammortamento.
 model LeavePredictorExclusion {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
   employeeId  String
   date        String   // YYYY-MM-DD — giorno su cui il predittore non deve pianificare
@@ -198,11 +322,13 @@ model LeavePredictorExclusion {
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 
-  @@unique([employeeId, date])
+  @@unique([tenantId, employeeId, date])
   @@index([employeeId])
 }
 
 model ApiKey {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id        String   @id @default(cuid())
   keyHash   String   @unique // SHA-256 hash of the API key
   name      String            // description (e.g. "Employee App")
@@ -211,33 +337,42 @@ model ApiKey {
 }
 
 model EmployeeApiKey {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id         String   @id @default(cuid())
   keyHash    String   @unique // SHA-256 hash della chiave personale
-  employeeId String   @unique // una sola chiave per dipendente
+  employeeId String @unique // una sola chiave per dipendente
   active     Boolean  @default(true)
   createdAt  DateTime @default(now())
 
   employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, employeeId])
 }
 
 // ── NFC Kiosk ──
 
 model UnrecognizedNfc {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
-  uid         String   @unique // UID hex uppercase letto dal lettore NFC ma non associato a nessun dipendente
+  uid         String // UID hex uppercase letto dal lettore NFC ma non associato a nessun dipendente
   firstSeenAt DateTime @default(now())
   lastSeenAt  DateTime @default(now())
   attempts    Int      @default(1)
   notes       String?
 
+  @@unique([tenantId, uid])
   @@index([lastSeenAt])
 }
 
 // ── Telegram Bot ──
 
 model UnrecognizedTelegramChat {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
-  chatId      String   @unique // chat_id Telegram (string per coerenza con Employee.telegramChatId)
+  chatId      String // chat_id Telegram (string per coerenza con Employee.telegramChatId)
   username    String?
   firstName   String?
   lastName    String?
@@ -245,12 +380,15 @@ model UnrecognizedTelegramChat {
   lastSeenAt  DateTime @default(now())
   attempts    Int      @default(1)
 
+  @@unique([tenantId, chatId])
   @@index([lastSeenAt])
 }
 
 // ── Email-to-leaves ──
 
 model UnrecognizedEmail {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
   fromAddress String   // mittente (email lowercase)
   subject     String
@@ -263,8 +401,10 @@ model UnrecognizedEmail {
 }
 
 model EmailIngestLog {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id             String   @id @default(cuid())
-  messageId      String   @unique // header Message-ID per idempotency
+  messageId      String // header Message-ID per idempotency
   fromAddress    String
   subject        String
   status         String   // OK | UNKNOWN_SENDER | PARSE_ERROR | INTERNAL_ERROR | DUPLICATE
@@ -272,6 +412,7 @@ model EmailIngestLog {
   leaveRequestId String?
   processedAt    DateTime @default(now())
 
+  @@unique([tenantId, messageId])
   @@index([processedAt])
   @@index([fromAddress])
   @@index([status])
@@ -280,6 +421,8 @@ model EmailIngestLog {
 // ── Payroll Import ──
 
 model PayrollImport {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id               String   @id @default(cuid())
   createdAt        DateTime @default(now())
   userId           String
@@ -291,7 +434,7 @@ model PayrollImport {
   matchedEmployees Int
   skippedEmployees Int
   orphanEmployees  Int
-  payload          String   // JSON string
+  payload          String   @db.Text // JSON string
 
   user User @relation("PayrollImports", fields: [userId], references: [id])
 
@@ -301,11 +444,17 @@ model PayrollImport {
 }
 
 model AppSetting {
-  key   String @id
-  value String
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  key   String
+  value String @db.Text
+
+  @@id([tenantId, key])
 }
 
 model LeaveRequestEdit {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
   leaveId     String
   editedById  String
@@ -316,9 +465,9 @@ model LeaveRequestEdit {
   oldStartDate    String?
   oldEndDate      String?
   oldHours        Float?
-  oldTimeSlots    String?
+  oldTimeSlots    String?   @db.Text
   oldSickProtocol String?
-  oldNotes        String?
+  oldNotes        String?   @db.Text
   oldStatus       String?
 
   // Snapshot post-edit
@@ -326,22 +475,24 @@ model LeaveRequestEdit {
   newStartDate    String?
   newEndDate      String?
   newHours        Float?
-  newTimeSlots    String?
+  newTimeSlots    String?   @db.Text
   newSickProtocol String?
-  newNotes        String?
+  newNotes        String?   @db.Text
   newStatus       String?
 
-  reason        String?
-  changedFields String   // JSON array, denormalized for query speed
+  reason        String?   @db.Text
+  changedFields String   @db.Text // JSON array, denormalized for query speed
 
   leave    LeaveRequest @relation(fields: [leaveId], references: [id], onDelete: Cascade)
-  editedBy User         @relation("UserLeaveEdits", fields: [editedById], references: [id])
+  editedBy User         @relation("UserLeaveEdits", fields: [editedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([leaveId, editedAt])
   @@index([editedById])
 }
 
 model AttendanceRecordEdit {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   id          String   @id @default(cuid())
   recordId    String?           // null if the record was deleted
   employeeId  String
@@ -360,9 +511,9 @@ model AttendanceRecordEdit {
   newDeclaredTime String?
   newDate         String?
 
-  reason        String?         // optional free text from the review UI
+  reason        String?         @db.Text // optional free text from the review UI
   source        String          // "REVIEW" | "RECORDS" | "ANOMALY_RESOLUTION"
-  changedFields String          @default("[]") // JSON array, denormalized
+  changedFields String          @default("[]") @db.Text // JSON array, denormalized
 
   editedBy User @relation("UserRecordEdits", fields: [editedById], references: [id])
 

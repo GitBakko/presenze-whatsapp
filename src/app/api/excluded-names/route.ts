@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Nome troppo lungo (max 255 caratteri)" }, { status: 400 });
   }
 
-  const existing = await prisma.excludedName.findUnique({ where: { name: trimmed } });
+  const existing = await prisma.excludedName.findFirst({ where: { name: trimmed } });
   if (existing) {
     return NextResponse.json({ error: "Nome già escluso" }, { status: 409 });
   }

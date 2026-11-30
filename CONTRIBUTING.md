@@ -9,7 +9,7 @@ git clone https://github.com/<tuo-utente>/presenze-whatsapp.git
 cd presenze-whatsapp
 npm ci
 cp .env.example .env       # configura le variabili
-npm run db:push
+npm run db:migrate:deploy
 npm run db:generate
 npm run dev
 ```

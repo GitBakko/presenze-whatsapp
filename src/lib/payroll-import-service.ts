@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
-import { prisma } from "./db";
-import { computeLeaveBalance } from "./leaves";
+import { prisma, getTenantId } from "./db";
+import { computeLeaveBalance } from "./leaves/balance-service";
 import { parsePayrollPdf, type PayrollPdfParseResult, type PayrollPdfRow } from "./payroll-pdf-parser";
 import { computeMappedBalance, fuseRolFromPdf } from "./payroll-import-mapping";
 import { logger } from "./logger";
@@ -193,8 +193,8 @@ export async function confirmImport(
 
   const importId = await prisma.$transaction(async (tx) => {
     for (const row of preview.rows) {
-      const before = await tx.leaveBalance.findUnique({
-        where: { employeeId_year: { employeeId: row.employeeId!, year: preview.year } },
+      const before = await tx.leaveBalance.findFirst({
+        where: { tenantId: getTenantId(), employeeId: row.employeeId!, year: preview.year },
       });
 
       const beforeSnapshot = {
@@ -211,7 +211,7 @@ export async function confirmImport(
       };
 
       await tx.leaveBalance.upsert({
-        where: { employeeId_year: { employeeId: row.employeeId!, year: preview.year } },
+        where: { tenantId_employeeId_year: { tenantId: getTenantId(), employeeId: row.employeeId!, year: preview.year } },
         create: { employeeId: row.employeeId!, year: preview.year, ...afterSnapshot },
         update: afterSnapshot,
       });

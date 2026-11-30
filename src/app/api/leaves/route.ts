@@ -8,6 +8,8 @@ import { checkOverlap, supersedePredictorLeaves } from "@/lib/leaves/overlap";
 import { notifyAdminsOfPendingLeave } from "@/lib/leave-notifications";
 import { notificationsBus } from "@/lib/notifications-bus";
 import { isTerminatedOnDate } from "@/lib/employees/termination";
+import { getLeaveWorkTimeData } from "@/lib/leaves/work-time-snapshot-service";
+import { hourlyLeaveExceedsEffectiveMinutes } from "@/lib/leaves/work-time-snapshot";
 
 export async function GET(request: NextRequest) {
   const authResult = await checkAuthAny();
@@ -20,6 +22,9 @@ export async function GET(request: NextRequest) {
     // Dipendenti vedono solo le proprie richieste
     if (authResult.role === "EMPLOYEE") {
       employeeId = await resolveEmployeeId(authResult);
+      if (!employeeId) {
+        return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+      }
     }
     const status = searchParams.get("status");
     const type = searchParams.get("type");
@@ -84,6 +89,9 @@ export async function POST(request: NextRequest) {
     let resolvedEmployeeId: string | undefined = rawBody.employeeId;
     if (authResult.role === "EMPLOYEE") {
       resolvedEmployeeId = (await resolveEmployeeId(authResult)) ?? undefined;
+      if (!resolvedEmployeeId) {
+        return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+      }
     }
     const bodyForValidation = { ...rawBody, employeeId: resolvedEmployeeId };
 
@@ -98,7 +106,7 @@ export async function POST(request: NextRequest) {
     const body = parsed.data;
     const isAdmin = authResult.role === "ADMIN";
 
-    const employee = await prisma.employee.findUnique({ where: { id: body.employeeId } });
+    const employee = await prisma.employee.findFirst({ where: { id: body.employeeId } });
     if (!employee) {
       return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
     }
@@ -132,10 +140,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const workTimeData = await getLeaveWorkTimeData(body.employeeId, body);
+    if (hourlyLeaveExceedsEffectiveMinutes(body.type, body.hours, workTimeData.workTimeSnapshot)) {
+      return NextResponse.json({ error: "Le ore ROL superano l'orario effettivo del giorno" }, { status: 400 });
+    }
+
     await supersedePredictorLeaves(body.employeeId, body.startDate, body.endDate);
 
     const leave = await prisma.leaveRequest.create({
       data: {
+        ...workTimeData,
         employeeId: body.employeeId,
         type: body.type,
         startDate: body.startDate,

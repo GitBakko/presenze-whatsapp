@@ -20,7 +20,7 @@ export async function GET(
   if (denied) return denied;
 
   const { id } = await params;
-  const leave = await prisma.leaveRequest.findUnique({
+  const leave = await prisma.leaveRequest.findFirst({
     where: { id },
     include: { employee: true, approvedBy: true },
   });
@@ -61,7 +61,7 @@ export async function PUT(
   const { id } = await params;
   const body = await request.json();
 
-  const leave = await prisma.leaveRequest.findUnique({ where: { id } });
+  const leave = await prisma.leaveRequest.findFirst({ where: { id } });
   if (!leave) {
     return NextResponse.json({ error: "Richiesta non trovata" }, { status: 404 });
   }
@@ -76,7 +76,7 @@ export async function PUT(
       data.approvedAt = new Date();
       const sessionUserId = session?.user?.id;
       if (sessionUserId) {
-        const existingUser = await prisma.user.findUnique({
+        const existingUser = await prisma.user.findFirst({
           where: { id: sessionUserId },
           select: { id: true },
         });
@@ -181,12 +181,12 @@ export async function PUT(
 
     // Load employee + editor names for notification and bus payload.
     const fullLeave = result.leaveRequest
-      ? await prisma.leaveRequest.findUnique({
+      ? await prisma.leaveRequest.findFirst({
           where: { id: result.leaveRequest.id },
           include: { employee: true },
         })
       : null;
-    const editor = await prisma.user.findUnique({
+    const editor = await prisma.user.findFirst({
       where: { id: editorUserId },
       select: { name: true },
     });
@@ -283,7 +283,7 @@ export async function DELETE(
   if (denied) return denied;
 
   const { id } = await params;
-  const leave = await prisma.leaveRequest.findUnique({
+  const leave = await prisma.leaveRequest.findFirst({
     where: { id },
     include: { employee: true },
   });

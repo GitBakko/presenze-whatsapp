@@ -84,8 +84,8 @@ Molte PMI italiane gestiscono le presenze tramite messaggi WhatsApp di gruppo: _
 
 ### Prerequisiti
 
-- **Node.js** ≥ 20
-- **npm** ≥ 10
+- **Node.js** 26.13.1 (o successivo compatibile 26.x)
+- **npm** ≥ 11
 
 ### Installazione
 
@@ -102,7 +102,7 @@ cp .env.example .env
 # Modifica .env con i tuoi valori (vedi sotto)
 
 # Inizializza il database di sviluppo
-npm run db:push
+npm run db:migrate:deploy
 npm run db:generate
 
 # Avvia in sviluppo
@@ -115,7 +115,7 @@ Apri [http://localhost:3000](http://localhost:3000) e registra il primo utente a
 
 | Variabile | Descrizione | Esempio |
 |-----------|-------------|---------|
-| `DATABASE_URL` | Connection string SQLite | `file:./dev.db` |
+| `DATABASE_URL` | Connection string SQL Server | `sqlserver://localhost:1433;database=PresenzeHR_Dev;integratedSecurity=true;encrypt=true;trustServerCertificate=true` |
 | `NEXTAUTH_SECRET` | Secret per JWT sessions | `openssl rand -base64 32` |
 | `NEXTAUTH_URL` | URL base dell'applicazione | `http://localhost:3000` |
 | `SYSTEM_REGISTRATION_SECRET` | Secret per registrazione admin | Scegli una password sicura |
@@ -170,7 +170,7 @@ src/
 |-------|-----------|
 | **Framework** | Next.js 16 (App Router, Turbopack) |
 | **UI** | React 19, Tailwind CSS 4, Lucide Icons |
-| **Database** | SQLite via Prisma 6 |
+| **Database** | SQL Server 2019 via Prisma 6 |
 | **Auth** | NextAuth v5 (JWT + Credentials) |
 | **Charts** | Recharts 3 |
 | **Export** | ExcelJS |
@@ -213,7 +213,9 @@ npm test             # Test Vitest
 npm run build        # Build di produzione standalone
 npm run check        # Lint + typecheck + test + build
 npm start            # Avvia server produzione
-npm run db:push      # Applica schema Prisma al DB (solo target autorizzato)
+npm run db:migrate:dev    # Crea una nuova migration in sviluppo
+npm run db:migrate:deploy # Applica le migration al target autorizzato
+npm run db:migrate:status # Mostra lo stato delle migration
 npm run db:studio    # Apri Prisma Studio (GUI database)
 npm run db:generate  # Rigenera Prisma Client
 ```

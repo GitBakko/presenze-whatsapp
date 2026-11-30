@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
   // (bcrypt cost 12 ≈ 250ms dominates the insert cost) and enumerate accounts.
   const passwordHash = await hash(password, 12);
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await prisma.user.findFirst({ where: { email } });
 
   // Admin path: real 409 on duplicate (caller is already authenticated by secret)
   if (isAdminRegistration && existing) {

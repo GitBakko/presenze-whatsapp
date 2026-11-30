@@ -46,8 +46,9 @@ export function CreateLeaveModal({
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<null | {
     effectiveDays: number | null;
-    breakdown?: Array<{ date: string; working: boolean; reason?: string }>;
+    breakdown?: Array<{ date: string; working: boolean; reason?: string; reductionPercent?: number; effectiveMinutes?: number }>;
     hoursMode?: boolean;
+    effectiveMinutes?: number;
   }>(null);
 
   const needsHours = ["ROL", "BEREAVEMENT", "MARRIAGE", "LAW_104", "MEDICAL_VISIT"].includes(type);
@@ -269,6 +270,20 @@ export function CreateLeaveModal({
                 </div>
               )}
             </div>
+          )}
+
+          {preview?.breakdown?.some((day) => (day.reductionPercent ?? 0) > 0) && (
+            <div className="mt-2 rounded border border-outline-variant/30 bg-surface-container px-3 py-2 text-xs text-on-surface-variant">
+              Riduzione orario: {preview.breakdown
+                .filter((day) => (day.reductionPercent ?? 0) > 0)
+                .map((day) => `${formatItDate(day.date)} (−${day.reductionPercent}%, ${Math.round(((day.effectiveMinutes ?? 0) / 60) * 100) / 100}h effettive)`)
+                .join(", ")}
+            </div>
+          )}
+          {preview?.hoursMode && preview.effectiveMinutes !== undefined && (
+            <p className="mt-2 text-xs text-on-surface-variant">
+              Orario effettivo disponibile: {Math.round((preview.effectiveMinutes / 60) * 100) / 100}h
+            </p>
           )}
 
           {/* Hours (for ROL-type) */}

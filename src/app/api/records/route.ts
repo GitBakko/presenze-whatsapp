@@ -14,6 +14,9 @@ export async function GET(request: NextRequest) {
   let employeeId = searchParams.get("employeeId");
   if (authResult.role === "EMPLOYEE") {
     employeeId = await resolveEmployeeId(authResult);
+    if (!employeeId) {
+      return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+    }
   }
   const date = searchParams.get("date");
   const from = searchParams.get("from");
@@ -113,7 +116,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Formato orario non valido (HH:MM)" }, { status: 400 });
   }
 
-  const employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+  const employee = await prisma.employee.findFirst({ where: { id: employeeId } });
   if (!employee) {
     return NextResponse.json({ error: "Dipendente non trovato" }, { status: 404 });
   }

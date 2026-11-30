@@ -4,6 +4,8 @@ import { LEAVE_TYPES, type LeaveType } from "@/lib/leaves";
 import { checkOverlap, supersedePredictorLeaves } from "@/lib/leaves/overlap";
 import { validateApiKey } from "@/lib/api-key-auth";
 import { isTerminatedOnDate } from "@/lib/employees/termination";
+import { getLeaveWorkTimeData } from "@/lib/leaves/work-time-snapshot-service";
+import { hourlyLeaveExceedsEffectiveMinutes } from "@/lib/leaves/work-time-snapshot";
 
 export async function POST(request: NextRequest) {
   const isValid = await validateApiKey(request);
@@ -44,13 +46,13 @@ export async function POST(request: NextRequest) {
   // Find employee — precedence: employeeId > payrollId > employeeEmail > employeeName (unique match required)
   let employee = null;
   if (employeeId) {
-    employee = await prisma.employee.findUnique({ where: { id: employeeId } });
+    employee = await prisma.employee.findFirst({ where: { id: employeeId } });
   }
   if (!employee && payrollId) {
-    employee = await prisma.employee.findUnique({ where: { payrollId } });
+    employee = await prisma.employee.findFirst({ where: { payrollId } });
   }
   if (!employee && employeeEmail) {
-    employee = await prisma.employee.findUnique({ where: { email: employeeEmail } });
+    employee = await prisma.employee.findFirst({ where: { email: employeeEmail } });
   }
   if (!employee && employeeName) {
     const matches = await prisma.employee.findMany({
@@ -94,11 +96,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const workTimeData = await getLeaveWorkTimeData(employee.id, { type, startDate, endDate, hours });
+  if (hourlyLeaveExceedsEffectiveMinutes(type, hours, workTimeData.workTimeSnapshot)) {
+    return NextResponse.json({ error: "Le ore ROL superano l'orario effettivo del giorno" }, { status: 400 });
+  }
+
   await supersedePredictorLeaves(employee.id, startDate, endDate);
 
   // External requests → PENDING approval
   const leave = await prisma.leaveRequest.create({
     data: {
+      ...workTimeData,
       employeeId: employee.id,
       type,
       startDate,

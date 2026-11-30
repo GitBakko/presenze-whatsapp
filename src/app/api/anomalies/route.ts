@@ -2,7 +2,7 @@ import { getDayOfWeek } from "@/lib/date-utils";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { checkAuth } from "@/lib/auth-guard";
-import { calculateDailyStats, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
+import { calculateDailyStats, effectiveScheduledMinutes, type DailyRecord, type EmployeeScheduleDay } from "@/lib/calculator";
 
 
 // Anomaly types that are computed at runtime (not stored by import/sync)
@@ -71,6 +71,14 @@ export async function GET(request: NextRequest) {
       });
     }
 
+    const adjustments = await prisma.workTimeAdjustment.findMany();
+    const adjustmentsByEmployee = new Map<string, typeof adjustments>();
+    for (const adjustment of adjustments) {
+      const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];
+      rows.push(adjustment);
+      adjustmentsByEmployee.set(adjustment.employeeId, rows);
+    }
+
     const grouped = new Map<string, DailyRecord>();
     for (const r of records) {
       const key = `${r.employeeId}-${r.date}`;
@@ -108,7 +116,7 @@ export async function GET(request: NextRequest) {
     for (const dr of grouped.values()) {
       const dow = getDayOfWeek(dr.date);
       const empSchedule = scheduleMap.get(dr.employeeId)?.get(dow) ?? null;
-      const stats = calculateDailyStats(dr, empSchedule);
+      const stats = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, adjustmentsByEmployee.get(dr.employeeId) ?? []));
 
       for (const a of stats.anomalies) {
         if (!COMPUTED_TYPES.has(a.type)) continue;

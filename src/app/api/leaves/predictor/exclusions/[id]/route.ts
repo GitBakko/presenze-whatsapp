@@ -14,7 +14,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   if (denied) return denied;
 
   const { id } = await params;
-  const found = await prisma.leavePredictorExclusion.findUnique({ where: { id } });
+  const found = await prisma.leavePredictorExclusion.findFirst({ where: { id } });
   if (!found) {
     return NextResponse.json({ error: "Esclusione non trovata" }, { status: 404 });
   }

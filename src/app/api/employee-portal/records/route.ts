@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { validateEmployeeApiKey } from "@/lib/employee-api-key-auth";
 import {
   calculateDailyStats,
+  effectiveScheduledMinutes,
   type DailyRecord,
   type EmployeeScheduleDay,
 } from "@/lib/calculator";
@@ -61,7 +62,7 @@ export async function GET(request: NextRequest) {
   const { employeeId } = auth;
 
   // Employee
-  const employee = await prisma.employee.findUnique({
+  const employee = await prisma.employee.findFirst({
     where: { id: employeeId },
     include: { schedule: true },
   });
@@ -82,6 +83,10 @@ export async function GET(request: NextRequest) {
       block2End: s.block2End,
     });
   }
+
+  const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
+    where: { employeeId, startDate: { lte: to }, endDate: { gte: from } },
+  });
 
   // Records nel range
   const records = await prisma.attendanceRecord.findMany({
@@ -114,7 +119,7 @@ export async function GET(request: NextRequest) {
   const days = Array.from(grouped.values()).map((dr) => {
     const dayOfWeek = getDayOfWeek(dr.date);
     const empSchedule = scheduleMap.get(dayOfWeek) ?? null;
-    const stats = calculateDailyStats(dr, empSchedule);
+    const stats = calculateDailyStats(dr, empSchedule, effectiveScheduledMinutes(empSchedule, dr.date, workTimeAdjustments));
     return {
       date: stats.date,
       entries: stats.entries,

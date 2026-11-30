@@ -13,7 +13,6 @@ out/
 # ── Database ──
 *.db
 *.db-journal
-prisma/migrations/
 
 # ── OS ──
 .DS_Store
@@ -61,3 +60,4 @@ graphify-out/
 prod_db/
 prisma/dev.db.before-*
 prisma/dev.db.local-backup-*
+prisma/*.bak

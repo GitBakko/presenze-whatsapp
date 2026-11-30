@@ -22,6 +22,9 @@ export async function GET(request: NextRequest) {
     // Dipendenti vedono solo le proprie richieste
     if (authResult.role === "EMPLOYEE") {
       employeeId = await resolveEmployeeId(authResult);
+      if (!employeeId) {
+        return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+      }
     }
     const status = searchParams.get("status");
     const type = searchParams.get("type");
@@ -86,6 +89,9 @@ export async function POST(request: NextRequest) {
     let resolvedEmployeeId: string | undefined = rawBody.employeeId;
     if (authResult.role === "EMPLOYEE") {
       resolvedEmployeeId = (await resolveEmployeeId(authResult)) ?? undefined;
+      if (!resolvedEmployeeId) {
+        return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+      }
     }
     const bodyForValidation = { ...rawBody, employeeId: resolvedEmployeeId };
 

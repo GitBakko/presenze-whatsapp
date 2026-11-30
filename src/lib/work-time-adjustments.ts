@@ -31,6 +31,18 @@ export function parseLeaveWorkTimeSnapshot(value?: string | null): LeaveWorkTime
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
+export function isValidDateString(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
 export function reductionPercentOn(date: string, periods: WorkTimeAdjustmentPeriod[]): number {
   return periods.find((period) => period.startDate <= date && date <= period.endDate)?.reductionPercent ?? 0;
 }
@@ -113,7 +125,7 @@ export function validateWorkTimeAdjustments(periods: WorkTimeAdjustmentPeriod[])
   const sorted = [...periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
   for (let index = 0; index < sorted.length; index++) {
     const period = sorted[index];
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(period.startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(period.endDate)) {
+    if (!isValidDateString(period.startDate) || !isValidDateString(period.endDate)) {
       return "Date non valide";
     }
     if (period.startDate > period.endDate) return "Intervallo non valido";

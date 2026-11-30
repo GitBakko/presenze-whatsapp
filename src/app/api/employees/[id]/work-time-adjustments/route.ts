@@ -3,10 +3,11 @@ import { z } from "zod";
 import { checkAuth, checkAuthAny, isAuthUser } from "@/lib/auth-guard";
 import { prisma } from "@/lib/db";
 import { createWorkTimeAdjustment, WorkTimeAdjustmentError } from "@/lib/work-time-adjustments-service";
+import { isValidDateString } from "@/lib/work-time-adjustments";
 
 const createSchema = z.object({
-  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  startDate: z.string().refine(isValidDateString),
+  endDate: z.string().refine(isValidDateString),
   reductionPercent: z.number().min(1).max(100),
   notes: z.string().max(2000).nullable().optional(),
 }).strict();

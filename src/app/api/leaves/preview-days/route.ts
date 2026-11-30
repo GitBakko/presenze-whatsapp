@@ -20,6 +20,9 @@ export async function POST(request: NextRequest) {
 
   if (authResult.role === "EMPLOYEE") {
     employeeId = (await resolveEmployeeId(authResult)) ?? undefined;
+    if (!employeeId) {
+      return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+    }
   }
 
   if (!employeeId || !startDate || !endDate || !type) {

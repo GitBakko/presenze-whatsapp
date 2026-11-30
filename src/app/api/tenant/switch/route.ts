@@ -26,18 +26,10 @@ export async function POST(request: NextRequest) {
     if (!membership) {
       return NextResponse.json({ error: "Accesso non consentito per questo tenant" }, { status: 403 });
     }
-    await unstable_update({
-      user: {
-        activeTenantId: tenantId,
-        tenantRole: membership.role as "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER",
-        employeeId: membership.employeeId,
-      },
-    });
+    await unstable_update({ user: { activeTenantId: tenantId } });
     return NextResponse.json({ ok: true });
   }
 
-  await unstable_update({
-    user: { activeTenantId: tenantId, tenantRole: "OWNER", employeeId: null },
-  });
+  await unstable_update({ user: { activeTenantId: tenantId } });
   return NextResponse.json({ ok: true });
 }

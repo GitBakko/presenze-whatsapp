@@ -14,6 +14,9 @@ export async function GET(request: NextRequest) {
   let employeeId = searchParams.get("employeeId");
   if (authResult.role === "EMPLOYEE") {
     employeeId = await resolveEmployeeId(authResult);
+    if (!employeeId) {
+      return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+    }
   }
   const date = searchParams.get("date");
   const from = searchParams.get("from");

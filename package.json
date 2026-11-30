@@ -15,6 +15,7 @@
     "db:migrate:status": "npx prisma migrate status",
     "db:studio": "npx prisma studio",
     "db:generate": "npx prisma generate",
+    "db:ensure-filtered-indexes": "node scripts/ensure-employee-filtered-indexes.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

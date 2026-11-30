@@ -2,9 +2,9 @@ import type { Session } from "next-auth";
 import { auth } from "./auth";
 import { getUnscopedPrisma } from "./db";
 import { DEFAULT_TENANT_ID, enterTenantContext } from "./tenant-context";
+import { resolveTenantAccess } from "./tenant-access";
 
 export type AuthUser = Session["user"];
-type TenantRole = "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER" | null;
 
 export async function checkAuth(): Promise<Response | null> {
   const user = await checkAuthAny();
@@ -26,17 +26,16 @@ export async function checkAuthAny(): Promise<AuthUser | Response> {
   }
 
   const tenantId = user.activeTenantId ?? DEFAULT_TENANT_ID;
-  enterTenantContext(tenantId);
-
-  if (user.platformRole === "ROOT") return user;
-
-  const membership = await getUnscopedPrisma().tenantMembership.findFirst({
-    where: { tenantId, userId: user.id, active: true },
-  });
-  if (!membership) {
+  const access = await resolveTenantAccess(user.id, tenantId, user.platformRole);
+  if (!access) {
     return Response.json({ error: "Accesso non consentito per questo tenant" }, { status: 403 });
   }
-  user.tenantRole = membership.role as TenantRole;
+
+  enterTenantContext(tenantId);
+  user.activeTenantId = access.tenantId;
+  user.tenantRole = access.tenantRole;
+  user.employeeId = access.employeeId;
+  user.role = access.role;
   return user;
 }
 

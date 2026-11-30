@@ -78,9 +78,10 @@ jobs:
       - name: Create test database
         run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -C -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
 
-      - name: Provision schema and migrations
+      - name: Provision schema, filtered indexes and migrations
         run: |
           npx prisma db push
+          npm run db:ensure-filtered-indexes
           for migration in prisma/migrations/*/; do
             npx prisma migrate resolve --applied "$(basename "$migration")"
           done
@@ -120,9 +121,10 @@ jobs:
       - name: Create test database
         run: docker exec ${{ job.services.mssql.id }} /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Ci_Strong_Password_123" -C -Q "IF DB_ID(N'PresenzeHR_Test') IS NULL CREATE DATABASE PresenzeHR_Test;"
 
-      - name: Provision schema and migrations
+      - name: Provision schema, filtered indexes and migrations
         run: |
           npx prisma db push
+          npm run db:ensure-filtered-indexes
           for migration in prisma/migrations/*/; do
             npx prisma migrate resolve --applied "$(basename "$migration")"
           done

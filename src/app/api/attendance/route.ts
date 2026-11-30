@@ -17,6 +17,9 @@ export async function GET(request: NextRequest) {
   // Employee vede solo i propri dati
   if (authResult.role === "EMPLOYEE") {
     employeeId = await resolveEmployeeId(authResult);
+    if (!employeeId) {
+      return NextResponse.json({ error: "Nessun dipendente associato all'utente" }, { status: 403 });
+    }
   }
 
   let whereDate: object;

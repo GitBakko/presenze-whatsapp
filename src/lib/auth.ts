@@ -1,10 +1,38 @@
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { getUnscopedPrisma } from "./db";
 import { DEFAULT_TENANT_ID } from "./tenant-context";
+import { normalizeEffectiveRole, resolveTenantAccess, type TenantRole } from "./tenant-access";
 
-type TenantRole = "OWNER" | "ADMIN" | "EMPLOYEE" | "VIEWER" | null;
+type JwtCallback = NonNullable<NonNullable<NextAuthConfig["callbacks"]>["jwt"]>;
+
+export const jwtCallback: JwtCallback = async ({ token, user, trigger, session }) => {
+  const updatedTenant = session?.activeTenantId ? session : session?.user;
+  if (trigger === "update" && updatedTenant?.activeTenantId) {
+    const access = await resolveTenantAccess(
+      token.id,
+      updatedTenant.activeTenantId,
+      token.platformRole,
+    );
+    if (access) {
+      token.activeTenantId = access.tenantId;
+      token.tenantRole = access.tenantRole;
+      token.employeeId = access.employeeId;
+      token.role = access.role;
+    }
+  }
+  if (user) {
+    token.id = user.id;
+    token.role = user.role;
+    token.active = user.active;
+    token.employeeId = user.employeeId;
+    token.activeTenantId = user.activeTenantId;
+    token.tenantRole = user.tenantRole;
+    token.platformRole = user.platformRole;
+  }
+  return token;
+};
 
 export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
   trustHost: true,
@@ -36,7 +64,10 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
           id: user.id,
           email: user.email,
           name: user.name,
-          role: user.role === "ADMIN" ? "ADMIN" : "EMPLOYEE",
+          role: normalizeEffectiveRole(
+            user.platformRole === "ROOT" ? "ROOT" : "USER",
+            (membership?.role as TenantRole | undefined) ?? null,
+          ),
           active: user.active,
           employeeId: membership?.employeeId ?? user.employeeId,
           activeTenantId: membership?.tenantId ?? DEFAULT_TENANT_ID,
@@ -51,24 +82,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
   },
   session: { strategy: "jwt" },
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
-      const updatedTenant = session?.activeTenantId ? session : session?.user;
-      if (trigger === "update" && updatedTenant?.activeTenantId) {
-        token.activeTenantId = updatedTenant.activeTenantId;
-        token.tenantRole = updatedTenant.tenantRole;
-        token.employeeId = updatedTenant.employeeId;
-      }
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-        token.active = user.active;
-        token.employeeId = user.employeeId;
-        token.activeTenantId = user.activeTenantId;
-        token.tenantRole = user.tenantRole;
-        token.platformRole = user.platformRole;
-      }
-      return token;
-    },
+    jwt: jwtCallback,
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id;

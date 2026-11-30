@@ -52,15 +52,21 @@ describe("tenant isolation on SQL Server", () => {
     await expect(runWithTenant(TENANT_A, () => prisma.employee.delete({ where: { id: other.id } }))).rejects.toMatchObject({ code: "P2025" });
   });
 
-  it("allows optional unique fields across tenants and multiple null values", async () => {
-    await runWithTenant(TENANT_A, () => prisma.employee.createMany({
-      data: [{ name: "Null One", nfcUid: null }, { name: "Null Two", nfcUid: null }],
-    }));
-    await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "NFC A", nfcUid: "ABC123" } }));
-    await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "NFC B", nfcUid: "ABC123" } }));
+  it.each(["nfcUid", "telegramChatId", "email", "payrollId"] as const)(
+    "enforces tenant-scoped filtered uniqueness for %s",
+    async (field) => {
+      await runWithTenant(TENANT_A, () => prisma.employee.createMany({
+        data: [{ name: "Null One", [field]: null }, { name: "Null Two", [field]: null }],
+      }));
+      await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Value A", [field]: "shared-value" } }));
+      await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Value B", [field]: "shared-value" } }));
 
-    expect(await getUnscopedPrisma().employee.count({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } })).toBe(4);
-  });
+      await expect(runWithTenant(TENANT_A, () => prisma.employee.create({
+        data: { name: "Duplicate A", [field]: "shared-value" },
+      }))).rejects.toMatchObject({ code: "P2002" });
+      expect(await getUnscopedPrisma().employee.count({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } })).toBe(4);
+    },
+  );
 
   it("isolates work-time adjustments and preserves optimistic audit history", async () => {
     const { createWorkTimeAdjustment, updateWorkTimeAdjustment } = await import("./work-time-adjustments-service");

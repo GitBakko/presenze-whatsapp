@@ -5,6 +5,7 @@ import {
   adjustedWorkingDays,
   dailyWorkTime,
   effectiveContractMinutes,
+  isValidDateString,
   monthlyAccrualFactor,
   validateWorkTimeAdjustments,
 } from "./work-time-adjustments";
@@ -59,6 +60,26 @@ describe("work time adjustments", () => {
 
   it("scales sickness on calendar days consistently with existing balances", () => {
     expect(adjustedCalendarDays("2026-06-01", "2026-06-03", cassa50)).toBe(1.5);
+  });
+
+  it("accepts real leap days and rejects impossible calendar dates", () => {
+    expect(isValidDateString("2028-02-29")).toBe(true);
+    expect(isValidDateString("2000-02-29")).toBe(true);
+    expect(isValidDateString("2026-02-28")).toBe(true);
+    expect(isValidDateString("2026-02-29")).toBe(false);
+    expect(isValidDateString("1900-02-29")).toBe(false);
+    expect(isValidDateString("2026-00-01")).toBe(false);
+    expect(isValidDateString("2026-13-01")).toBe(false);
+    expect(isValidDateString("2026-99-99")).toBe(false);
+    expect(isValidDateString("2026-04-31")).toBe(false);
+    expect(isValidDateString("2026-06-00")).toBe(false);
+    expect(isValidDateString("2026-6-01")).toBe(false);
+  });
+
+  it("rejects impossible dates in either endpoint of an adjustment", () => {
+    expect(validateWorkTimeAdjustments([{ startDate: "2026-02-29", endDate: "2026-03-01", reductionPercent: 50 }])).toBe("Date non valide");
+    expect(validateWorkTimeAdjustments([{ startDate: "2028-02-01", endDate: "2028-02-30", reductionPercent: 50 }])).toBe("Date non valide");
+    expect(validateWorkTimeAdjustments([{ startDate: "2028-02-28", endDate: "2028-02-29", reductionPercent: 50 }])).toBeNull();
   });
 
   it("rejects invalid ranges, percentages and overlapping periods", () => {

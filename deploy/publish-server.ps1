@@ -6,8 +6,9 @@
 #
 # Cosa fa:
 #   1.  Verifica prerequisiti (NSSM, zip, percorsi)
-#   1b. Backup del DB di produzione (restore point) , servizio ancora attivo,
-#       copia WAL-safe (.db + -wal/-shm). Salta con -SkipDbBackup.
+#   1b. Backup del DB di produzione (restore point), servizio ancora attivo.
+#       SQL Server è il default; SQLite richiede -DatabaseProvider SQLite.
+#       Salta solo con -SkipDbBackup esplicito.
 #   2.  Ferma il servizio PresenzeHR
 #   3.  Sposta la cartella app corrente in un backup datato
 #   4.  Estrae il nuovo zip in E:\www\hr
@@ -16,8 +17,10 @@
 #   7.  Verifica health endpoint http://127.0.0.1:3100/api/kiosk/health
 #   8.  Tiene solo gli ultimi -KeepBackups backup app (default 3), rimuove gli altri
 #
-# Il DB (E:\HR\data\prod.db) NON viene MODIFICATO: lo script ne fa solo una
-# copia di backup read-only (passo 1b). Lo schema (db push) resta manuale.
+# Il database non viene modificato: lo script ne esegue solo un backup verificato.
+# Lo schema resta una fase manuale separata. Per SQL Server remoto, DbBackupDir
+# è un percorso locale al motore SQL. Con -SqlUser la password viene letta da
+# SQLCMDPASSWORD e non viene passata sulla riga di comando.
 #
 # Esempi:
 #   .\publish-server.ps1 -ZipPath 'E:\deploy\presenze-hr-deploy.zip'
@@ -36,12 +39,17 @@ param(
   [int]$KeepBackups     = 3,
   [switch]$SkipHealthCheck,
 
-  # Backup DB di produzione (passo 1b). Default = SQL Server, con fallback SQLite legacy.
+  # Backup DB di produzione (passo 1b). SQLite è solo legacy esplicito.
+  [ValidateSet('SqlServer', 'SQLite')]
+  [string]$DatabaseProvider = 'SqlServer',
   [string]$DbName       = 'PresenzeHR',
   [string]$ServerInstance = 'localhost',
   [string]$DbPath       = 'E:\HR\data\prod.db',
   [string]$DbBackupDir  = 'E:\HR\backups',
   [int]$KeepDbBackupDays = 30,
+  [string]$Sqlcmd,
+  [string]$SqlUser,
+  [switch]$UseIntegratedSecurity,
   [switch]$SkipDbBackup
 )
 
@@ -106,27 +114,21 @@ if (Test-Path "$AppDir\.next\BUILD_ID") {
 }
 
 # ─── 1b. Backup DB di produzione (restore point) ─────────────────────
-# Eseguito col servizio ANCORA ATTIVO: SQL Server usa BACKUP DATABASE, mentre
-# SQLite conserva la copia file WAL-safe. Un errore qui lascia il sito attivo.
+# Eseguito col servizio ANCORA ATTIVO: un errore qui lascia il sito attivo.
 if ($SkipDbBackup) {
   Write-WarnStep 'Backup DB saltato (-SkipDbBackup)'
-} elseif (Test-Path $DbPath) {
-  Write-Step "Backup SQLite → $DbBackupDir"
-  if (-not (Test-Path $DbBackupDir)) { New-Item -ItemType Directory -Path $DbBackupDir -Force | Out-Null }
-  $dbTs   = Get-Date -Format 'yyyyMMdd-HHmmss'
-  $dbDest = Join-Path $DbBackupDir "prod-$dbTs.db"
-  Copy-Item -LiteralPath $DbPath -Destination $dbDest -Force
-  Write-Ok "DB: $dbDest ($([math]::Round((Get-Item $dbDest).Length / 1KB)) KB)"
-  foreach ($suffix in '-wal', '-shm') {
-    $side = "$DbPath$suffix"
-    if (Test-Path $side) {
-      Copy-Item -LiteralPath $side -Destination (Join-Path $DbBackupDir "prod-$dbTs.db$suffix") -Force
-      Write-Ok "DB $suffix copiato"
-    }
-  }
 } else {
-  Write-Step "Backup SQL Server $DbName → $DbBackupDir"
-  & (Join-Path $PSScriptRoot 'backup-db.ps1') -DbName $DbName -ServerInstance $ServerInstance -BackupDir $DbBackupDir -KeepDays $KeepDbBackupDays
+  Write-Step "Backup $DatabaseProvider $DbName → $DbBackupDir"
+  & (Join-Path $PSScriptRoot 'backup-db.ps1') `
+    -Provider $DatabaseProvider `
+    -DbName $DbName `
+    -ServerInstance $ServerInstance `
+    -DbPath $DbPath `
+    -BackupDir $DbBackupDir `
+    -KeepDays $KeepDbBackupDays `
+    -Sqlcmd $Sqlcmd `
+    -SqlUser $SqlUser `
+    -UseIntegratedSecurity:$UseIntegratedSecurity
 }
 
 # ─── 2. Stop service ─────────────────────────────────────────────────

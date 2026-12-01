@@ -2,7 +2,7 @@
 
 ## Progetto
 
-Presenze HR è un'applicazione italiana multi-tenant per timbrature, anomalie, ferie/ROL e report payroll. Gira su un singolo Windows Server con IIS/ARR e NSSM, non in ambiente serverless. L'isolamento tra tenant è obbligatorio: root agisce solo in un tenant esplicito.
+Presenze HR è un'applicazione italiana multi-tenant per timbrature, anomalie, ferie/ROL e report payroll. L'app gira su un singolo Windows Server con IIS/ARR e NSSM, non in ambiente serverless; SQL Server è su un host dedicato della LAN. L'isolamento tra tenant è obbligatorio: root agisce solo in un tenant esplicito.
 
 Stack: Next.js 16 App Router, React 19, TypeScript strict, Prisma 6, SQL Server, NextAuth v5, Tailwind 4, ExcelJS, Recharts e Vitest. Il servizio NFC in `tools/PresenzeNfcService` usa C# e .NET Framework 4.8.
 

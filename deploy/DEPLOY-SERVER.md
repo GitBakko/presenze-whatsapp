@@ -13,8 +13,9 @@ http://127.0.0.1:3100 — Node 26.13.1, servizio NSSM PresenzeHR
         ├── E:\www\hr              applicazione standalone
         ├── E:\www\hr\iis          physicalPath del sito IIS
         ├── E:\www\hr\public\uploads
-        ├── SQL Server 2019        database PresenzeHR
-        ├── E:\HR\backups          backup database
+        ├── SQL Server remoto       database PresenzeHR sulla LAN
+        │   └── E:\HR\backups       backup SQL sul DB server
+        ├── E:\HR\backups          backup legacy SQLite/configurazione app
         ├── E:\HR\incoming         pacchetti di release
         └── E:\HR\logs             stdout/stderr del servizio
 ```
@@ -23,12 +24,15 @@ Le notifiche realtime usano anche un WebSocket dedicato sulla porta **3101**, no
 
 ## Prerequisiti
 
-Sul server installare:
+Sull'**app server** installare:
 
 - Node.js 26.13.1 in `C:\Program Files\nodejs`.
 - IIS con URL Rewrite e Application Request Routing; abilitare il reverse proxy nelle impostazioni ARR del server.
 - NSSM in `C:\ProgramData\chocolatey\bin\nssm.exe`.
+- Microsoft SQL Server Command Line Utilities per backup e operazioni amministrative remote.
 - Certificato TLS valido per `hr.epartner.it`.
+
+Sul **DB server** servono SQL Server, il database `PresenzeHR`, una directory backup accessibile al service account SQL e un account applicativo limitato a quel database. Verificare porta TCP, autenticazione e certificato TLS prima del provisioning.
 
 Non modificare altri siti o la configurazione IIS globale oltre all'abilitazione ARR richiesta.
 
@@ -60,7 +64,7 @@ Preparare i valori usando `deploy/env.production.template`, senza salvare secret
 
 Impostare almeno:
 
-- `DATABASE_URL=sqlserver://localhost:1433;database=PresenzeHR;integratedSecurity=true;encrypt=true;trustServerCertificate=false`
+- `DATABASE_URL=sqlserver://<db-host>:1433;database=PresenzeHR;user=<login>;password=<url-encoded>;encrypt=true;trustServerCertificate=false` con endpoint effettivo e account dedicato al solo database HR
 - `AUTH_SECRET` e `NEXTAUTH_SECRET` con lo stesso valore casuale robusto
 - `NEXTAUTH_URL=https://hr.epartner.it`
 - `AUTH_TRUST_HOST=true`
@@ -68,21 +72,18 @@ Impostare almeno:
 - `PORT=3100`, `HOSTNAME=127.0.0.1`, `NODE_ENV=production`, `WS_PORT=3101`
 - le variabili Telegram/Microsoft Graph soltanto se le integrazioni sono abilitate
 
-Dopo avere installato il servizio, verificare la presenza dei valori senza stamparne i secret:
-
-```powershell
-& 'C:\ProgramData\chocolatey\bin\nssm.exe' get PresenzeHR AppEnvironmentExtra
-```
+Dopo avere installato il servizio, verificare la presenza delle chiavi richieste senza stamparne i valori. Non copiare nei log l'output di `nssm get ... AppEnvironmentExtra`, perché contiene segreti.
 
 ## 4. Inizializzazione database
 
-Per il primo database vuoto, dalla sessione PowerShell amministrativa:
+Per il primo database vuoto, dalla sessione PowerShell amministrativa sull'app server. Impostare `DATABASE_URL` nella sola sessione con endpoint e credenziali effettivi, senza stamparlo; usare la procedura protetta del runbook di release:
 
 ```powershell
-$env:DATABASE_URL = 'sqlserver://localhost:1433;database=PresenzeHR;integratedSecurity=true;encrypt=true;trustServerCertificate=false'
+$env:DATABASE_URL = 'sqlserver://<db-host>:1433;database=PresenzeHR;user=<login>;password=<url-encoded>;encrypt=true;trustServerCertificate=false'
 npx -y prisma@6.19.2 db push --schema='E:\www\hr\prisma\schema.prisma'
 npx -y prisma@6.19.2 migrate resolve --applied 20261127160745_baseline --schema='E:\www\hr\prisma\schema.prisma'
 npx -y prisma@6.19.2 migrate deploy --schema='E:\www\hr\prisma\schema.prisma'
+Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
 ```
 
 Per un database esistente già allineato ma privo di storico migration, registrare prima la baseline con `prisma migrate resolve --applied <baseline-name>`. Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` o `migrate deploy` senza avere verificato target e backup.
@@ -125,6 +126,6 @@ Non ripetere la prima estrazione e non arrestare/avviare manualmente il servizio
 2. Runbook con stato schema e BUILD_ID.
 3. `deploy/package.ps1`.
 4. CI verde e copia dello ZIP in `E:\HR\incoming`.
-5. Eventuale `db:push` autorizzato secondo `hr-schema-change`.
-6. `E:\www\hr\deploy\publish-server.ps1 -ZipPath 'E:\HR\incoming\presenze-hr-deploy.zip'`.
+5. Eventuali migration autorizzate secondo `hr-schema-change` e il runbook, dopo backup SQL verificato.
+6. `E:\www\hr\deploy\publish-server.ps1 -ZipPath 'E:\HR\incoming\presenze-hr-deploy.zip' -DatabaseProvider SqlServer -ServerInstance '<host,porta>' -DbBackupDir 'E:\HR\backups' -SqlUser '<login>'`, con `SQLCMDPASSWORD` impostato nella sessione come descritto dal runbook.
 7. Health check, smoke test browser e rollback tramite il backup creato dallo script se necessario.

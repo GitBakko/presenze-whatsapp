@@ -10,6 +10,10 @@ import { formatItDate } from "@/lib/leaves/format";
 import type { LeaveRequest } from "./types";
 import { LEAVE_TYPE_OPTIONS } from "./types";
 
+const labelClass = "mb-1.5 block text-sm font-medium text-on-surface-variant";
+const fieldClass = "min-h-11 w-full rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 text-base text-on-surface transition-colors focus:border-primary sm:text-sm";
+const secondaryButton = "inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant/60 px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low active:bg-surface-container";
+
 interface EditEntry {
   id: string;
   editedAt: string;
@@ -226,26 +230,26 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/30 p-4">
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={handleClose} />
       <div
         ref={modalContentRef}
-        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl bg-surface-container-lowest p-6 shadow-elevated"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-lg bg-surface-container-lowest font-body shadow-elevated"
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-leave-title"
       >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="edit-leave-title" className="font-display text-lg font-semibold text-primary">
+        <div className="flex items-start justify-between gap-4 border-b border-outline-variant/50 px-5 py-3">
+          <h2 id="edit-leave-title" className="py-2 font-display text-xl font-semibold text-on-surface">
             Modifica richiesta di {request.employeeName}
           </h2>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Chiudi"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface active:bg-surface-container"
           >
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
 
@@ -254,63 +258,60 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
             e.preventDefault();
             handleSubmit(false);
           }}
-          className="space-y-4"
+          className="space-y-5 p-5"
         >
-          {/* Type */}
           <div>
-            <label htmlFor="edit-leave-type" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-              Tipo
-            </label>
+            <label htmlFor="edit-leave-type" className={labelClass}>Tipo</label>
             <select
               id="edit-leave-type"
+              name="type"
+              autoComplete="off"
               value={type}
               onChange={(e) => setType(e.target.value)}
-              className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              className={fieldClass}
             >
               {LEAVE_TYPE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
           </div>
 
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="edit-leave-start" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
+              <label htmlFor="edit-leave-start" className={labelClass}>
                 {isHalfDay ? "Data" : "Data inizio"}
               </label>
               <input
                 id="edit-leave-start"
+                name="startDate"
+                autoComplete="off"
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                className={fieldClass}
               />
             </div>
             {!isHalfDay && (
               <div>
-                <label htmlFor="edit-leave-end" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-                  Data fine
-                </label>
+                <label htmlFor="edit-leave-end" className={labelClass}>Data fine</label>
                 <input
                   id="edit-leave-end"
+                  name="endDate"
+                  autoComplete="off"
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                  className={fieldClass}
                 />
               </div>
             )}
           </div>
 
-          {/* Working-days preview */}
           {preview && preview.effectiveDays !== null && !preview.hoursMode && (
-            <div className="mt-2 rounded border border-outline-variant/30 bg-surface-container px-3 py-2 text-sm">
-              <strong>Userai {preview.effectiveDays} giorni lavorativi.</strong>
+            <div className="border-l-2 border-primary bg-primary/5 px-4 py-3 text-sm" aria-live="polite">
+              <strong className="font-semibold text-on-surface">Userai {preview.effectiveDays} giorni lavorativi.</strong>
               {preview.breakdown && preview.breakdown.filter((b) => !b.working).length > 0 && (
-                <div className="mt-1 text-xs text-on-surface-variant">
+                <div className="mt-2 text-xs leading-5 text-on-surface-variant">
                   Giorni non lavorativi esclusi:{" "}
                   {preview.breakdown
                     .filter((b) => !b.working)
@@ -322,29 +323,28 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
           )}
 
           {preview?.breakdown?.some((day) => (day.reductionPercent ?? 0) > 0) && (
-            <div className="mt-2 rounded border border-outline-variant/30 bg-surface-container px-3 py-2 text-xs text-on-surface-variant">
+            <div className="border-l-2 border-primary bg-primary/5 px-4 py-3 text-xs leading-5 text-on-surface-variant" aria-live="polite">
               Riduzione orario: {preview.breakdown
                 .filter((day) => (day.reductionPercent ?? 0) > 0)
-                .map((day) => `${formatItDate(day.date)} (−${day.reductionPercent}%, ${Math.round(((day.effectiveMinutes ?? 0) / 60) * 100) / 100}h effettive)`)
+                .map((day) => `${formatItDate(day.date)} (−${day.reductionPercent}%, ${Math.round(((day.effectiveMinutes ?? 0) / 60) * 100) / 100} h effettive)`)
                 .join(", ")}
             </div>
           )}
           {preview?.hoursMode && preview.effectiveMinutes !== undefined && (
-            <p className="mt-2 text-xs text-on-surface-variant">
-              Orario effettivo disponibile: {Math.round((preview.effectiveMinutes / 60) * 100) / 100}h
+            <p className="border-l-2 border-primary pl-3 text-sm tabular-nums text-on-surface-variant" aria-live="polite">
+              Orario effettivo disponibile: {Math.round((preview.effectiveMinutes / 60) * 100) / 100} h
             </p>
           )}
 
-          {/* Hours (for ROL-type) */}
           {needsHours && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-4 border-t border-outline-variant/40 pt-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="edit-leave-from" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-                    Dalle
-                  </label>
+                  <label htmlFor="edit-leave-from" className={labelClass}>Dalle</label>
                   <input
                     id="edit-leave-from"
+                    name="timeFrom"
+                    autoComplete="off"
                     type="time"
                     value={timeFrom}
                     onChange={(e) => {
@@ -354,16 +354,16 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
                         if (mins > 0) setHours(String(Math.round((mins / 60) * 10) / 10));
                       }
                     }}
-                    className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className={fieldClass}
                     placeholder="09:00"
                   />
                 </div>
                 <div>
-                  <label htmlFor="edit-leave-to" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-                    Alle
-                  </label>
+                  <label htmlFor="edit-leave-to" className={labelClass}>Alle</label>
                   <input
                     id="edit-leave-to"
+                    name="timeTo"
+                    autoComplete="off"
                     type="time"
                     value={timeTo}
                     onChange={(e) => {
@@ -373,127 +373,119 @@ export function EditLeaveModal({ request, onClose, onSaved }: EditLeaveModalProp
                         if (mins > 0) setHours(String(Math.round((mins / 60) * 10) / 10));
                       }
                     }}
-                    className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className={fieldClass}
                     placeholder="10:00"
                   />
                 </div>
               </div>
               <div>
-                <label htmlFor="edit-leave-hours" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
+                <label htmlFor="edit-leave-hours" className={labelClass}>
                   Ore totali {timeFrom && timeTo ? "(calcolate)" : ""}
                 </label>
                 <input
                   id="edit-leave-hours"
+                  name="hours"
+                  autoComplete="off"
+                  inputMode="decimal"
                   type="number"
                   step="0.5"
                   min="0.5"
                   value={hours}
                   onChange={(e) => setHours(e.target.value)}
                   readOnly={!!(timeFrom && timeTo)}
-                  className={`w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${timeFrom && timeTo ? "bg-surface-container text-on-surface-variant" : ""}`}
+                  className={`${fieldClass} tabular-nums ${timeFrom && timeTo ? "bg-surface-container-low text-on-surface-variant" : ""}`}
                   placeholder="Es: 2"
                 />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Specifica &quot;Dalle — Alle&quot; per inserire la fascia oraria esatta, oppure lascia vuoti e inserisci solo le ore totali.
+                <p className="mt-2 text-xs leading-5 text-on-surface-variant">
+                  Specifica Dalle e Alle per inserire la fascia oraria esatta, oppure lascia vuoti e inserisci solo le ore totali.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Sick protocol */}
           {isSick && (
-            <div>
-              <label htmlFor="edit-leave-protocol" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-                Protocollo INPS (opzionale)
-              </label>
+            <div className="border-t border-outline-variant/40 pt-5">
+              <label htmlFor="edit-leave-protocol" className={labelClass}>Protocollo INPS (opzionale)</label>
               <input
                 id="edit-leave-protocol"
+                name="sickProtocol"
+                autoComplete="off"
                 type="text"
                 value={sickProtocol}
                 onChange={(e) => setSickProtocol(e.target.value)}
-                className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                className={fieldClass}
                 placeholder="Numero certificato"
               />
             </div>
           )}
 
-          {/* Notes */}
           <div>
-            <label htmlFor="edit-leave-notes" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-              Note (opzionale)
-            </label>
+            <label htmlFor="edit-leave-notes" className={labelClass}>Note (opzionale)</label>
             <textarea
               id="edit-leave-notes"
+              name="notes"
+              autoComplete="off"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              rows={2}
+              rows={3}
               maxLength={2000}
-              className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              className={`${fieldClass} min-h-20 py-3`}
             />
           </div>
 
-          {/* Motivo modifica (interno) */}
           <div>
-            <label htmlFor="edit-leave-reason" className="mb-1 block text-xs font-semibold tracking-wider text-on-surface-variant">
-              Motivo modifica (interno, opzionale)
-            </label>
+            <label htmlFor="edit-leave-reason" className={labelClass}>Motivo modifica (interno, opzionale)</label>
             <textarea
               id="edit-leave-reason"
+              name="reason"
+              autoComplete="off"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              rows={2}
+              rows={3}
               maxLength={500}
-              className="w-full rounded-lg border border-outline-variant/30 px-3 py-2 text-sm focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              className={`${fieldClass} min-h-20 py-3`}
               placeholder="Verrà incluso nelle notifiche al dipendente"
             />
           </div>
 
-          {/* Storia modifiche */}
           <details
-            className="rounded-lg border border-outline-variant/30 bg-surface-container/30 px-3 py-2"
+            className="border-y border-outline-variant/50 py-2"
             open={historyOpen}
             onToggle={(e) => setHistoryOpen((e.target as HTMLDetailsElement).open)}
           >
-            <summary className="cursor-pointer text-sm font-semibold text-on-surface-variant">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-on-surface-variant transition-colors hover:text-on-surface">
               Storia modifiche
             </summary>
             {historyOpen && historyLoading && (
-              <div className="mt-2 text-sm text-on-surface-variant">Caricamento…</div>
+              <div className="py-2 text-sm text-on-surface-variant" role="status">Caricamento…</div>
             )}
             {historyOpen && history !== null && !historyLoading && history.length === 0 && (
-              <div className="mt-2 text-sm text-on-surface-variant">Nessuna modifica precedente.</div>
+              <div className="py-2 text-sm text-on-surface-variant">Nessuna modifica precedente.</div>
             )}
             {historyOpen && history && history.length > 0 && (
-              <ul className="mt-2 space-y-2 text-sm">
+              <ul className="space-y-4 py-3 text-sm">
                 {history.map((h) => (
-                  <li key={h.id} className="border-l-2 border-outline-variant/50 pl-3">
-                    <div className="text-xs text-on-surface-variant">
-                      {formatItDate(h.editedAt.slice(0, 10))} — {h.editedBy ?? "Sistema"}
+                  <li key={h.id} className="border-l-2 border-outline-variant/60 pl-4">
+                    <div className="text-xs tabular-nums text-on-surface-variant">
+                      {formatItDate(h.editedAt.slice(0, 10))}, {h.editedBy ?? "Sistema"}
                     </div>
-                    <div className="text-on-surface">
-                      Campi: {h.changedFields.join(", ")}
-                    </div>
-                    {h.reason && (
-                      <div className="text-xs text-on-surface-variant">Motivo: {h.reason}</div>
-                    )}
+                    <div className="mt-1 break-words text-on-surface">Campi: {h.changedFields.join(", ")}</div>
+                    {h.reason && <div className="mt-1 break-words text-xs text-on-surface-variant">Motivo: {h.reason}</div>}
                   </li>
                 ))}
               </ul>
             )}
           </details>
 
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={handleClose}
-              className="rounded-lg px-4 py-2 text-sm font-semibold text-on-surface-variant hover:bg-surface-container-high"
-            >
+          <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <button type="button" onClick={handleClose} className={secondaryButton}>
               Annulla
             </button>
             <button
               type="submit"
               disabled={!isDirty || submitting}
-              className="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-busy={submitting}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container active:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55"
             >
               {submitting ? "Salvataggio…" : "Salva modifiche"}
             </button>

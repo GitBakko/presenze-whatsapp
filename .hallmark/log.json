@@ -1,0 +1,27 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "brand",
+  "axes": "light paper / Manrope / restrained teal",
+  "hero": "presence ledger and leave calendar",
+  "nav": "HR sidebar with mobile drawer",
+  "footer": "no marketing footer",
+  "imagery": "real product captures, no stock or invented material",
+  "photos": [],
+  "entry": "HR editorial workbench: agenda, presence ledger and calendar before repeated cards",
+  "fingerprint": "ruled-ledgers agenda sidebar employee-register",
+  "sections": "dashboard workbench, leave operations, employee profile forms",
+  "signature": "presence ledger and leave calendar",
+  "waived": [],
+  "prompt": "Redesign professionale della piattaforma HR senza cambiare dati, handler o API",
+  "floor": "0 FAIL",
+  "reflex": "0 REFLEX",
+  "kept": "12/12 links, 133/133 handlers",
+  "review": "ship, independent re-review after six fixes",
+  "tests": "51 files, 498 tests, build passed on SQL Server 2019",
+  "date": "2026-12-01"
+ }
+]

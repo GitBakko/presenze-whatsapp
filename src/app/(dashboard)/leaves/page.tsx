@@ -7,7 +7,6 @@ import Link from "next/link";
 import {
   Hourglass, Plus, Calendar, List, Users, CalendarClock,
 } from "lucide-react";
-import { StatusBadge } from "@/components/StatusBadge";
 import { useConfirm, useConfirmWithPrompt } from "@/components/ConfirmProvider";
 import { useNotificationsContext } from "@/components/NotificationsProvider";
 
@@ -21,6 +20,8 @@ import { CreateLeaveModal } from "./_components/CreateLeaveModal";
 import { EditLeaveModal } from "./_components/EditLeaveModal";
 import { MonteTrendChart } from "@/components/dashboard/MonteTrendChart";
 import type { MonteTrend } from "@/lib/leaves/monte-trend";
+
+type LoadStatus = "loading" | "ready" | "error";
 
 export default function LeavesPage() {
   const confirm = useConfirm();
@@ -46,22 +47,36 @@ export default function LeavesPage() {
   const [byEmployeeLoading, setByEmployeeLoading] = useState(false);
   const [editingRequest, setEditingRequest] = useState<LeaveRequest | null>(null);
   const [monteTrend, setMonteTrend] = useState<MonteTrend | null>(null);
+  const [calendarStatus, setCalendarStatus] = useState<LoadStatus>("loading");
+  const [requestsStatus, setRequestsStatus] = useState<LoadStatus>("loading");
 
   // ── Fetch data ──
 
   const fetchCalendar = useCallback(async () => {
-    const res = await fetch(`/api/leaves/calendar?month=${calendarMonth}`);
-    if (res.ok) {
+    setCalendarStatus("loading");
+    try {
+      const res = await fetch(`/api/leaves/calendar?month=${calendarMonth}`);
+      if (!res.ok) throw new Error(`Errore ${res.status}`);
       const data = await res.json();
       setCalendarDays(data.calendar);
+      setCalendarStatus("ready");
+    } catch {
+      setCalendarStatus("error");
     }
   }, [calendarMonth]);
 
   const fetchRequests = useCallback(async () => {
+    setRequestsStatus("loading");
     const params = new URLSearchParams();
     if (statusFilter !== "ALL") params.set("status", statusFilter);
-    const res = await fetch(`/api/leaves?${params}`);
-    if (res.ok) setRequests(await res.json());
+    try {
+      const res = await fetch(`/api/leaves?${params}`);
+      if (!res.ok) throw new Error(`Errore ${res.status}`);
+      setRequests(await res.json());
+      setRequestsStatus("ready");
+    } catch {
+      setRequestsStatus("error");
+    }
   }, [statusFilter]);
 
   const fetchEmployees = useCallback(async () => {
@@ -196,7 +211,7 @@ export default function LeavesPage() {
           </>
         ),
         promptLabel: "Motivo (comunicato al dipendente)",
-        promptPlaceholder: "Opzionale — es. annullata su richiesta del dipendente",
+        promptPlaceholder: "Opzionale, es. annullata su richiesta del dipendente",
         promptMultiline: true,
         confirmLabel: "Elimina e notifica",
         danger: true,
@@ -260,140 +275,212 @@ export default function LeavesPage() {
     return d === 0 ? 6 : d - 1;
   })();
 
+  const selectTab = (next: typeof tab, focus = false) => {
+    setTab(next);
+    if (!focus) return;
+    const id = next === "byEmployee" ? "employees" : next;
+    requestAnimationFrame(() => {
+      const target = document.getElementById(`leaves-tab-${id}`);
+      target?.focus();
+      target?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    });
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const views: readonly (typeof tab)[] = isLeavesAdmin
+      ? (["calendar", "requests", "byEmployee"] as const)
+      : (["calendar", "requests"] as const);
+    const current = views.indexOf(tab);
+    const next = event.key === "Home" ? views[0]
+      : event.key === "End" ? views[views.length - 1]
+      : event.key === "ArrowRight" ? views[(current + 1) % views.length]
+      : views[(current - 1 + views.length) % views.length];
+    selectTab(next, true);
+  };
+
   const pendingCount = useMemo(
     () => requests.filter((r) => r.status === "PENDING").length,
     [requests]
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
+    <div className="space-y-8 font-body">
+      <header className="flex flex-col gap-5 border-b border-outline-variant/50 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold tracking-display text-primary">
             Ferie & Permessi
           </h1>
-          <p className="mt-1 text-sm text-on-surface-variant">
+          <p className="mt-2 text-sm text-on-surface-variant">
             Gestisci ferie, permessi ROL, malattie e assenze
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {pendingCount > 0 && (
-            <StatusBadge kind="warning">
-              <Hourglass className="h-3.5 w-3.5" />
+            <span className="inline-flex min-h-11 items-center gap-2 pr-2 text-sm font-medium text-warning">
+              <Hourglass className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               {pendingCount} da approvare
-            </StatusBadge>
+            </span>
           )}
           {isLeavesAdmin && (
             <Link
               href="/leaves/amortization"
-              className="inline-flex items-center gap-2 rounded-lg bg-surface-container px-4 py-2 text-sm font-semibold text-on-surface-variant transition-colors hover:bg-surface-container-high"
+              className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-outline-variant/60 px-4 text-sm font-medium text-on-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-surface-container-low active:bg-surface-container"
             >
-              <CalendarClock className="h-4 w-4" />
+              <CalendarClock className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Piano ammortamento
             </Link>
           )}
           <button
+            type="button"
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container active:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
             Nuova richiesta
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Balance card for selected employee */}
-      {selectedEmployee && balance && (
-        <BalanceCard balance={balance} employeeName={employees.find((e) => e.id === selectedEmployee)?.name ?? ""} onClose={() => setSelectedEmployee(null)} />
-      )}
-
-      {/* Andamento monte ferie/permessi (admin) */}
-      {isLeavesAdmin && monteTrend && <MonteTrendChart data={monteTrend} />}
-
-      {/* Tabs */}
-      <div role="tablist" className="flex gap-1 rounded-lg bg-surface-container-high p-1">
+      <div
+        role="tablist"
+        aria-label="Viste ferie e permessi"
+        className="flex border-b border-outline-variant/60"
+      >
         <button
+          id="leaves-tab-calendar"
+          type="button"
           role="tab"
           aria-selected={tab === "calendar"}
+          aria-controls="leaves-panel-calendar"
+          tabIndex={tab === "calendar" ? 0 : -1}
+          onKeyDown={handleTabKeyDown}
           onClick={() => setTab("calendar")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "calendar" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
+          className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 text-xs font-medium sm:px-4 sm:text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${tab === "calendar" ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface active:text-primary"}`}
         >
-          <Calendar className="mr-1 inline h-4 w-4 align-middle text-primary" />
+          <Calendar className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           Calendario
         </button>
         <button
+          id="leaves-tab-requests"
+          type="button"
           role="tab"
           aria-selected={tab === "requests"}
+          aria-controls="leaves-panel-requests"
+          tabIndex={tab === "requests" ? 0 : -1}
+          onKeyDown={handleTabKeyDown}
           onClick={() => setTab("requests")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "requests" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
+          className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 text-xs font-medium sm:px-4 sm:text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${tab === "requests" ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface active:text-primary"}`}
         >
-          <List className="mr-1 inline h-4 w-4 align-middle text-tertiary" />
+          <List className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
           Richieste
           {pendingCount > 0 && (
-            <StatusBadge kind="warning">{pendingCount}</StatusBadge>
+            <span className="tabular-nums text-xs text-warning">({pendingCount})</span>
           )}
         </button>
         {isLeavesAdmin && (
-        <button
-          role="tab"
-          aria-selected={tab === "byEmployee"}
-          onClick={() => setTab("byEmployee")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${tab === "byEmployee" ? "bg-surface-container-lowest text-primary shadow-sm" : "text-on-surface-variant hover:text-primary"}`}
-        >
-          <Users className="mr-1 inline h-4 w-4 align-middle text-success" />
-          Per dipendente
-        </button>
+          <button
+            id="leaves-tab-employees"
+            type="button"
+            role="tab"
+            aria-selected={tab === "byEmployee"}
+            aria-controls="leaves-panel-employees"
+            tabIndex={tab === "byEmployee" ? 0 : -1}
+            onKeyDown={handleTabKeyDown}
+            onClick={() => setTab("byEmployee")}
+            className={`inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 text-xs font-medium sm:px-4 sm:text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${tab === "byEmployee" ? "border-primary text-primary" : "border-transparent text-on-surface-variant hover:text-on-surface active:text-primary"}`}
+          >
+            <Users className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Per dipendente
+          </button>
         )}
       </div>
 
-      {/* Tab content */}
-      {tab === "calendar" && !ganttMode && (
-        <CalendarView
-          calendarDays={calendarDays}
-          calendarMonth={calendarMonth}
-          monthLabel={monthLabel}
-          firstDay={firstDay}
-          onChangeMonth={changeMonth}
-          onSelectEmployee={setSelectedEmployee}
-          onGanttMode={() => setGanttMode(true)}
-          onEdit={isLeavesAdmin ? (ev) => setEditingRequest(ev as unknown as LeaveRequest) : undefined}
-        />
+      {isLeavesAdmin && monteTrend && (
+        <section aria-label="Andamento monte ferie e permessi" className="border-t border-outline-variant/50 pt-6">
+          <MonteTrendChart data={monteTrend} />
+        </section>
       )}
 
-      {tab === "calendar" && ganttMode && (
-        <GanttCalendar
-          calendarDays={calendarDays}
-          monthLabel={monthLabel}
-          onChangeMonth={changeMonth}
-          onClose={() => setGanttMode(false)}
-        />
-      )}
+      <div className="space-y-8">
+        <div
+          id="leaves-panel-calendar"
+          role="tabpanel"
+          aria-labelledby="leaves-tab-calendar"
+          hidden={tab !== "calendar"}
+        >
+          {tab === "calendar" && !ganttMode && (
+            <CalendarView
+              calendarDays={calendarDays}
+              status={calendarStatus}
+              onRetry={fetchCalendar}
+              calendarMonth={calendarMonth}
+              monthLabel={monthLabel}
+              firstDay={firstDay}
+              onChangeMonth={changeMonth}
+              onSelectEmployee={setSelectedEmployee}
+              onGanttMode={() => setGanttMode(true)}
+              onEdit={isLeavesAdmin ? (ev) => setEditingRequest(ev as unknown as LeaveRequest) : undefined}
+            />
+          )}
+          {tab === "calendar" && ganttMode && (
+            <GanttCalendar
+              calendarDays={calendarDays}
+              monthLabel={monthLabel}
+              onChangeMonth={changeMonth}
+              onClose={() => setGanttMode(false)}
+            />
+          )}
+        </div>
 
-      {tab === "requests" && (
-        <RequestsList
-          requests={requests}
-          statusFilter={statusFilter}
-          onStatusFilter={setStatusFilter}
-          onApprove={handleApprove}
-          onReject={handleReject}
-          onDelete={handleDelete}
-          onEdit={setEditingRequest}
-          onConfirm={handleConfirm}
-          onSelectEmployee={setSelectedEmployee}
-          isAdmin={isLeavesAdmin}
-        />
-      )}
+        <div
+          id="leaves-panel-requests"
+          role="tabpanel"
+          aria-labelledby="leaves-tab-requests"
+          hidden={tab !== "requests"}
+        >
+          {tab === "requests" && (
+            <RequestsList
+              requests={requests}
+              status={requestsStatus}
+              onRetry={fetchRequests}
+              statusFilter={statusFilter}
+              onStatusFilter={setStatusFilter}
+              onApprove={handleApprove}
+              onReject={handleReject}
+              onDelete={handleDelete}
+              onEdit={setEditingRequest}
+              onConfirm={handleConfirm}
+              onSelectEmployee={setSelectedEmployee}
+              isAdmin={isLeavesAdmin}
+            />
+          )}
+        </div>
 
-      {tab === "byEmployee" && (
-        <ByEmployeeView
-          loading={byEmployeeLoading}
-          cards={byEmployee}
-          onRefresh={fetchByEmployee}
-        />
-      )}
+        {isLeavesAdmin && (
+          <div
+            id="leaves-panel-employees"
+            role="tabpanel"
+            aria-labelledby="leaves-tab-employees"
+            hidden={tab !== "byEmployee"}
+          >
+            {tab === "byEmployee" && (
+              <ByEmployeeView
+                loading={byEmployeeLoading}
+                cards={byEmployee}
+                onRefresh={fetchByEmployee}
+              />
+            )}
+          </div>
+        )}
 
-      {/* Create form modal */}
+        {selectedEmployee && balance && (
+          <BalanceCard balance={balance} employeeName={employees.find((e) => e.id === selectedEmployee)?.name ?? ""} onClose={() => setSelectedEmployee(null)} />
+        )}
+
+      </div>
+
       {showForm && (
         <CreateLeaveModal
           employees={employees}
@@ -408,7 +495,6 @@ export default function LeavesPage() {
         />
       )}
 
-      {/* Edit form modal */}
       {editingRequest && (
         <EditLeaveModal
           request={editingRequest}

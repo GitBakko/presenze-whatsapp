@@ -110,21 +110,21 @@ export const LEAVE_TYPE_OPTIONS = [
 ];
 
 export const TYPE_COLORS: Record<string, string> = {
-  VACATION: "bg-blue-100 text-blue-800",
-  VACATION_HALF_AM: "bg-blue-50 text-blue-700",
-  VACATION_HALF_PM: "bg-blue-50 text-blue-700",
-  ROL: "bg-amber-100 text-amber-800",
-  SICK: "bg-red-100 text-red-800",
-  BEREAVEMENT: "bg-purple-100 text-purple-800",
-  MARRIAGE: "bg-pink-100 text-pink-800",
-  LAW_104: "bg-teal-100 text-teal-800",
-  MEDICAL_VISIT: "bg-cyan-100 text-cyan-800",
+  VACATION: "bg-primary/10 text-primary",
+  VACATION_HALF_AM: "bg-primary/5 text-primary",
+  VACATION_HALF_PM: "bg-primary/5 text-primary",
+  ROL: "bg-warning-container/45 text-warning",
+  SICK: "bg-error-container/45 text-error",
+  BEREAVEMENT: "bg-tertiary-container/15 text-tertiary",
+  MARRIAGE: "bg-tertiary-container/15 text-tertiary",
+  LAW_104: "bg-success-container/35 text-success",
+  MEDICAL_VISIT: "bg-secondary-container/45 text-secondary",
 };
 
 export const STATUS_COLORS: Record<string, string> = {
-  APPROVED: "bg-green-100 text-green-800",
-  PENDING: "bg-yellow-100 text-yellow-800",
-  REJECTED: "bg-red-100 text-red-800",
+  APPROVED: "bg-success-container/40 text-success",
+  PENDING: "bg-warning-container/45 text-warning",
+  REJECTED: "bg-error-container/45 text-error",
 };
 
 export const STATUS_LABELS: Record<string, string> = {
@@ -139,19 +139,18 @@ export const SOURCE_LABELS: Record<string, string> = {
   PREDICTOR: "Predittore",
 };
 
-/** Badge style for a leave row by source. Predictor stands out in violet. */
+/** Badge style for a leave row by source. Predictor uses the tertiary data color. */
 export const SOURCE_BADGE: Record<string, string> = {
-  MANAGER: "bg-surface-container-high text-on-surface-variant",
-  EXTERNAL_API: "bg-surface-container-high text-on-surface-variant",
-  PREDICTOR: "bg-violet-100 text-violet-800",
+  MANAGER: "bg-surface-container-low text-on-surface-variant",
+  EXTERNAL_API: "bg-surface-container-low text-on-surface-variant",
+  PREDICTOR: "bg-tertiary-container/15 text-tertiary",
 };
 
 /**
- * Ghost style for predictor days: dashed violet outline = proposta (da
- * confermare), solid violet = confermata dall'HR. Replaces the leave-type color
- * wherever a predictor day is rendered (calendari, piano ammortamento).
+ * Predictor days use a dashed tertiary outline for proposals and a solid
+ * outline after HR confirmation, in calendars and the amortization plan.
  */
 export const PREDICTOR_STYLES = {
-  unconfirmed: "border border-dashed border-violet-400 bg-violet-50 text-violet-700",
-  confirmed: "border border-violet-300 bg-violet-100 text-violet-800",
+  unconfirmed: "border border-dashed border-tertiary/60 bg-tertiary-container/10 text-tertiary",
+  confirmed: "border border-tertiary/40 bg-tertiary-container/20 text-tertiary",
 } as const;

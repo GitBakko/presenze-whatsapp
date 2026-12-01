@@ -6,12 +6,13 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ConfirmProvider";
-import { KeyRound, Copy, Check } from "lucide-react";
+import { KeyRound, Copy, Check, Camera } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { StatusBadge } from "@/components/StatusBadge";
 import { InfoBanner } from "@/components/InfoBanner";
 import { formatDateIsoIt } from "@/lib/date-utils";
 import { WorkTimeAdjustments } from "@/components/WorkTimeAdjustments";
+import type { ReactNode } from "react";
 
 interface EmployeeProfile {
   id: string;
@@ -34,6 +35,13 @@ interface EmployeeProfile {
   terminationDate: string | null;
   terminationReason: string | null;
 }
+
+const inputClass = "mt-2 min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-3 text-base text-on-surface outline-2 outline-transparent outline-offset-[-3px] placeholder:text-on-surface-variant/70 hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:bg-surface-container-low disabled:opacity-55 sm:text-sm";
+const labelClass = "block text-sm font-medium text-on-surface-variant";
+const helperClass = "mt-2 text-sm text-on-surface-variant";
+const secondaryButtonClass = "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant bg-surface-container-lowest px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50";
+const primaryButtonClass = "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50";
+const dangerButtonClass = "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-error/40 bg-surface-container-lowest px-4 text-sm font-medium text-error transition-colors hover:bg-error-container/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-error-container/60 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function EmployeeEditPage() {
   const { id } = useParams<{ id: string }>();
@@ -63,7 +71,6 @@ export default function EmployeeEditPage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  // Employee API Key state
   const confirm = useConfirm();
   const [apiKeyState, setApiKeyState] = useState<{
     exists: boolean;
@@ -288,16 +295,12 @@ export default function EmployeeEditPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center text-on-surface-variant">
-        Caricamento…
-      </div>
-    );
+    return <div className="flex min-h-64 items-center justify-center text-on-surface-variant" role="status">Caricamento…</div>;
   }
 
   if (!profile) {
     return (
-      <div className="rounded-lg bg-surface-container-lowest shadow-card p-8 text-center text-on-surface-variant">
+      <div className="mx-auto max-w-[960px] border-y border-outline-variant/60 px-4 py-12 text-center text-on-surface-variant">
         Dipendente non trovato
       </div>
     );
@@ -311,493 +314,275 @@ export default function EmployeeEditPage() {
     .slice(0, 2);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2">
+    <div className="mx-auto w-full max-w-[960px]">
+      <header className="mb-8 space-y-4 border-b border-outline-variant/60 pb-6">
         <Breadcrumb items={[
           { label: "Dipendenti", href: "/employees" },
-          { label: profile?.displayName || profile?.name || "…" },
-          { label: "Modifica Profilo" },
+          { label: profile.displayName || profile.name },
+          { label: "Modifica profilo" },
         ]} />
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Modifica Profilo</h1>
-      </div>
-
-      <div className="mx-auto max-w-lg rounded-lg bg-surface-container-lowest shadow-card p-6">
-        {/* Avatar section */}
-        <div className="mb-6 flex flex-col items-center gap-4">
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="group relative h-24 w-24 overflow-hidden rounded-full border-2 border-surface-container transition-colors hover:border-primary hover:shadow-elevated"
-          >
-            {preview ? (
-              <Image
-                src={preview}
-                alt="Avatar"
-                fill
-                unoptimized
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-primary-container text-2xl font-semibold text-on-primary-container">
-                {initials}
-              </div>
-            )}
-            <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-              <span className="text-sm font-medium text-white">Cambia</span>
-            </div>
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <p className="text-xs text-on-surface-variant">
-            Clicca per caricare un avatar (max 2MB)
-          </p>
+        <div>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Modifica profilo</h1>
+          <p className="mt-2 break-words text-base text-on-surface-variant">{profile.displayName || profile.name}</p>
         </div>
+      </header>
 
-        {/* Name fields */}
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="employee-name" className="mb-1 block text-sm font-medium text-on-surface-variant">
-              Nome originale (WhatsApp)
-            </label>
-            <input
-              id="employee-name"
-              type="text"
-              value={profile.name}
-              disabled
-              className="w-full rounded-lg border-0 bg-surface-container-highest px-3 py-2 text-sm text-on-surface-variant"
-            />
-          </div>
-          <div>
-            <label htmlFor="employee-display-name" className="mb-1 block text-sm font-medium text-on-surface-variant">
-              Nome visualizzato
-            </label>
-            <input
-              id="employee-display-name"
-              type="text"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder={profile.name}
-              className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-            />
-            <p className="mt-1 text-xs text-on-surface-variant">
-              Lascia vuoto per usare il nome originale
-            </p>
-          </div>
-
-          {/* Contract fields */}
-          <div>
-            <label htmlFor="employee-hire-date" className="mb-1 block text-sm font-medium text-on-surface-variant">
-              Data assunzione
-            </label>
-            <input
-              id="employee-hire-date"
-              type="date"
-              value={hireDate}
-              onChange={(e) => setHireDate(e.target.value)}
-              className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-            />
-            <p className="mt-1 text-xs text-on-surface-variant">
-              Per il calcolo della maturazione ferie/ROL
-            </p>
-          </div>
-          <div>
-            <label htmlFor="employee-contract-type" className="mb-1 block text-sm font-medium text-on-surface-variant">
-              Tipo contratto
-            </label>
-            <select
-              id="employee-contract-type"
-              value={contractType}
-              onChange={(e) => setContractType(e.target.value)}
-              className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
+      <div className="space-y-8">
+        <FormSection id="identity-section" title="Identità e avatar">
+          <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Carica un nuovo avatar"
+              className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border border-outline-variant transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-primary"
             >
-              <option value="FULL_TIME">Full-time (40h)</option>
-              <option value="PART_TIME">Part-time</option>
-            </select>
+              {preview ? (
+                <Image src={preview} alt="" fill unoptimized className="h-full w-full object-cover" />
+              ) : (
+                <div aria-hidden="true" className="flex h-full w-full items-center justify-center bg-primary-fixed/40 text-2xl font-semibold text-primary">
+                  {initials}
+                </div>
+              )}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Camera className="h-6 w-6 text-on-primary" strokeWidth={1.5} aria-hidden="true" />
+              </div>
+            </button>
+            <div>
+              <p className="text-sm font-medium text-on-surface">Foto del dipendente</p>
+              <p className="mt-1 text-sm text-on-surface-variant">Clicca per caricare un avatar (max 2MB)</p>
+            </div>
+            <input
+              ref={fileInputRef}
+              type="file"
+              aria-label="File avatar"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onChange={handleFileChange}
+              className="hidden"
+            />
           </div>
-          <div>
-            <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-surface-container-highest px-3 py-2.5">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <div>
+              <label htmlFor="employee-name" className={labelClass}>Nome originale (WhatsApp)</label>
+              <input id="employee-name" name="name" type="text" autoComplete="off" value={profile.name} disabled className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-55`} />
+            </div>
+            <div>
+              <label htmlFor="employee-display-name" className={labelClass}>Nome visualizzato</label>
               <input
+                id="employee-display-name"
+                name="displayName"
+                type="text"
+                autoComplete="name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder={profile.name}
+                className={inputClass}
+              />
+              <p className={helperClass}>Lascia vuoto per usare il nome originale</p>
+            </div>
+          </div>
+        </FormSection>
+
+        <FormSection id="contract-section" title="Contratto e maturazione">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <div>
+              <label htmlFor="employee-hire-date" className={labelClass}>Data assunzione</label>
+              <input id="employee-hire-date" name="hireDate" type="date" autoComplete="off" value={hireDate} onChange={(e) => setHireDate(e.target.value)} className={inputClass} />
+              <p className={helperClass}>Per il calcolo della maturazione ferie/ROL</p>
+            </div>
+            <div>
+              <label htmlFor="employee-contract-type" className={labelClass}>Tipo contratto</label>
+              <select id="employee-contract-type" name="contractType" value={contractType} onChange={(e) => setContractType(e.target.value)} className={inputClass}>
+                <option value="FULL_TIME">Full-time (40h)</option>
+                <option value="PART_TIME">Part-time</option>
+              </select>
+            </div>
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-sm bg-surface-container-low px-4 py-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus md:col-span-2">
+              <input
+                name="leavePredictorEnabled"
                 type="checkbox"
                 checked={leavePredictorEnabled}
                 onChange={(e) => setLeavePredictorEnabled(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-outline text-primary focus:ring-primary"
+                className="mt-1 h-4 w-4 shrink-0 rounded border-outline text-primary accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               />
               <span>
-                <span className="block text-sm font-medium text-on-surface">
-                  Predittore ammortamento ferie
-                </span>
-                <span className="mt-0.5 block text-xs text-on-surface-variant">
+                <span className="block text-sm font-medium text-on-surface">Predittore ammortamento ferie</span>
+                <span className="mt-1 block text-sm text-on-surface-variant">
                   Distribuisce automaticamente il residuo ferie/permessi sui giorni lavorativi futuri,
                   ricalcolato a ogni upload del monte. I giorni proposti vanno confermati dall&apos;HR.
                 </span>
               </span>
             </label>
           </div>
+        </FormSection>
 
-          {/* ── Canali di contatto ─────────────────────────────────── */}
-          <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-3 text-xs font-semibold tracking-wide text-on-surface-variant">
-              Canali di contatto
-            </h3>
-
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="employee-email" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Email
-                </label>
-                <input
-                  id="employee-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="mario.rossi@example.com"
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Usata per ricevere richieste ferie via email e per le notifiche di approvazione/rifiuto
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="employee-nfc-uid" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  UID tessera NFC
-                </label>
-                <input
-                  id="employee-nfc-uid"
-                  type="text"
-                  value={nfcUid}
-                  onChange={(e) => setNfcUid(e.target.value)}
-                  placeholder="es. 04A1B2C3"
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Usa caratteri esadecimali. Puoi anche associare un UID dal pannello{" "}
-                  <Link href="/settings/nfc" className="text-primary hover:underline">
-                    Postazione NFC
-                  </Link>
-                  .
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="payrollId" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Matricola paghe
-                </label>
-                <input
-                  id="payrollId"
-                  type="text"
-                  value={payrollId}
-                  onChange={(e) => setPayrollId(e.target.value)}
-                  placeholder="es. 5"
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Numero matricola del consulente paghe — usato per l&apos;import del tabulato.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="employee-telegram-chat-id" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                    Telegram chat ID
-                  </label>
-                  <input
-                    id="employee-telegram-chat-id"
-                    type="text"
-                    value={telegramChatId}
-                    onChange={(e) => setTelegramChatId(e.target.value)}
-                    placeholder="es. 123456789"
-                    className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="employee-telegram-username" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                    Username Telegram
-                  </label>
-                  <input
-                    id="employee-telegram-username"
-                    type="text"
-                    value={telegramUsername}
-                    onChange={(e) => setTelegramUsername(e.target.value)}
-                    placeholder="@username"
-                    className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                  />
-                </div>
-              </div>
-              <p className="text-xs text-on-surface-variant">
-                Il dipendente ottiene il chat ID scrivendo <code className="font-mono">/start</code> al bot. Puoi anche collegarlo dal pannello{" "}
-                <Link href="/settings/telegram" className="text-primary hover:underline">
-                  Bot Telegram
-                </Link>
-                .
+        <FormSection id="contact-section" title="Canali di contatto e identificativi">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <div>
+              <label htmlFor="employee-email" className={labelClass}>Email</label>
+              <input id="employee-email" name="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="mario.rossi@example.com" className={inputClass} />
+              <p className={helperClass}>Usata per ricevere richieste ferie via email e per le notifiche di approvazione/rifiuto</p>
+            </div>
+            <div>
+              <label htmlFor="employee-nfc-uid" className={labelClass}>UID tessera NFC</label>
+              <input id="employee-nfc-uid" name="nfcUid" type="text" autoComplete="off" value={nfcUid} onChange={(e) => setNfcUid(e.target.value)} placeholder="es. 04A1B2C3" className={inputClass} />
+              <p className={helperClass}>
+                Usa caratteri esadecimali. Puoi anche associare un UID dal pannello{" "}
+                <Link href="/settings/nfc" className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Postazione NFC</Link>.
               </p>
             </div>
-          </div>
-
-          {/* ── Saldi ferie e permessi ─────────────────────────────── */}
-          <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold tracking-wide text-on-surface-variant">
-              Saldi ferie e permessi (anno corrente)
-            </h3>
-            <p className="mb-3 text-xs text-on-surface-variant">
-              I valori di maturazione automatici (in base ad anzianità e contratto) e l&apos;utilizzato calcolato dalle richieste approvate restano gestiti dal sistema. Qui imposti i due riporti dall&apos;anno scorso e gli aggiustamenti manuali per allineare i totali alla busta paga.
+            <div>
+              <label htmlFor="payrollId" className={labelClass}>Matricola paghe</label>
+              <input id="payrollId" name="payrollId" type="text" autoComplete="off" value={payrollId} onChange={(e) => setPayrollId(e.target.value)} placeholder="es. 5" className={inputClass} />
+              <p className={helperClass}>Numero matricola del consulente paghe, usato per l&apos;import del tabulato.</p>
+            </div>
+            <div>
+              <label htmlFor="employee-telegram-chat-id" className={labelClass}>Telegram chat ID</label>
+              <input id="employee-telegram-chat-id" name="telegramChatId" type="text" autoComplete="off" value={telegramChatId} onChange={(e) => setTelegramChatId(e.target.value)} placeholder="es. 123456789" className={inputClass} />
+            </div>
+            <div>
+              <label htmlFor="employee-telegram-username" className={labelClass}>Username Telegram</label>
+              <input id="employee-telegram-username" name="telegramUsername" type="text" autoComplete="off" value={telegramUsername} onChange={(e) => setTelegramUsername(e.target.value)} placeholder="@username" className={inputClass} />
+            </div>
+            <p className={`${helperClass} mt-0 md:col-span-2`}>
+              Il dipendente ottiene il chat ID scrivendo <code className="font-mono">/start</code> al bot. Puoi anche collegarlo dal pannello{" "}
+              <Link href="/settings/telegram" className="rounded-sm text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Bot Telegram</Link>.
             </p>
+          </div>
+        </FormSection>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="vacation-carry-over" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Riporto ferie da anno precedente (giorni)
-                </label>
-                <input
-                  id="vacation-carry-over"
-                  type="number"
-                  step="0.5"
-                  value={vacationCarryOver}
-                  onChange={(e) => setVacationCarryOver(e.target.value)}
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm tabular-nums text-on-surface focus:border-primary focus:ring-0"
-                />
-              </div>
-              <div>
-                <label htmlFor="rol-carry-over" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Riporto ROL da anno precedente (ore)
-                </label>
-                <input
-                  id="rol-carry-over"
-                  type="number"
-                  step="0.5"
-                  value={rolCarryOver}
-                  onChange={(e) => setRolCarryOver(e.target.value)}
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm tabular-nums text-on-surface focus:border-primary focus:ring-0"
-                />
-              </div>
-              <div>
-                <label htmlFor="vacation-accrual-adjust" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Rettifica ferie maturate (giorni)
-                </label>
-                <input
-                  id="vacation-accrual-adjust"
-                  type="number"
-                  step="0.5"
-                  value={vacationAccrualAdjust}
-                  onChange={(e) => setVacationAccrualAdjust(e.target.value)}
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm tabular-nums text-on-surface focus:border-primary focus:ring-0"
-                />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Positivo se la busta paga ne mostra di più del sistema, negativo se di meno
-                </p>
-              </div>
-              <div>
-                <label htmlFor="rol-accrual-adjust" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                  Rettifica ROL maturati (ore)
-                </label>
-                <input
-                  id="rol-accrual-adjust"
-                  type="number"
-                  step="0.5"
-                  value={rolAccrualAdjust}
-                  onChange={(e) => setRolAccrualAdjust(e.target.value)}
-                  className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm tabular-nums text-on-surface focus:border-primary focus:ring-0"
-                />
-              </div>
+        <FormSection
+          id="balances-section"
+          title="Saldi ferie e permessi (anno corrente)"
+          description="I valori di maturazione automatici (in base ad anzianità e contratto) e l'utilizzato calcolato dalle richieste approvate restano gestiti dal sistema. Qui imposti i due riporti dall'anno scorso e gli aggiustamenti manuali per allineare i totali alla busta paga."
+        >
+          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+            <div>
+              <label htmlFor="vacation-carry-over" className={labelClass}>Riporto ferie da anno precedente (giorni)</label>
+              <input id="vacation-carry-over" name="vacationCarryOver" type="number" inputMode="decimal" autoComplete="off" step="0.5" value={vacationCarryOver} onChange={(e) => setVacationCarryOver(e.target.value)} className={`${inputClass} tabular-nums`} />
+            </div>
+            <div>
+              <label htmlFor="rol-carry-over" className={labelClass}>Riporto ROL da anno precedente (ore)</label>
+              <input id="rol-carry-over" name="rolCarryOver" type="number" inputMode="decimal" autoComplete="off" step="0.5" value={rolCarryOver} onChange={(e) => setRolCarryOver(e.target.value)} className={`${inputClass} tabular-nums`} />
+            </div>
+            <div>
+              <label htmlFor="vacation-accrual-adjust" className={labelClass}>Rettifica ferie maturate (giorni)</label>
+              <input id="vacation-accrual-adjust" name="vacationAccrualAdjust" type="number" inputMode="decimal" autoComplete="off" step="0.5" value={vacationAccrualAdjust} onChange={(e) => setVacationAccrualAdjust(e.target.value)} className={`${inputClass} tabular-nums`} />
+              <p className={helperClass}>Positivo se la busta paga ne mostra di più del sistema, negativo se di meno</p>
+            </div>
+            <div>
+              <label htmlFor="rol-accrual-adjust" className={labelClass}>Rettifica ROL maturati (ore)</label>
+              <input id="rol-accrual-adjust" name="rolAccrualAdjust" type="number" inputMode="decimal" autoComplete="off" step="0.5" value={rolAccrualAdjust} onChange={(e) => setRolAccrualAdjust(e.target.value)} className={`${inputClass} tabular-nums`} />
             </div>
           </div>
+        </FormSection>
 
-          <WorkTimeAdjustments employeeId={id} />
-        </div>
+        <WorkTimeAdjustments employeeId={id} />
 
-          {/* ── API Key personale ──────────────────────────────────── */}
-          <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold tracking-wide text-on-surface-variant flex items-center gap-1.5">
-              <KeyRound className="h-3.5 w-3.5" /> API Key personale
-            </h3>
-            <p className="mb-3 text-xs text-on-surface-variant">
-              Consente al dipendente (o a un&apos;applicazione esterna) di leggere le proprie timbrature via API.
-              Endpoint: <code className="font-mono text-xs">GET /api/employee-portal/records?from=...&amp;to=...</code>
-            </p>
-
-            {apiKeyState === null ? (
-              <div className="text-xs text-on-surface-variant">Caricamento…</div>
-            ) : !apiKeyState.exists ? (
-              <button
-                type="button"
-                onClick={handleGenerateKey}
-                disabled={keyBusy}
-                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-card hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Genera API Key
-              </button>
-            ) : (
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 text-xs">
-                  <StatusBadge kind={apiKeyState.active ? "success" : "error"}>
-                    {apiKeyState.active ? "Attiva" : "Disattivata"}
-                  </StatusBadge>
-                  <span className="text-on-surface-variant">
-                    Creata il {apiKeyState.createdAt ? formatDateIsoIt(apiKeyState.createdAt) : "—"}
-                  </span>
-                </div>
-
-                {newKeyPlaintext && (
-                  <InfoBanner kind="warning" title="Nuova chiave generata">
-                    <p className="mb-2 text-xs">Copia questa chiave — non verrà più mostrata!</p>
-                    <div className="flex items-center gap-2">
-                      <code className="flex-1 break-all rounded bg-surface-container-low px-2 py-1 font-mono text-xs text-on-surface">
-                        {newKeyPlaintext}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={copyKey}
-                        className="inline-flex items-center gap-1 rounded-md bg-warning-container px-2.5 py-1 text-xs font-medium text-warning hover:bg-warning-container/80"
-                      >
-                        {keyCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                        {keyCopied ? "Copiata" : "Copia"}
-                      </button>
-                    </div>
-                  </InfoBanner>
-                )}
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleGenerateKey}
-                    disabled={keyBusy}
-                    className="rounded-md bg-surface-container-high px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Rigenera
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleToggleActive}
-                    disabled={keyBusy}
-                    className="rounded-md bg-surface-container-high px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-highest disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {apiKeyState.active ? "Disattiva" : "Riattiva"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDeleteKey}
-                    disabled={keyBusy}
-                    className="rounded-md bg-error-container px-3 py-1.5 text-xs font-medium text-error hover:bg-error-container/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    Elimina
-                  </button>
-                </div>
+        <FormSection
+          id="api-key-section"
+          title="API Key personale"
+          titleIcon={<KeyRound className="h-5 w-5 text-on-surface-variant" strokeWidth={1.5} aria-hidden="true" />}
+          description="Consente al dipendente (o a un'applicazione esterna) di leggere le proprie timbrature via API."
+        >
+          <p className="mb-5 break-words text-sm text-on-surface-variant">Endpoint: <code className="font-mono text-sm">GET /api/employee-portal/records?from=...&amp;to=...</code></p>
+          {apiKeyState === null ? (
+            <div className="text-sm text-on-surface-variant" role="status">Caricamento…</div>
+          ) : !apiKeyState.exists ? (
+            <button type="button" onClick={handleGenerateKey} disabled={keyBusy} aria-busy={keyBusy} className={primaryButtonClass}>
+              {keyBusy ? "Generazione…" : "Genera API Key"}
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <StatusBadge kind={apiKeyState.active ? "success" : "error"}>{apiKeyState.active ? "Attiva" : "Disattivata"}</StatusBadge>
+                <span className="text-on-surface-variant">Creata il {apiKeyState.createdAt ? formatDateIsoIt(apiKeyState.createdAt) : "non disponibile"}</span>
               </div>
-            )}
-          </div>
 
-          {/* ── Fine rapporto ──────────────────────────────────────── */}
-          <div className="border-t border-surface-container pt-4">
-            <h3 className="mb-1 text-xs font-semibold tracking-wide text-error">
-              Fine rapporto
-            </h3>
-            {profile.terminationDate ? (
-              <div className="space-y-3">
-                <p className="text-sm text-on-surface-variant">
-                  Cessato il <strong>{formatDateIsoIt(profile.terminationDate)}</strong>
-                  {profile.terminationReason ? ` — ${profile.terminationReason}` : ""}.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleReactivate}
-                  disabled={terminating}
-                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Riattiva
-                </button>
+              {newKeyPlaintext && (
+                <InfoBanner kind="warning" title="Nuova chiave generata">
+                  <p className="mb-3 text-sm">Copia questa chiave, non verrà più mostrata.</p>
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                    <code className="min-w-0 flex-1 break-all rounded-sm bg-surface-container-lowest px-3 py-2 font-mono text-xs text-on-surface">{newKeyPlaintext}</code>
+                    <button type="button" onClick={copyKey} className={secondaryButtonClass}>
+                      {keyCopied ? <Check className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Copy className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+                      {keyCopied ? "Copiata" : "Copia"}
+                    </button>
+                  </div>
+                </InfoBanner>
+              )}
+
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={handleGenerateKey} disabled={keyBusy} className={secondaryButtonClass}>Rigenera</button>
+                <button type="button" onClick={handleToggleActive} disabled={keyBusy} className={secondaryButtonClass}>{apiKeyState.active ? "Disattiva" : "Riattiva"}</button>
+                <button type="button" onClick={handleDeleteKey} disabled={keyBusy} className={dangerButtonClass}>Elimina</button>
               </div>
-            ) : (
-              <div className="space-y-3">
-                <p className="mb-1 text-xs text-on-surface-variant">
-                  Marca il dipendente come cessato dalla data scelta. Lo storico resta intatto; tessera NFC e chat Telegram vengono liberate.
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="termination-date" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                      Data cessazione
-                    </label>
-                    <input
-                      id="termination-date"
-                      type="date"
-                      value={terminationDate}
-                      onChange={(e) => setTerminationDate(e.target.value)}
-                      className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="termination-reason" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                      Motivo
-                    </label>
-                    <select
-                      id="termination-reason"
-                      value={terminationReason}
-                      onChange={(e) => setTerminationReason(e.target.value as "RESIGNATION" | "DISMISSAL" | "OTHER")}
-                      className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                    >
-                      <option value="RESIGNATION">Dimissioni</option>
-                      <option value="DISMISSAL">Licenziamento</option>
-                      <option value="OTHER">Altro</option>
-                    </select>
-                  </div>
+            </div>
+          )}
+        </FormSection>
+
+        <FormSection id="termination-section" title="Fine rapporto" danger>
+          {profile.terminationDate ? (
+            <div className="space-y-4">
+              <p className="text-base text-on-surface-variant">
+                Cessato il <strong className="font-semibold text-on-surface">{formatDateIsoIt(profile.terminationDate)}</strong>
+                {profile.terminationReason ? `, ${profile.terminationReason}` : ""}.
+              </p>
+              <button type="button" onClick={handleReactivate} disabled={terminating} aria-busy={terminating} className={primaryButtonClass}>Riattiva</button>
+            </div>
+          ) : (
+            <div>
+              <p className="mb-5 text-sm text-on-surface-variant">Marca il dipendente come cessato dalla data scelta. Lo storico resta intatto; tessera NFC e chat Telegram vengono liberate.</p>
+              <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+                <div>
+                  <label htmlFor="termination-date" className={labelClass}>Data cessazione</label>
+                  <input id="termination-date" name="terminationDate" type="date" autoComplete="off" value={terminationDate} onChange={(e) => setTerminationDate(e.target.value)} className={inputClass} />
                 </div>
                 <div>
-                  <label htmlFor="termination-note" className="mb-1 block text-sm font-medium text-on-surface-variant">
-                    Nota (opzionale)
-                  </label>
-                  <input
-                    id="termination-note"
-                    type="text"
-                    value={terminationNote}
-                    onChange={(e) => setTerminationNote(e.target.value)}
-                    placeholder="es. trasferimento sede"
-                    className="w-full rounded-lg border-0 border-b-2 border-transparent bg-surface-container-highest px-3 py-2 text-sm text-on-surface focus:border-primary focus:ring-0"
-                  />
+                  <label htmlFor="termination-reason" className={labelClass}>Motivo</label>
+                  <select id="termination-reason" name="terminationReason" value={terminationReason} onChange={(e) => setTerminationReason(e.target.value as "RESIGNATION" | "DISMISSAL" | "OTHER")} className={inputClass}>
+                    <option value="RESIGNATION">Dimissioni</option>
+                    <option value="DISMISSAL">Licenziamento</option>
+                    <option value="OTHER">Altro</option>
+                  </select>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleTerminate}
-                  disabled={terminating}
-                  className="rounded-md bg-error-container px-4 py-2 text-sm font-medium text-error hover:bg-error-container/80 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {terminating ? "Elaborazione…" : "Termina rapporto"}
-                </button>
+                <div className="md:col-span-2">
+                  <label htmlFor="termination-note" className={labelClass}>Nota (opzionale)</label>
+                  <input id="termination-note" name="terminationNote" type="text" autoComplete="off" value={terminationNote} onChange={(e) => setTerminationNote(e.target.value)} placeholder="es. trasferimento sede" className={inputClass} />
+                </div>
               </div>
-            )}
-          </div>
-
-        {/* Save */}
-        <div className="mt-6 flex items-center justify-between">
-          {message && (
-            <span
-              className={`text-sm font-medium ${message.type === "ok" ? "text-success" : "text-error"}`}
-            >
-              {message.text}
-            </span>
+              <button type="button" onClick={handleTerminate} disabled={terminating} aria-busy={terminating} className={`${dangerButtonClass} mt-5`}>
+                {terminating ? "Elaborazione…" : "Termina rapporto"}
+              </button>
+            </div>
           )}
-          <div className="ml-auto flex gap-3">
-            <button
-              type="button"
-              onClick={() => router.push(`/employees/${id}`)}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low"
-            >
-              Calendario
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-card transition-colors hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
-            >
+        </FormSection>
+
+        <div className="flex flex-col gap-4 border-t border-outline-variant/60 pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <div aria-live="polite">
+            {message && <p role="status" className={`text-sm font-medium ${message.type === "ok" ? "text-success" : "text-error"}`}>{message.text}</p>}
+          </div>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => router.push(`/employees/${id}`)} className={secondaryButtonClass}>Calendario</button>
+            <button type="button" onClick={handleSave} disabled={saving} aria-busy={saving} className={primaryButtonClass}>
               {saving ? "Salvataggio…" : "Salva"}
             </button>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function FormSection({ id, title, description, titleIcon, danger = false, children }: { id: string; title: string; description?: string; titleIcon?: ReactNode; danger?: boolean; children: ReactNode }) {
+  return (
+    <section className="border-t border-outline-variant/60 pt-6" aria-labelledby={`${id}-title`}>
+      <div className="mb-5">
+        <h2 id={`${id}-title`} className={`flex items-center gap-2 font-display text-lg font-semibold ${danger ? "text-error" : "text-on-surface"}`}>
+          {titleIcon}{title}
+        </h2>
+        {description && <p className="mt-2 max-w-3xl text-sm text-on-surface-variant">{description}</p>}
+      </div>
+      {children}
+    </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RefreshCw, ChevronLeft, CalendarClock, Trash2 } from "lucide-react";
+import { RefreshCw, ChevronLeft, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useNotificationsContext } from "@/components/NotificationsProvider";
 import { todayRome } from "@/lib/tz";
@@ -103,7 +103,7 @@ export default function AmortizationPage() {
       const res = await fetch(`/api/leaves/predictor/${day.id}/reschedule`, { method: "POST" });
       if (res.ok) {
         const data = await res.json();
-        toast.success(`Giorno ${data.excludedDate} escluso — piano ricalcolato (${data.created} giorni)`);
+        toast.success(`Giorno ${data.excludedDate} escluso, piano ricalcolato (${data.created} giorni)`);
         await fetchPlan();
       } else {
         const err = await res.json().catch(() => ({}));
@@ -212,28 +212,29 @@ export default function AmortizationPage() {
     : employees;
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link href="/leaves" className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-            <ChevronLeft className="h-3.5 w-3.5" /> Ferie
+    <div className="space-y-8 font-body">
+      <header className="flex flex-col gap-5 border-b border-outline-variant/50 pb-6 xl:flex-row xl:items-end xl:justify-between">
+        <div className="min-w-0">
+          <Link href="/leaves" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary-container hover:underline">
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Ferie
           </Link>
-          <h1 className="flex items-center gap-2 font-display text-xl font-semibold text-on-surface">
-            <CalendarClock className="h-5 w-5 text-primary" />
+          <h1 className="font-display text-2xl font-semibold tracking-display text-on-surface">
             Piano ammortamento {year}
           </h1>
-          <p className="mt-0.5 text-sm text-on-surface-variant">
-            {totalPlanned} giorni pianificati · {totalToConfirm} da confermare
-          </p>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-on-surface-variant">
+            <span className="tabular-nums">{totalPlanned} giorni pianificati</span>
+            <span className="border-l border-outline-variant/60 pl-4 tabular-nums">{totalToConfirm} da confermare</span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {employees.length > 1 && (
             <select
+              name="plan-employee-filter"
+              autoComplete="off"
               value={employeeFilter}
               onChange={(e) => setEmployeeFilter(e.target.value)}
               aria-label="Filtra per dipendente"
-              className="rounded-lg border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus:border-primary focus:outline-none"
+              className="min-h-11 rounded-lg border border-outline-variant/60 bg-surface-container-lowest px-3 text-base text-on-surface transition-colors focus:border-primary sm:text-sm"
             >
               <option value="">Tutti i dipendenti</option>
               {employees.map((e) => (
@@ -242,38 +243,41 @@ export default function AmortizationPage() {
             </select>
           )}
           <button
+            type="button"
             onClick={recompute}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+            aria-busy={busy}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container active:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55"
           >
-            <RefreshCw className={`h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${busy ? "motion-safe:animate-spin" : ""}`} strokeWidth={1.5} aria-hidden="true" />
             Ricalcola
           </button>
           {hasFutureDays && (
             <button
+              type="button"
               onClick={() => deletePlan()}
               disabled={busy}
               title="Elimina tutti i giorni futuri del predittore (anche confermati)"
-              className="inline-flex items-center gap-2 rounded-lg border border-error/40 px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/50 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-error/40 px-4 text-sm font-medium text-error transition-colors hover:bg-error-container/40 active:bg-error-container/60 disabled:cursor-not-allowed disabled:opacity-55"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Elimina piano
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {loading ? (
-        <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant">
+        <div className="border-y border-outline-variant/50 px-4 py-16 text-center text-sm text-on-surface-variant" role="status">
           Caricamento…
         </div>
       ) : employees.length === 0 ? (
-        <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-8 text-center text-sm text-on-surface-variant">
+        <div className="border-y border-dashed border-outline-variant/60 px-4 py-12 text-center text-sm text-on-surface-variant">
           Nessun dipendente con predittore attivo. Abilita il predittore dal profilo di un dipendente
-          (Modifica → &quot;Predittore ammortamento ferie&quot;).
+          (Modifica, &quot;Predittore ammortamento ferie&quot;).
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-10">
           {visibleEmployees.map((emp) => (
             <PlanByEmployee
               key={emp.employeeId}

@@ -16,17 +16,17 @@ export function DashboardPeriodFilter({
   onChange: (p: DashboardPeriod) => void;
 }) {
   return (
-    <div role="group" aria-label="Periodo dashboard" className="flex gap-1 rounded-lg bg-surface-container-high p-1">
+    <div role="group" aria-label="Periodo dashboard" className="flex border-b border-rule">
       {PERIODS.map((p) => (
         <button
           key={p.value}
           type="button"
           aria-pressed={value === p.value}
           onClick={() => onChange(p.value)}
-          className={`min-h-11 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+          className={`-mb-px min-h-11 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors duration-150 ease-out hover:text-ink active:bg-paper-2 focus-visible:outline-focus motion-reduce:transition-none ${
             value === p.value
-              ? "bg-surface-container-lowest text-primary shadow-sm"
-              : "text-on-surface-variant hover:bg-surface-container hover:text-on-surface"
+              ? "border-accent text-ink"
+              : "border-transparent text-ink-2"
           }`}
         >
           {p.label}

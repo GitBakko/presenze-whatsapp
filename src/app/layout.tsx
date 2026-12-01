@@ -1,24 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-inter",
-  display: "swap",
-});
 
 const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  weight: ["400", "500", "600"],
   variable: "--font-manrope",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "ePartner HR",
-  description: "Gestione presenze e risorse umane — ePartner",
+  description: "ePartner, gestione presenze e risorse umane",
   icons: {
     icon: "/favicon.png",
     apple: "/favicon.png",
@@ -37,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="it" className={`${inter.variable} ${manrope.variable}`}>
+    <html lang="it" className={manrope.variable}>
       <body className="bg-surface font-sans text-on-surface antialiased">
         <a
           href="#main-content"

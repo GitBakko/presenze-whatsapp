@@ -52,14 +52,13 @@ function fmtDate(d: string): string {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-surface-container-low px-3 py-2">
-      <p className="text-xs font-semibold tracking-wider text-on-surface-variant">{label}</p>
-      <p className="mt-0.5 text-sm font-semibold tabular-nums text-on-surface">{value}</p>
+    <div className="min-w-0 border-t border-outline-variant/40 py-3 sm:px-3">
+      <dt className="text-xs font-medium text-on-surface-variant">{label}</dt>
+      <dd className="mt-1 text-lg font-semibold tabular-nums text-on-surface">{value}</dd>
     </div>
   );
 }
 
-/** Compact burn-down of the employee's unified monte across the year. */
 function MonteSparkline({
   months,
   trend,
@@ -73,11 +72,11 @@ function MonteSparkline({
   if (rows.length === 0 || rows.every((r) => r.monte === null)) return null;
   return (
     <div aria-label="Andamento mensile del monte ferie e permessi in giorni">
-      <ResponsiveContainer width="100%" height={110}>
-        <LineChart data={rows} margin={{ top: 6, right: 8, bottom: 0, left: -18 }}>
+      <ResponsiveContainer width="100%" height={120}>
+        <LineChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-surface-container)" vertical={false} />
-          <XAxis dataKey="mese" tick={{ fontSize: 10, fill: "var(--color-on-surface-variant)" }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 10, fill: "var(--color-on-surface-variant)" }} axisLine={false} tickLine={false} width={40} />
+          <XAxis dataKey="mese" tick={{ fontSize: 11, fill: "var(--color-on-surface-variant)" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 11, fill: "var(--color-on-surface-variant)" }} axisLine={false} tickLine={false} width={40} />
           <Tooltip
             contentStyle={{ borderRadius: 8, border: "1px solid var(--color-outline-variant)", fontSize: 12 }}
             formatter={(value) => [`${value} gg`, "monte"]}
@@ -88,10 +87,10 @@ function MonteSparkline({
               x={currentMonthLabel}
               stroke="var(--color-on-surface-variant)"
               strokeDasharray="4 3"
-              label={{ value: "oggi", position: "top", fontSize: 9, fill: "var(--color-on-surface-variant)" }}
+              label={{ value: "oggi", position: "top", fontSize: 11, fill: "var(--color-on-surface-variant)" }}
             />
           )}
-          <Line type="monotone" dataKey="monte" stroke="#7c3aed" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
+          <Line type="monotone" dataKey="monte" stroke="var(--color-primary)" strokeWidth={2} dot={false} connectNulls={false} isAnimationActive={false} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -128,8 +127,6 @@ export function PlanByEmployee({
   const today = todayRome();
   const futureDays = emp.days.filter((d) => d.date > today).length;
 
-  // Days grouped by month (1-based month number, chronological) so the admin
-  // sees the burn-down month by month with the accrual step at each change.
   const byMonth = useMemo(() => {
     const map = new Map<number, PlanDay[]>();
     for (const d of emp.days) {
@@ -142,44 +139,44 @@ export function PlanByEmployee({
   }, [emp.days]);
 
   return (
-    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-card">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 border-b border-surface-container px-5 py-3">
-        <h3 className="font-display text-sm font-semibold text-on-surface">{emp.name}</h3>
-        <div className="flex items-center gap-2">
+    <section aria-labelledby={`plan-employee-${emp.employeeId}`} className="border-y border-outline-variant/60 bg-surface-container-lowest">
+      <div className="flex flex-col gap-3 border-b border-outline-variant/40 px-1 py-4 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <h2 id={`plan-employee-${emp.employeeId}`} className="font-display text-lg font-semibold text-on-surface">{emp.name}</h2>
           {toConfirm > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-warning-container px-2 py-0.5 text-xs font-semibold text-warning">
-              {toConfirm} da confermare
-            </span>
+            <span className="text-xs font-medium text-warning">{toConfirm} da confermare</span>
           ) : emp.days.length > 0 ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-container px-2 py-0.5 text-xs font-semibold text-success">
-              <CheckCircle2 className="h-3 w-3" /> tutti confermati
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+              <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Tutti confermati
             </span>
           ) : null}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           {toConfirm > 0 && (
             <button
+              type="button"
               onClick={() => onConfirmAll(emp)}
               disabled={busy}
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary/40 px-4 text-sm font-medium text-primary transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-primary/5 active:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-55"
             >
-              <CheckCheck className="h-4 w-4" /> Conferma tutti
+              <CheckCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Conferma tutti
             </button>
           )}
           {futureDays > 0 && (
             <button
+              type="button"
               onClick={() => onDeleteAll(emp)}
               disabled={busy}
               title="Elimina tutti i giorni futuri del predittore (anche confermati)"
-              className="inline-flex items-center gap-1 rounded-lg border border-error/40 px-3 py-1.5 text-xs font-semibold text-error hover:bg-error-container/50 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-error/40 px-4 text-sm font-medium text-error transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-error-container/40 active:bg-error-container/60 disabled:cursor-not-allowed disabled:opacity-55"
             >
-              <Trash2 className="h-4 w-4" /> Elimina tutti
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Elimina tutti
             </button>
           )}
         </div>
       </div>
 
-      {/* Summary — decision support: current monte, monthly accrual step, year-end residuals */}
-      <div className="grid grid-cols-2 gap-3 border-b border-surface-container bg-surface-container-low/30 px-5 py-3 sm:grid-cols-4 xl:grid-cols-7">
+      <dl className="grid grid-cols-2 gap-x-4 border-b border-outline-variant/40 px-1 pb-3 sm:grid-cols-4 sm:px-4 xl:grid-cols-7">
         <Stat label="Monte attuale" value={`${emp.monteTodayDays} gg`} />
         <Stat label="Accumulo mese" value={`+${emp.monthlyAccrualDays} gg`} />
         <Stat label="Ferie al 31/12" value={`${emp.vacationRemaining} gg`} />
@@ -187,114 +184,115 @@ export function PlanByEmployee({
         <Stat label="Pianificati" value={`${emp.days.length}`} />
         <Stat label="Da pianificare" value={`${emp.pool.totalDays} gg`} />
         <Stat label="Scarto" value={`${emp.pool.scrapHours} h`} />
-      </div>
+      </dl>
 
-      {/* Burn-down: monte per month (accrual up, planned leave down) */}
-      <div className="border-b border-surface-container px-5 pb-1 pt-3">
-        <p className="mb-1 text-xs font-semibold tracking-wider text-on-surface-variant">
-          Andamento monte (gg) — decrescita con il piano
-        </p>
+      <div className="border-b border-outline-variant/40 px-1 pb-2 pt-4 sm:px-4">
+        <h3 className="mb-2 text-sm font-medium text-on-surface-variant">
+          Andamento monte (gg), decrescita con il piano
+        </h3>
         <MonteSparkline months={months} trend={emp.trend} currentMonthLabel={currentMonthLabel} />
       </div>
 
-      {/* Admin-vetoed days */}
       {emp.exclusions.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-surface-container px-5 py-2">
-          <span className="text-xs font-semibold tracking-wider text-on-surface-variant">Giorni esclusi</span>
+        <div className="flex flex-wrap items-center gap-2 border-b border-outline-variant/40 px-1 py-3 sm:px-4">
+          <span className="pr-2 text-xs font-medium text-on-surface-variant">Giorni esclusi</span>
           {emp.exclusions.map((x) => (
             <span
               key={x.id}
-              className="inline-flex items-center gap-1 rounded-full bg-surface-container px-2 py-0.5 text-xs font-semibold text-on-surface-variant"
+              className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-surface-container-low pl-3 text-xs font-medium tabular-nums text-on-surface-variant"
               title="Il predittore non pianifica su questo giorno"
             >
-              <CalendarX2 className="h-3 w-3" /> {fmtDate(x.date)}
+              <CalendarX2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> {fmtDate(x.date)}
               <button
+                type="button"
                 onClick={() => onRemoveExclusion(x)}
                 disabled={busy}
                 aria-label={`Rimuovi esclusione ${x.date}`}
                 title="Rendi di nuovo pianificabile"
-                className="rounded-full p-0.5 hover:bg-surface-container-high hover:text-error disabled:opacity-50"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-surface-container-high hover:text-error active:bg-surface-container-highest disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <X className="h-3 w-3" />
+                <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               </button>
             </span>
           ))}
         </div>
       )}
 
-      {/* Days, month by month */}
       {emp.days.length === 0 ? (
-        <div className="px-5 py-4 text-center text-xs text-on-surface-variant">
+        <div className="px-1 py-6 text-center text-sm text-on-surface-variant sm:px-4">
           Nessun giorno pianificato. Usa &quot;Ricalcola&quot; per generare il piano.
         </div>
       ) : (
         byMonth.map(([monthNum, days]) => {
           const label = months[monthNum - 1] ?? String(monthNum);
           const endOfMonthMonte = emp.trend[monthNum - 1];
-          // monte-trend snapshots the CURRENT month as-of-today, not month-end.
           const isCurrentMonth = label === currentMonthLabel;
           return (
             <div key={monthNum}>
-              <div className="flex items-center justify-between gap-2 bg-surface-container-low/50 px-5 py-1.5">
-                <span className="text-xs font-semibold tracking-wider text-on-surface-variant">{label}</span>
-                <span className="text-xs tabular-nums text-on-surface-variant">
-                  {days.length} gg pianificati · +{emp.monthlyAccrualDays} gg maturati
-                  {endOfMonthMonte != null && <> · monte {isCurrentMonth ? "oggi" : "a fine mese"} ≈ <b>{endOfMonthMonte} gg</b></>}
-                </span>
+              <div className="flex flex-col gap-1 border-b border-surface-container-low bg-surface-container-low/40 px-1 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
+                <h3 className="text-sm font-semibold capitalize text-on-surface">{label}</h3>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs tabular-nums text-on-surface-variant">
+                  <span>{days.length} gg pianificati</span>
+                  <span>+{emp.monthlyAccrualDays} gg maturati</span>
+                  {endOfMonthMonte != null && <span>Monte {isCurrentMonth ? "oggi" : "a fine mese"} ≈ <strong className="font-semibold text-on-surface">{endOfMonthMonte} gg</strong></span>}
+                </div>
               </div>
               <ul className="divide-y divide-surface-container-low">
                 {days.map((d) => {
                   const isCollision = collisionDates.has(d.date);
                   const isFuture = d.date > today;
                   return (
-                    <li key={d.id} className="flex items-center justify-between gap-2 px-5 py-2">
-                      <div className="flex items-center gap-2">
-                        <span className="w-14 text-xs font-semibold tabular-nums text-on-surface">{fmtDate(d.date)}</span>
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${d.confirmedAt ? PREDICTOR_STYLES.confirmed : PREDICTOR_STYLES.unconfirmed}`}>
-                          <Sparkles className="h-3 w-3" /> Ferie
+                    <li key={d.id} className="flex flex-col gap-2 px-1 py-3 sm:px-4 md:flex-row md:items-center md:justify-between">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+                        <span className="w-14 text-sm font-semibold tabular-nums text-on-surface">{fmtDate(d.date)}</span>
+                        <span className={`inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-medium ${d.confirmedAt ? PREDICTOR_STYLES.confirmed : PREDICTOR_STYLES.unconfirmed}`}>
+                          <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Ferie
                         </span>
                         {isCollision && (
-                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-warning" title="Più dipendenti in ferie in questo giorno">
-                            <AlertTriangle className="h-3 w-3" /> collisione
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-warning" title="Più dipendenti in ferie in questo giorno">
+                            <AlertTriangle className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Collisione
                           </span>
                         )}
                         {d.confirmedAt && (
-                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
-                            <CheckCircle2 className="h-3 w-3" /> confermato
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
+                            <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Confermato
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex shrink-0 items-center justify-end gap-1">
                         {!d.confirmedAt && (
                           <button
+                            type="button"
                             onClick={() => onConfirm(d.id)}
                             disabled={busy}
                             aria-label="Conferma giorno"
                             title="Conferma"
-                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-success hover:bg-success-container disabled:opacity-50"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-success transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-success-container/40 active:bg-success-container/60 disabled:cursor-not-allowed disabled:opacity-55"
                           >
-                            <CheckCheck className="h-5 w-5" />
+                            <CheckCheck className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                           </button>
                         )}
                         {isFuture && (
                           <button
+                            type="button"
                             onClick={() => onReschedule(d)}
                             disabled={busy}
                             aria-label="Rischedula giorno"
                             title="Rischedula (il dipendente non può quel giorno)"
-                            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-violet-50 hover:text-violet-700 disabled:opacity-50"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-tertiary-container/15 hover:text-tertiary active:bg-tertiary-container/25 disabled:cursor-not-allowed disabled:opacity-55"
                           >
-                            <CalendarX2 className="h-5 w-5" />
+                            <CalendarX2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                           </button>
                         )}
                         <button
+                          type="button"
                           onClick={() => onCancel(d)}
                           disabled={busy}
                           aria-label="Cancella giorno"
                           title="Cancella (non goduto)"
-                          className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-error disabled:opacity-50"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus hover:bg-error-container/40 hover:text-error active:bg-error-container/60 disabled:cursor-not-allowed disabled:opacity-55"
                         >
-                          <Trash2 className="h-5 w-5" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                         </button>
                       </div>
                     </li>
@@ -305,6 +303,6 @@ export function PlanByEmployee({
           );
         })
       )}
-    </div>
+    </section>
   );
 }

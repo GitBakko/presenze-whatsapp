@@ -1,4 +1,12 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(98.164% 0.0017 247.84) · accent: oklch(35.141% 0.0649 221.99) · display: Manrope · body: Manrope
+ * nav: HR sidebar with mobile drawer · signature: presence ledger and leave calendar · states: loading, empty, error
+ * axes: light/grotesk-sans/cool · posture: Restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, the repeated card mosaic is replaced by ruled ledgers and an agenda-first workbench */
+/* Hallmark · dismissed 49 · calendar day buttons use whitespace-nowrap and fixed grid tracks */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
 /* ── Equilibrium Enterprise / The Executive Ledger ── */
 @theme {
@@ -60,7 +68,7 @@
   --color-warning-container: #ffdea2;
 
   /* ─ Typography ─ */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 
   /* ─ Shadows ─ */
@@ -100,6 +108,17 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: translateY(1px);
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: not-allowed;
+    transform: none;
   }
 
   input,

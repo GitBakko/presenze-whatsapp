@@ -1,0 +1,29 @@
+{
+  "project": "ePartner HR",
+  "scope": "app",
+  "genre": "modern-minimal",
+  "depth": "full",
+  "branch": "feat/ui-professionale",
+  "preserve": [
+    "src/app/(dashboard)/page.tsx:27-76 data loading, authentication, notifications and handlers",
+    "src/app/(dashboard)/leaves/page.tsx:103-131 data fetching and state transitions",
+    "src/components/Sidebar.tsx:27-35 navigation items, roles and badge logic",
+    "src/app/globals.css:4-81 ePartner palette and Manrope display font",
+    "all API contracts, Prisma models and multi-tenant authorization"
+  ],
+  "introduce": [
+    "editorial HR workbench with agenda and presence ledger as primary objects",
+    "numeric registers and ruled tables instead of repeated stat cards",
+    "one Manrope family with fixed app type scale and tabular figures",
+    "calendar-first leave workflow with trend as supporting analysis",
+    "wider profile forms and consistent form/control recipes"
+  ],
+  "before": {
+    "floorFailures": 64,
+    "reflex": 1,
+    "warn": 1,
+    "links": 12,
+    "handlers": 133,
+    "source": ".hallmark/before.txt"
+  }
+}

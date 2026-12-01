@@ -19,7 +19,7 @@ import { hmToMinutes } from "@/lib/date-utils";
  * classifier (riuso quello del kiosk), il debounce e' lo stesso (10s).
  */
 
-import { prisma, getTenantId } from "./db";
+import { prisma, getTenantId, getUnscopedPrisma, runWithTenant } from "./db";
 import { Prisma } from "@prisma/client";
 import { todayRome, nowRomeHHMM, dowRome } from "./tz";
 import { decideAction, type KioskAction } from "./kiosk-classifier";
@@ -66,40 +66,20 @@ async function reply(chatId: string, text: string, withKeyboard = true) {
   }
 }
 
-// ── Risoluzione employee + log chat sconosciuti ──────────────────────
+// Risoluzione employee dal chat ID, senza contesto tenant globale
 
 async function resolveEmployee(message: TelegramMessage) {
   const chat = message.chat;
   const chatIdStr = String(chat.id);
 
-  const employee = await prisma.employee.findFirst({
+  const employees = await getUnscopedPrisma().employee.findMany({
     where: { telegramChatId: chatIdStr },
   });
 
-  if (employee) return employee;
-
-  // Upsert nella lista dei chat non riconosciuti per review admin
-  try {
-    await prisma.unrecognizedTelegramChat.upsert({
-      where: { tenantId_chatId: { tenantId: getTenantId(), chatId: chatIdStr } },
-      create: {
-        chatId: chatIdStr,
-        username: chat.username ?? message.from?.username ?? null,
-        firstName: chat.first_name ?? message.from?.first_name ?? null,
-        lastName: chat.last_name ?? message.from?.last_name ?? null,
-      },
-      update: {
-        lastSeenAt: new Date(),
-        attempts: { increment: 1 },
-        username: chat.username ?? message.from?.username ?? undefined,
-        firstName: chat.first_name ?? message.from?.first_name ?? undefined,
-        lastName: chat.last_name ?? message.from?.last_name ?? undefined,
-      },
-    });
-  } catch (err) {
-    console.error("[telegram] upsert unrecognized failed:", err);
+  if (employees.length === 1) return employees[0];
+  if (employees.length > 1) {
+    console.error("[telegram] chat ID associato a più dipendenti o tenant");
   }
-
   return null;
 }
 
@@ -726,8 +706,9 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
     return;
   }
 
-  // 2. Match comando o bottone
-  const ctx: CommandContext = { message, chatId: chatIdStr, employee };
+  // 2. Il tenant deriva soltanto dall'associazione Telegram del dipendente.
+  return runWithTenant(employee.tenantId, async () => {
+    const ctx: CommandContext = { message, chatId: chatIdStr, employee };
 
   // Bottone esatto?
   if (BUTTON_TO_HANDLER[text]) {
@@ -753,6 +734,7 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<void
 
   // Testo libero senza comando
   await reply(ctx.chatId, `Usa i pulsanti qui sotto o digita /help per la lista dei comandi.`);
+  });
 }
 
 // ── Notifica al dipendente: ferie approvata/rifiutata ────────────────

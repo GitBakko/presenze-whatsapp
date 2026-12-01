@@ -9,11 +9,11 @@
 import { NextRequest } from "next/server";
 import { createHash } from "crypto";
 import { getUnscopedPrisma } from "@/lib/db";
-import { enterTenantContext } from "@/lib/tenant-context";
 
 export interface EmployeeKeyResult {
   valid: true;
   employeeId: string;
+  tenantId: string;
 }
 
 export interface EmployeeKeyInvalid {
@@ -40,6 +40,5 @@ export async function validateEmployeeApiKey(
 
   if (!key || !key.active) return { valid: false };
 
-  enterTenantContext(key.tenantId);
-  return { valid: true, employeeId: key.employeeId };
+  return { valid: true, employeeId: key.employeeId, tenantId: key.tenantId };
 }

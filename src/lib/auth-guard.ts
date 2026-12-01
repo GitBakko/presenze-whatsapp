@@ -1,7 +1,7 @@
 import type { Session } from "next-auth";
 import { auth } from "./auth";
 import { getUnscopedPrisma } from "./db";
-import { DEFAULT_TENANT_ID, enterTenantContext } from "./tenant-context";
+import { DEFAULT_TENANT_ID } from "./tenant-context";
 import { resolveTenantAccess } from "./tenant-access";
 
 export type AuthUser = Session["user"];
@@ -31,7 +31,6 @@ export async function checkAuthAny(): Promise<AuthUser | Response> {
     return Response.json({ error: "Accesso non consentito per questo tenant" }, { status: 403 });
   }
 
-  enterTenantContext(tenantId);
   user.activeTenantId = access.tenantId;
   user.tenantRole = access.tenantRole;
   user.employeeId = access.employeeId;

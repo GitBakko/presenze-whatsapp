@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { prisma, getTenantId } from "@/lib/db";
+import { prisma, getTenantId, runWithTenant } from "@/lib/db";
 import { validateApiKey } from "@/lib/api-key-auth";
 import { todayRome, nowRomeHHMM, dowRome } from "@/lib/tz";
 import { decideAction } from "@/lib/kiosk-classifier";
@@ -35,11 +35,14 @@ function normalizeUid(raw: string): string {
 }
 
 export async function POST(request: NextRequest) {
-  const isValid = await validateApiKey(request);
-  if (!isValid) {
+  const tenantId = await validateApiKey(request);
+  if (!tenantId) {
     return NextResponse.json({ status: "unauthorized", error: "API key non valida" }, { status: 401 });
   }
+  return runWithTenant(tenantId, () => handlePunch(request));
+}
 
+async function handlePunch(request: NextRequest) {
   let body: { uid?: unknown };
   try {
     body = await request.json();

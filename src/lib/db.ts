@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
-import { getTenantId } from "./tenant-context";
+import { headers } from "next/headers";
+import { getExplicitTenantId, getTenantId } from "./tenant-context";
 
 const TENANT_MODELS = new Set([
   "Employee",
@@ -45,13 +46,25 @@ export function getUnscopedPrisma(): PrismaClient {
   return basePrisma();
 }
 
+async function resolveRequestTenantId(): Promise<string> {
+  const explicitTenant = getExplicitTenantId();
+  if (explicitTenant) return explicitTenant;
+  try {
+    const requestHeaders = await headers();
+    return requestHeaders.get("x-tenant-id") ?? getTenantId();
+  } catch {
+    return getTenantId();
+  }
+}
+
 function tenantPrisma() {
-  const tenantId = getTenantId();
   return basePrisma().$extends({
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
           if (!model || !TENANT_MODELS.has(model)) return query(args);
+
+          const tenantId = await resolveRequestTenantId();
 
           const input = args as { where?: Record<string, unknown>; data?: unknown; create?: unknown };
           const scopedArgs = { ...input };

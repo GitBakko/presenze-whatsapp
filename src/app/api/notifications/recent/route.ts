@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
 import { notificationsBus } from "@/lib/notifications-bus";
-import { getTenantId } from "@/lib/tenant-context-core";
+import { getTenantId } from "@/lib/tenant-context";
 
 /**
  * GET /api/notifications/recent

@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Toaster, toast } from "sonner";
 import { Sidebar } from "./Sidebar";
 import { Menu, PanelLeftClose, LogOut, User, ChevronDown } from "lucide-react";
@@ -13,15 +12,13 @@ import { NotificationToast } from "./NotificationToast";
 import { ConfirmProvider } from "./ConfirmProvider";
 import { getInitials } from "@/lib/avatar-utils";
 import { StatusBadge } from "@/components/StatusBadge";
-import type { TenantBranding } from "@/types/tenant";
-
-type TenantOption = { id: string; slug: string; name: string; role: string };
+import { TenantSwitcher } from "@/components/TenantSwitcher";
+import type { TenantBranding, TenantChoice } from "@/types/tenant";
 
 export function DashboardShell({ children, brand }: { children: React.ReactNode; brand: TenantBranding }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { data: session, update: updateSession } = useSession();
-  const router = useRouter();
-  const [tenants, setTenants] = useState<TenantOption[]>([]);
+  const [tenants, setTenants] = useState<TenantChoice[]>([]);
   const [switchingTenant, setSwitchingTenant] = useState(false);
 
   useEffect(() => {
@@ -31,7 +28,7 @@ export function DashboardShell({ children, brand }: { children: React.ReactNode;
   useEffect(() => {
     fetch("/api/tenant")
       .then((response) => (response.ok ? response.json() : []))
-      .then((data: TenantOption[]) => setTenants(data))
+      .then((data: TenantChoice[]) => setTenants(data))
       .catch(() => setTenants([]));
   }, []);
 
@@ -77,7 +74,7 @@ export function DashboardShell({ children, brand }: { children: React.ReactNode;
         return;
       }
       await updateSession();
-      router.refresh();
+      window.location.assign(`${window.location.pathname}${window.location.search}`);
     } finally {
       setSwitchingTenant(false);
     }
@@ -126,22 +123,12 @@ export function DashboardShell({ children, brand }: { children: React.ReactNode;
 
               <div className="flex min-w-0 items-center gap-1 sm:gap-2">
                 {tenants.length > 1 && (
-                  <label className="flex min-w-0 items-center gap-2 text-xs text-ink-2">
-                    <span className="hidden sm:inline">Tenant</span>
-                    <select
-                      name="active-tenant"
-                      autoComplete="off"
-                      aria-label="Tenant attivo"
-                      value={activeTenantId}
-                      disabled={switchingTenant}
-                      onChange={(event) => switchTenant(event.target.value)}
-                      className="min-h-11 max-w-36 truncate rounded-card border border-rule bg-paper px-2 text-sm text-ink focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 sm:max-w-56"
-                    >
-                      {tenants.map((tenant) => (
-                        <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <TenantSwitcher
+                    tenants={tenants}
+                    value={activeTenantId}
+                    onChange={(tenantId) => void switchTenant(tenantId)}
+                    disabled={switchingTenant}
+                  />
                 )}
                 {userRole === "ADMIN" && <NotificationBell />}
 

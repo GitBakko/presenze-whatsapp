@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { getActiveTenantBranding } from "@/lib/tenant-branding";
 import { accentThemeVariables } from "@/lib/tenant-brand-theme";
+import { tenantIconMetadata } from "@/lib/tenant-icon-metadata";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -16,10 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: brand.appName,
     description: `${brand.name}, gestione presenze e risorse umane`,
-    icons: {
-      icon: brand.faviconUrl,
-      apple: brand.faviconUrl,
-    },
+    icons: tenantIconMetadata(brand),
   };
 }
 

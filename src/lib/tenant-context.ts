@@ -3,7 +3,8 @@ import { getTenantId as getGlobalTenantId, setTenantGlobal } from "./tenant-cont
 
 export { DEFAULT_TENANT_ID } from "./tenant-context-core";
 
-const tenantStorage = new AsyncLocalStorage<string>();
+const globalForTenant = globalThis as unknown as { __tenantStorage?: AsyncLocalStorage<string> };
+const tenantStorage = globalForTenant.__tenantStorage ??= new AsyncLocalStorage<string>();
 
 export function runWithTenant<T>(tenantId: string, callback: () => T): T {
   const previous = getGlobalTenantId();
@@ -18,6 +19,10 @@ export function runWithTenant<T>(tenantId: string, callback: () => T): T {
 export function enterTenantContext(tenantId: string): void {
   setTenantGlobal(tenantId);
   tenantStorage.enterWith(tenantId);
+}
+
+export function getExplicitTenantId(): string | null {
+  return tenantStorage.getStore() ?? null;
 }
 
 export function getTenantId(): string {

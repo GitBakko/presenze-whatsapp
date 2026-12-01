@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { toast } from "sonner";
 import { formatDate } from "@/lib/formatTime";
-import { Pencil, Trash2, UserPlus, X } from "lucide-react";
+import { CalendarDays, Pencil, Trash2, UserPlus, Users, X } from "lucide-react";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { InfoBanner } from "@/components/InfoBanner";
 import { useConfirm } from "@/components/ConfirmProvider";
@@ -21,6 +21,9 @@ interface Employee {
   terminationDate: string | null;
 }
 
+const actionClass = "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm px-2 text-sm font-medium text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container sm:px-3";
+const inputClass = "mt-2 min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-3 text-base text-on-surface outline-2 outline-transparent outline-offset-[-3px] placeholder:text-on-surface-variant/70 hover:bg-surface-container-low focus-visible:outline-focus sm:text-sm";
+
 function Avatar({ emp, size = "md" }: { emp: Employee; size?: "sm" | "md" }) {
   const name = emp.displayName || emp.name;
   const initials = name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
@@ -30,16 +33,17 @@ function Avatar({ emp, size = "md" }: { emp: Employee; size?: "sm" | "md" }) {
     return (
       <Image
         src={emp.avatarUrl}
-        alt={name}
+        alt=""
         width={size === "sm" ? 32 : 40}
         height={size === "sm" ? 32 : 40}
-        className={`${dim} rounded-full object-cover ring-2 ring-surface-container-lowest`}
+        className={`${dim} shrink-0 rounded-full object-cover ring-1 ring-outline-variant`}
       />
     );
   }
   return (
     <div
-      className={`${dim} flex items-center justify-center rounded-full bg-primary-container font-semibold text-on-primary-container ring-2 ring-surface-container-lowest`}
+      aria-hidden="true"
+      className={`${dim} flex shrink-0 items-center justify-center rounded-full bg-primary-fixed/40 font-semibold text-primary ring-1 ring-outline-variant`}
     >
       {initials}
     </div>
@@ -51,7 +55,6 @@ export default function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [showTerminated, setShowTerminated] = useState(false);
 
-  // Modal "Nuovo dipendente"
   const [showModal, setShowModal] = useState(false);
   const [formName, setFormName] = useState("");
   const [formDisplayName, setFormDisplayName] = useState("");
@@ -155,109 +158,100 @@ export default function EmployeesPage() {
     : employees.filter((e) => !e.terminationDate);
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-            Dipendenti
-          </h1>
-          <p className="mt-1 text-secondary">Elenco completo del personale.</p>
+    <div className="space-y-6">
+      <header className="flex flex-col gap-5 border-b border-outline-variant/60 pb-6 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Dipendenti</h1>
+          <p className="mt-2 text-base text-on-surface-variant">Elenco completo del personale.</p>
         </div>
-        <label className="flex items-center gap-2 text-sm text-on-surface-variant">
-          <input
-            type="checkbox"
-            checked={showTerminated}
-            onChange={(e) => setShowTerminated(e.target.checked)}
-            className="rounded border-outline-variant text-primary focus:ring-primary"
-          />
-          Mostra cessati
-        </label>
-        <button
-          type="button"
-          onClick={openModal}
-          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-on-primary shadow-card transition-shadow hover:bg-primary-container hover:shadow-elevated"
-        >
-          <UserPlus className="h-4 w-4" />
-          Nuovo dipendente
-        </button>
-      </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-2 text-sm text-on-surface-variant hover:bg-surface-container-low focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
+            <input
+              type="checkbox"
+              checked={showTerminated}
+              onChange={(e) => setShowTerminated(e.target.checked)}
+              className="h-4 w-4 rounded border-outline text-primary accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            />
+            Mostra cessati
+          </label>
+          <button
+            type="button"
+            onClick={openModal}
+            className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-container"
+          >
+            <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            Nuovo dipendente
+          </button>
+        </div>
+      </header>
 
       {loading ? (
-        <div className="flex h-64 items-center justify-center text-on-surface-variant">
+        <div className="flex min-h-64 items-center justify-center border-b border-outline-variant/60 text-on-surface-variant" role="status">
           Caricamento…
         </div>
       ) : visibleEmployees.length === 0 ? (
-        <div className="rounded-lg bg-surface-container-lowest p-8 text-center text-on-surface-variant shadow-card">
-          Nessun dipendente trovato. Crea il primo con &quot;Nuovo dipendente&quot; o importa un file WhatsApp.
+        <div className="flex flex-col items-center gap-4 border-b border-outline-variant/60 px-4 py-12 text-center">
+          <Users className="h-6 w-6 text-on-surface-variant" strokeWidth={1.5} aria-hidden="true" />
+          <p className="max-w-md text-base text-on-surface-variant">
+            Nessun dipendente trovato. Crea il primo con &quot;Nuovo dipendente&quot; o importa un file WhatsApp.
+          </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg bg-surface-container-lowest shadow-card">
-          <table className="w-full text-left text-sm">
+        <div>
+          <table className="w-full table-fixed text-left text-sm sm:table-auto">
+            <caption className="sr-only">Registro del personale</caption>
             <thead>
-              <tr className="border-b border-surface-container bg-surface-container-low">
-                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Dipendente</th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
-                  Giorni Registrati
-                </th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
-                  Ultima Presenza
-                </th>
-                <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">
-                  Azioni
-                </th>
+              <tr className="border-b border-outline-variant/60">
+                <th scope="col" className="px-2 py-3 text-xs font-medium text-on-surface-variant sm:px-4 sm:text-sm">Dipendente</th>
+                <th scope="col" className="hidden px-4 py-3 text-sm font-medium text-on-surface-variant md:table-cell">Giorni registrati</th>
+                <th scope="col" className="hidden px-4 py-3 text-sm font-medium text-on-surface-variant md:table-cell">Ultima presenza</th>
+                <th scope="col" className="w-[140px] px-2 py-3 text-right text-xs font-medium text-on-surface-variant sm:w-[310px] sm:px-4 sm:text-sm">Azioni</th>
               </tr>
             </thead>
             <tbody>
               {visibleEmployees.map((emp) => (
-                <tr
-                  key={emp.id}
-                  className="border-b border-surface-container transition-colors hover:bg-surface-container-low/50"
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
+                <tr key={emp.id} className="border-b border-surface-container transition-colors last:border-b-0 hover:bg-surface-container-low/60">
+                  <td className="px-2 py-3 sm:px-4">
+                    <div className="flex min-w-0 items-center gap-3">
                       <Avatar emp={emp} />
-                      <div>
-                        <div className="font-medium text-on-surface">{emp.displayName || emp.name}</div>
+                      <div className="min-w-0">
+                        <Link
+                          href={`/employees/${emp.id}`}
+                          className="block break-words rounded-sm font-semibold text-on-surface underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                        >
+                          {emp.displayName || emp.name}
+                        </Link>
                         {emp.displayName && (
-                          <div className="text-xs text-on-surface-variant">{emp.name}</div>
+                          <div className="mt-0.5 break-words text-xs text-on-surface-variant">{emp.name}</div>
                         )}
                         {emp.terminationDate && (
-                          <span className="mt-0.5 inline-block rounded bg-error-container px-1.5 py-0.5 text-xs font-medium text-error">
-                            Cessato — {formatDate(emp.terminationDate)}
-                          </span>
+                          <div className="mt-1 text-xs font-medium text-error">Cessato il {formatDate(emp.terminationDate)}</div>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-on-surface-variant">
-                    {emp.totalDays}
+                  <td className="hidden px-4 py-3 tabular-nums text-on-surface-variant md:table-cell">{emp.totalDays}</td>
+                  <td className="hidden px-4 py-3 tabular-nums text-on-surface-variant md:table-cell">
+                    {emp.lastSeen ? formatDate(emp.lastSeen) : "Nessuna presenza"}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-on-surface-variant">
-                    {emp.lastSeen ? formatDate(emp.lastSeen) : "-"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <Link
-                        href={`/employees/${emp.id}`}
-                        className="rounded-md bg-primary-fixed/30 px-2.5 py-1 text-xs font-medium text-primary hover:bg-primary-fixed/50"
-                      >
-                        Calendario
+                  <td className="px-1 py-2 sm:px-4">
+                    <div className="flex items-center justify-end">
+                      <Link href={`/employees/${emp.id}`} className={actionClass} aria-label={`Apri il calendario di ${emp.displayName ?? emp.name}`}>
+                        <CalendarDays className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <span className="hidden sm:inline">Calendario</span>
                       </Link>
-                      <Link
-                        href={`/employees/${emp.id}/edit`}
-                        className="rounded-md bg-surface-container-high px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:bg-surface-container-highest"
-                      >
-                        <Pencil className="mr-0.5 inline h-3.5 w-3.5" />
-                        Profilo
+                      <Link href={`/employees/${emp.id}/edit`} className={actionClass} aria-label={`Modifica il profilo di ${emp.displayName ?? emp.name}`}>
+                        <Pencil className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <span className="hidden sm:inline">Profilo</span>
                       </Link>
                       <button
                         type="button"
                         onClick={() => handleDelete(emp.id, emp.displayName ?? emp.name)}
-                        className="rounded-md bg-error-container px-2.5 py-1 text-xs font-medium text-error hover:bg-error-container/80"
+                        className={`${actionClass} text-error hover:bg-error-container/40 hover:text-error`}
                         aria-label={`Elimina ${emp.displayName ?? emp.name}`}
                       >
-                        <Trash2 className="mr-0.5 inline h-3.5 w-3.5" />
-                        Elimina
+                        <Trash2 className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                        <span className="hidden sm:inline">Elimina</span>
                       </button>
                     </div>
                   </td>
@@ -268,7 +262,6 @@ export default function EmployeesPage() {
         </div>
       )}
 
-      {/* ── Modal Nuovo dipendente ─────────────────────────────────── */}
       {showModal && (
         <NewEmployeeModal
           closeModal={closeModal}
@@ -321,117 +314,120 @@ function NewEmployeeModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/30 p-4"
       onClick={closeModal}
     >
       <div
         ref={modalContentRef}
         role="dialog"
         aria-modal="true"
-        className="mx-4 w-full max-w-md rounded-lg bg-surface-container-lowest p-6 shadow-elevated"
+        aria-labelledby="new-employee-title"
+        className="my-auto w-full max-w-lg rounded-lg bg-surface-container-lowest p-5 shadow-elevated sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-on-surface flex items-center gap-2">
-                <UserPlus className="h-5 w-5 text-primary" />
-                Nuovo dipendente
-              </h2>
-              <button
-                type="button"
-                onClick={closeModal}
-                aria-label="Chiudi"
-                className="min-h-11 min-w-11 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="emp-name" className="block text-xs font-medium text-on-surface-variant">
-                  Nome <span className="text-error">*</span>
-                </label>
-                <input
-                  id="emp-name"
-                  type="text"
-                  value={formName}
-                  onChange={(e) => setFormName(e.target.value)}
-                  required
-                  autoFocus
-                  placeholder="es. Mario Rossi"
-                  className="mt-1 w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40"
-                />
-                <p className="mt-1 text-xs text-on-surface-variant">
-                  Nome &quot;tecnico&quot;, deve corrispondere al nome usato nei messaggi WhatsApp per il match automatico.
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="emp-display-name" className="block text-xs font-medium text-on-surface-variant">
-                  Nome visualizzato
-                </label>
-                <input
-                  id="emp-display-name"
-                  type="text"
-                  value={formDisplayName}
-                  onChange={(e) => setFormDisplayName(e.target.value)}
-                  placeholder="(opzionale)"
-                  className="mt-1 w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="emp-hire-date" className="block text-xs font-medium text-on-surface-variant">
-                    Data assunzione
-                  </label>
-                  <input
-                    id="emp-hire-date"
-                    type="date"
-                    value={formHireDate}
-                    onChange={(e) => setFormHireDate(e.target.value)}
-                    className="mt-1 w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="emp-contract-type" className="block text-xs font-medium text-on-surface-variant">
-                    Tipo contratto
-                  </label>
-                  <select
-                    id="emp-contract-type"
-                    value={formContractType}
-                    onChange={(e) => setFormContractType(e.target.value)}
-                    className="mt-1 w-full rounded border-0 bg-surface-container-highest px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-primary/40"
-                  >
-                    <option value="FULL_TIME">Full-time</option>
-                    <option value="PART_TIME">Part-time</option>
-                  </select>
-                </div>
-              </div>
-
-              {formError && (
-                <InfoBanner kind="error">{formError}</InfoBanner>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={closeModal}
-                  disabled={submitting}
-                  className="rounded-md bg-surface-container px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-container-high disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Annulla
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-container hover:shadow-elevated disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {submitting ? "Creazione…" : "Crea"}
-                </button>
-              </div>
-            </form>
-          </div>
+        <div className="mb-6 flex items-center justify-between gap-4 border-b border-surface-container pb-4">
+          <h2 id="new-employee-title" className="flex items-center gap-2 font-display text-lg font-semibold text-on-surface">
+            <UserPlus className="h-5 w-5 text-primary" strokeWidth={1.5} aria-hidden="true" />
+            Nuovo dipendente
+          </h2>
+          <button
+            type="button"
+            onClick={closeModal}
+            aria-label="Chiudi"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container"
+          >
+            <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          </button>
         </div>
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label htmlFor="emp-name" className="block text-sm font-medium text-on-surface-variant">
+              Nome <span className="text-error">obbligatorio</span>
+            </label>
+            <input
+              id="emp-name"
+              name="name"
+              type="text"
+              autoComplete="off"
+              value={formName}
+              onChange={(e) => setFormName(e.target.value)}
+              required
+              autoFocus
+              placeholder="es. Mario Rossi"
+              aria-invalid={Boolean(formError)}
+              aria-describedby="emp-name-help"
+              className={inputClass}
+            />
+            <p id="emp-name-help" className="mt-2 text-sm text-on-surface-variant">
+              Nome &quot;tecnico&quot;, deve corrispondere al nome usato nei messaggi WhatsApp per il match automatico.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="emp-display-name" className="block text-sm font-medium text-on-surface-variant">Nome visualizzato</label>
+            <input
+              id="emp-display-name"
+              name="displayName"
+              type="text"
+              autoComplete="off"
+              value={formDisplayName}
+              onChange={(e) => setFormDisplayName(e.target.value)}
+              placeholder="(opzionale)"
+              className={inputClass}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <label htmlFor="emp-hire-date" className="block text-sm font-medium text-on-surface-variant">Data assunzione</label>
+              <input
+                id="emp-hire-date"
+                name="hireDate"
+                type="date"
+                autoComplete="off"
+                value={formHireDate}
+                onChange={(e) => setFormHireDate(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="emp-contract-type" className="block text-sm font-medium text-on-surface-variant">Tipo contratto</label>
+              <select
+                id="emp-contract-type"
+                name="contractType"
+                value={formContractType}
+                onChange={(e) => setFormContractType(e.target.value)}
+                className={inputClass}
+              >
+                <option value="FULL_TIME">Full-time</option>
+                <option value="PART_TIME">Part-time</option>
+              </select>
+            </div>
+          </div>
+
+          {formError && <InfoBanner kind="error">{formError}</InfoBanner>}
+
+          <div className="flex flex-col-reverse gap-2 border-t border-surface-container pt-4 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={closeModal}
+              disabled={submitting}
+              className="min-h-11 rounded-sm border border-outline-variant px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Annulla
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="min-h-11 rounded-sm bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {submitting ? "Creazione…" : "Crea"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }

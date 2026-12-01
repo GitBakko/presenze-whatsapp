@@ -13,57 +13,53 @@ import {
 import type { OreChartPoint } from "@/types/dashboard";
 
 export function OreChart({ data }: { data: OreChartPoint[] }) {
-  if (data.length === 0) {
-    return (
-      <div className="flex h-64 items-center justify-center text-sm text-on-surface-variant">
-        Nessun dato disponibile
-      </div>
-    );
-  }
-
   return (
-    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5">
-      <h3 className="mb-4 text-sm font-semibold text-on-surface">
+    <section className="min-w-0 border-t border-rule pt-4" aria-labelledby="hours-chart-title">
+      <h3 id="hours-chart-title" className="font-display text-base font-semibold text-ink">
         Ore lavorate vs contratto
       </h3>
-      <div aria-label="Grafico ore lavorate vs contratto mensile">
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={data} barGap={2} barCategoryGap="20%">
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--color-surface-container)" />
-            <XAxis
-              dataKey="mese"
-              tick={{ fontSize: 11, fill: "var(--color-on-surface-variant)" }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              tick={{ fontSize: 11, fill: "var(--color-on-surface-variant)" }}
-              axisLine={false}
-              tickLine={false}
-              width={40}
-            />
-            <Tooltip
-              contentStyle={{
-                borderRadius: 8,
-                border: "1px solid var(--color-outline-variant)",
-                fontSize: 12,
-              }}
-              formatter={(value, name) => [
-                `${value} h`,
-                name === "contratto" ? "Ore contratto" : "Ore lavorate",
-              ]}
-            />
-            <Legend
-              wrapperStyle={{ fontSize: 11 }}
-              formatter={(v: string) =>
-                v === "contratto" ? "Contratto" : "Lavorate"
-              }
-            />
-            <Bar dataKey="contratto" fill="var(--color-outline-variant)" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="lavorate" fill="var(--color-primary-container)" radius={[3, 3, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+      {data.length === 0 ? (
+        <p className="flex h-64 items-center justify-center text-sm text-muted">Nessun dato disponibile</p>
+      ) : (
+        <div aria-label="Grafico ore lavorate vs contratto mensile" className="mt-5 tabular-nums">
+          <ResponsiveContainer width="100%" height={320}>
+            <BarChart data={data} barGap={4} barCategoryGap="24%">
+              <CartesianGrid vertical={false} stroke="var(--color-rule)" />
+              <XAxis
+                dataKey="mese"
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                axisLine={false}
+                tickLine={false}
+              />
+              <YAxis
+                tick={{ fontSize: 12, fill: "var(--color-muted)" }}
+                axisLine={false}
+                tickLine={false}
+                width={40}
+              />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: 8,
+                  border: "1px solid var(--color-rule)",
+                  background: "var(--color-paper)",
+                  color: "var(--color-ink)",
+                  fontSize: 12,
+                }}
+                formatter={(value, name) => [
+                  `${value} h`,
+                  name === "contratto" ? "Ore contratto" : "Ore lavorate",
+                ]}
+              />
+              <Legend
+                wrapperStyle={{ fontSize: 12 }}
+                formatter={(v: string) => v === "contratto" ? "Contratto" : "Lavorate"}
+              />
+              <Bar dataKey="contratto" fill="var(--color-outline-variant)" radius={[2, 2, 0, 0]} />
+              <Bar dataKey="lavorate" fill="var(--color-primary-container)" radius={[2, 2, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </section>
   );
 }

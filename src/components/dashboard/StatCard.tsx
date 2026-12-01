@@ -3,58 +3,39 @@
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import type { StatCardProps } from "@/types/dashboard";
 
-const COLOR_MAP = {
-  green: { text: "text-success", bar: "bg-success" },
-  blue: { text: "text-primary", bar: "bg-primary" },
-  amber: { text: "text-warning", bar: "bg-warning" },
-  red: { text: "text-on-error-container", bar: "bg-error" },
-  gray: { text: "text-on-surface-variant", bar: "bg-outline-variant" },
-};
-
 export function StatCard({
   label,
   value,
   delta,
   deltaInverted = false,
-  color,
-  barPercent,
 }: StatCardProps) {
-  const c = COLOR_MAP[color];
-
   const isPositive = delta > 0;
   const isNegative = delta < 0;
   const isGood = deltaInverted ? isNegative : isPositive;
   const isBad = deltaInverted ? isPositive : isNegative;
-
-  const deltaColor = isGood ? "text-success" : isBad ? "text-error" : "text-on-surface-variant";
+  const deltaColor = isGood ? "text-success" : isBad ? "text-error" : "text-muted";
   const DeltaIcon = isPositive ? TrendingUp : isNegative ? TrendingDown : Minus;
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-card">
-      <p className="text-xs font-medium text-on-surface-variant">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${c.text}`}>{value}</p>
-      <div className={`mt-1 flex flex-wrap items-center gap-1 text-xs font-medium ${deltaColor}`}>
-        <DeltaIcon className="h-3.5 w-3.5" aria-hidden="true" />
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-t border-rule py-4 last:border-b sm:grid-cols-[minmax(0,1fr)_8rem_12rem] sm:items-center">
+      <dt className="min-w-0 text-sm font-medium text-ink-2">{label}</dt>
+      <dd className="text-right font-display text-xl font-semibold tabular-nums text-ink">
+        {value}
+      </dd>
+      <dd className={`col-span-2 flex items-center gap-1.5 text-xs font-medium sm:col-span-1 sm:justify-end ${deltaColor}`}>
+        <DeltaIcon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
         {delta !== 0 ? (
           <>
             <span className="tabular-nums">
               {delta > 0 ? "+" : ""}
               {delta}
             </span>
-            <span className="text-on-surface-variant">vs prec.</span>
+            <span className="text-muted">vs prec.</span>
           </>
         ) : (
-          <span className="text-on-surface-variant">invariato vs prec.</span>
+          <span className="text-muted">invariato vs prec.</span>
         )}
-      </div>
-      {barPercent !== undefined && (
-        <div className="absolute bottom-0 left-0 h-[3px] w-full bg-surface-container">
-          <div
-            className={`h-full ${c.bar}`}
-            style={{ width: `${Math.min(100, Math.max(0, barPercent))}%` }}
-          />
-        </div>
-      )}
+      </dd>
     </div>
   );
 }

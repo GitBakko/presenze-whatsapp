@@ -27,6 +27,10 @@ interface Adjustment {
 
 const emptyForm = { startDate: "", endDate: "", reductionPercent: "50", notes: "", reason: "" };
 
+const inputClass = "mt-2 min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-3 text-base text-on-surface outline-2 outline-transparent outline-offset-[-3px] placeholder:text-on-surface-variant/70 hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
+const labelClass = "block text-sm font-medium text-on-surface-variant";
+const secondaryButtonClass = "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm border border-outline-variant bg-surface-container-lowest px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container disabled:cursor-not-allowed disabled:opacity-50";
+
 export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
   const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
   const [form, setForm] = useState(emptyForm);
@@ -87,34 +91,32 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
   };
 
   return (
-    <section className="border-t border-surface-container pt-4" aria-labelledby="work-time-adjustments-title">
-      <h3 id="work-time-adjustments-title" className="text-xs font-semibold tracking-wide text-on-surface-variant">
-        Cassa integrazione e riduzioni orario
-      </h3>
-      <p className="mt-1 text-xs text-on-surface-variant">
-        Ferie, maturazione e permessi speciali seguono la percentuale. Le ore ROL richieste restano effettive e non possono superare l’orario ridotto.
-      </p>
+    <section className="border-t border-outline-variant/60 pt-6" aria-labelledby="work-time-adjustments-title">
+      <div className="mb-5">
+        <h2 id="work-time-adjustments-title" className="font-display text-lg font-semibold text-on-surface">Cassa integrazione e riduzioni orario</h2>
+        <p className="mt-2 max-w-3xl text-sm text-on-surface-variant">
+          Ferie, maturazione e permessi speciali seguono la percentuale. Le ore ROL richieste restano effettive e non possono superare l’orario ridotto.
+        </p>
+      </div>
 
-      <div className="mt-3" aria-live="polite">
+      <div aria-live="polite">
         {loading ? (
-          <p className="text-sm text-on-surface-variant">Caricamento periodi…</p>
+          <p className="border-y border-outline-variant/60 py-4 text-sm text-on-surface-variant" role="status">Caricamento periodi…</p>
         ) : adjustments.length === 0 ? (
-          <p className="text-sm text-on-surface-variant">Nessun periodo di riduzione configurato</p>
+          <p className="border-y border-outline-variant/60 py-4 text-sm text-on-surface-variant">Nessun periodo di riduzione configurato</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="border-y border-outline-variant/60 divide-y divide-surface-container">
             {adjustments.map((adjustment) => (
-              <li key={adjustment.id} className="rounded-lg border border-outline-variant/30 p-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+              <li key={adjustment.id} className="py-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
-                    <p className="text-sm text-on-surface">
-                      {formatDateIsoIt(adjustment.startDate)} – {formatDateIsoIt(adjustment.endDate)}
+                    <p className="text-base font-medium text-on-surface">
+                      Dal <time dateTime={adjustment.startDate}>{formatDateIsoIt(adjustment.startDate)}</time> al <time dateTime={adjustment.endDate}>{formatDateIsoIt(adjustment.endDate)}</time>
                     </p>
-                    {adjustment.notes && <p className="mt-1 break-words text-xs text-on-surface-variant">{adjustment.notes}</p>}
+                    {adjustment.notes && <p className="mt-1 break-words text-sm text-on-surface-variant">{adjustment.notes}</p>}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <StatusBadge kind={adjustment.reductionPercent === 100 ? "error" : "warning"}>
-                      −{adjustment.reductionPercent}%
-                    </StatusBadge>
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
+                    <StatusBadge kind={adjustment.reductionPercent === 100 ? "error" : "warning"}>−{adjustment.reductionPercent}%</StatusBadge>
                     <button
                       type="button"
                       aria-label={`Modifica riduzione dal ${formatDateIsoIt(adjustment.startDate)}`}
@@ -129,7 +131,7 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
                         });
                         setError("");
                       }}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container"
                     >
                       <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
                       Modifica
@@ -137,13 +139,15 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
                   </div>
                 </div>
                 {adjustment.audits.length > 0 && (
-                  <details className="mt-2 text-xs text-on-surface-variant">
-                    <summary className="min-h-11 cursor-pointer py-3">Storico modifiche ({adjustment.audits.length})</summary>
-                    <ul className="space-y-1 border-t border-surface-container pt-2">
+                  <details className="mt-2 text-sm text-on-surface-variant">
+                    <summary className="flex min-h-11 w-fit cursor-pointer items-center rounded-sm px-2 font-medium text-on-surface hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                      Storico modifiche ({adjustment.audits.length})
+                    </summary>
+                    <ul className="space-y-3 border-t border-surface-container py-3 pl-2">
                       {adjustment.audits.map((audit) => (
                         <li key={audit.id}>
-                          {audit.action === "CREATE" ? "Creazione" : "Rettifica"} del {new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(audit.editedAt))}
-                          {audit.reason ? ` — ${audit.reason}` : ""}
+                          <p>{audit.action === "CREATE" ? "Creazione" : "Rettifica"} del <time dateTime={audit.editedAt}>{new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(audit.editedAt))}</time></p>
+                          {audit.reason && <p className="mt-0.5 text-on-surface">Motivo: {audit.reason}</p>}
                         </li>
                       ))}
                     </ul>
@@ -155,43 +159,43 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
         )}
       </div>
 
-      <form onSubmit={submit} className="mt-4 space-y-3 rounded-lg bg-surface-container-low p-3">
-        <h4 className="text-sm font-medium text-on-surface">{editing ? "Rettifica periodo" : "Nuovo periodo"}</h4>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <form onSubmit={submit} className="mt-6 rounded-sm bg-surface-container-low p-4 sm:p-5">
+        <h3 className="text-base font-semibold text-on-surface">{editing ? "Rettifica periodo" : "Nuovo periodo"}</h3>
+        <div className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
           <div>
-            <label htmlFor="adjustment-start" className="mb-1 block text-xs font-medium text-on-surface-variant">Data inizio</label>
-            <input id="adjustment-start" name="startDate" type="date" autoComplete="off" required value={form.startDate} onChange={(event) => update("startDate", event.target.value)} className="min-h-11 w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
+            <label htmlFor="adjustment-start" className={labelClass}>Data inizio</label>
+            <input id="adjustment-start" name="startDate" type="date" autoComplete="off" required value={form.startDate} onChange={(event) => update("startDate", event.target.value)} className={inputClass} />
           </div>
           <div>
-            <label htmlFor="adjustment-end" className="mb-1 block text-xs font-medium text-on-surface-variant">Data fine</label>
-            <input id="adjustment-end" name="endDate" type="date" autoComplete="off" required value={form.endDate} onChange={(event) => update("endDate", event.target.value)} className="min-h-11 w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
+            <label htmlFor="adjustment-end" className={labelClass}>Data fine</label>
+            <input id="adjustment-end" name="endDate" type="date" autoComplete="off" required value={form.endDate} onChange={(event) => update("endDate", event.target.value)} className={inputClass} />
           </div>
-        </div>
-        <div>
-          <label htmlFor="adjustment-percent" className="mb-1 block text-xs font-medium text-on-surface-variant">Riduzione percentuale</label>
-          <div className="flex items-center gap-2">
-            <input id="adjustment-percent" name="reductionPercent" type="number" inputMode="decimal" autoComplete="off" required min="1" max="100" step="0.01" value={form.reductionPercent} onChange={(event) => update("reductionPercent", event.target.value)} className="min-h-11 w-28 rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
-            <span className="text-sm text-on-surface-variant">% sull’orario contrattuale</span>
+          <div className="sm:col-span-2">
+            <label htmlFor="adjustment-percent" className={labelClass}>Riduzione percentuale</label>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <input id="adjustment-percent" name="reductionPercent" type="number" inputMode="decimal" autoComplete="off" required min="1" max="100" step="0.01" value={form.reductionPercent} onChange={(event) => update("reductionPercent", event.target.value)} className={`${inputClass} mt-0 w-28 tabular-nums`} />
+              <span className="text-sm text-on-surface-variant">% sull’orario contrattuale</span>
+            </div>
           </div>
-        </div>
-        <div>
-          <label htmlFor="adjustment-notes" className="mb-1 block text-xs font-medium text-on-surface-variant">Note</label>
-          <textarea id="adjustment-notes" name="notes" autoComplete="off" rows={2} maxLength={2000} value={form.notes} onChange={(event) => update("notes", event.target.value)} className="w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
-        </div>
-        {editing && (
-          <div>
-            <label htmlFor="adjustment-reason" className="mb-1 block text-xs font-medium text-on-surface-variant">Motivo rettifica</label>
-            <input id="adjustment-reason" name="reason" type="text" autoComplete="off" maxLength={2000} value={form.reason} onChange={(event) => update("reason", event.target.value)} className="min-h-11 w-full rounded-lg border border-outline-variant/30 bg-surface-container-lowest px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
+          <div className="sm:col-span-2">
+            <label htmlFor="adjustment-notes" className={labelClass}>Note</label>
+            <textarea id="adjustment-notes" name="notes" autoComplete="off" rows={3} maxLength={2000} value={form.notes} onChange={(event) => update("notes", event.target.value)} className={`${inputClass} min-h-24 resize-y py-3`} />
           </div>
-        )}
-        {error && <p role="alert" className="text-sm text-error">{error}</p>}
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50">
-            <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          {editing && (
+            <div className="sm:col-span-2">
+              <label htmlFor="adjustment-reason" className={labelClass}>Motivo rettifica</label>
+              <input id="adjustment-reason" name="reason" type="text" autoComplete="off" maxLength={2000} value={form.reason} onChange={(event) => update("reason", event.target.value)} className={inputClass} />
+            </div>
+          )}
+        </div>
+        {error && <p role="alert" className="mt-4 text-sm font-medium text-error">{error}</p>}
+        <div className="mt-5 flex flex-col gap-2 border-t border-outline-variant/60 pt-4 sm:flex-row sm:flex-wrap">
+          <button type="submit" disabled={busy} aria-busy={busy} className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-sm bg-primary px-4 text-sm font-medium text-on-primary transition-colors hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50">
+            {editing ? <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> : <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
             {busy ? "Salvataggio…" : editing ? "Salva rettifica" : "Aggiungi periodo"}
           </button>
           {editing && (
-            <button type="button" onClick={() => { setEditing(null); setForm(emptyForm); setError(""); }} className="min-h-11 rounded-lg px-4 text-sm text-on-surface-variant transition-colors hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+            <button type="button" onClick={() => { setEditing(null); setForm(emptyForm); setError(""); }} className={secondaryButtonClass}>
               Annulla rettifica
             </button>
           )}

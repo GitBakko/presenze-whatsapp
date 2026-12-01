@@ -7,12 +7,11 @@ import { todayRome } from "@/lib/tz";
 import type { CalendarDay } from "./types";
 import { TYPE_COLORS, PREDICTOR_STYLES } from "./types";
 
-/** Working hours: 09:00 – 18:30 in 30-min slots = 19 slots */
-const DAY_START = 9 * 60; // 540 min
-const DAY_END = 18 * 60 + 30; // 1110 min
-const DAY_SPAN = DAY_END - DAY_START; // 570 min
+const DAY_START = 9 * 60;
+const DAY_END = 18 * 60 + 30;
+const DAY_SPAN = DAY_END - DAY_START;
 const SLOT_MINUTES = 30;
-const SLOT_COUNT = DAY_SPAN / SLOT_MINUTES; // 19
+const SLOT_COUNT = DAY_SPAN / SLOT_MINUTES;
 
 const TIME_LABELS: string[] = [];
 for (let m = DAY_START; m <= DAY_END; m += SLOT_MINUTES) {
@@ -56,18 +55,15 @@ function resolveBlocks(day: CalendarDay): BlockInfo[] {
   for (const ev of day.events) {
     if (ev.status === "REJECTED") continue;
 
-    // Determine start/end in minutes
     if (ev.timeSlots && ev.timeSlots.length > 0) {
-      // ROL / permesso with explicit time slots
       for (const slot of ev.timeSlots) {
         blocks.push(mkBlock(ev, hmToMin(slot.from), hmToMin(slot.to)));
       }
     } else if (ev.type === "VACATION_HALF_AM") {
-      blocks.push(mkBlock(ev, DAY_START, 13 * 60)); // 13:00
+      blocks.push(mkBlock(ev, DAY_START, 13 * 60));
     } else if (ev.type === "VACATION_HALF_PM") {
-      blocks.push(mkBlock(ev, 14 * 60 + 30, DAY_END)); // 14:30
+      blocks.push(mkBlock(ev, 14 * 60 + 30, DAY_END));
     } else {
-      // Full day (VACATION, SICK, etc.)
       blocks.push(mkBlock(ev, DAY_START, DAY_END));
     }
   }
@@ -86,7 +82,6 @@ export function GanttCalendar({
   onChangeMonth: (delta: number) => void;
   onClose: () => void;
 }) {
-  // All employee names for disambiguation
   const allNames = useMemo(() => {
     const names = new Set<string>();
     for (const day of calendarDays) {
@@ -95,62 +90,56 @@ export function GanttCalendar({
     return Array.from(names);
   }, [calendarDays]);
 
-  // Only show working days (Mon-Fri) with events, or all weekdays
   const workingDays = useMemo(() => {
     return calendarDays.filter((d) => {
       const dow = new Date(d.date).getDay();
-      return dow >= 1 && dow <= 5; // Mon-Fri
+      return dow >= 1 && dow <= 5;
     });
   }, [calendarDays]);
 
-  const SLOT_HEIGHT = 28; // px per 30-min slot
+  const SLOT_HEIGHT = 28;
   const TIMELINE_HEIGHT = SLOT_COUNT * SLOT_HEIGHT;
 
   return (
-    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-surface-container px-5 py-3">
-        <div className="flex items-center gap-3">
-          <button onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
-            <ChevronLeft className="h-5 w-5" />
+    <section aria-labelledby="leave-timeline-title" className="border-y border-outline-variant/60 bg-surface-container-lowest">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 px-2 py-2 sm:px-4">
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => onChangeMonth(-1)} aria-label="Mese precedente" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface active:bg-surface-container">
+            <ChevronLeft className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
-          <h3 className="font-display text-sm font-semibold tracking-wider text-primary capitalize">
+          <h2 id="leave-timeline-title" className="min-w-32 text-center font-display text-lg font-semibold capitalize text-on-surface sm:min-w-44">
             {monthLabel}
-          </h3>
-          <button onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
-            <ChevronRight className="h-5 w-5" />
+          </h2>
+          <button type="button" onClick={() => onChangeMonth(1)} aria-label="Mese successivo" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-surface active:bg-surface-container">
+            <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="rounded-lg bg-surface-container px-3 py-1.5 text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high"
+          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-outline-variant/60 px-4 text-sm font-medium text-on-surface transition-colors hover:bg-surface-container-low active:bg-surface-container"
         >
           Vista standard
         </button>
       </div>
 
-      {/* Gantt grid */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Timeline delle assenze, scorri orizzontalmente per vedere tutti i giorni">
         <div className="inline-flex min-w-full">
-          {/* Time axis (left column) */}
-          <div className="sticky left-0 z-10 w-14 flex-shrink-0 border-r border-surface-container bg-surface-container-lowest">
-            {/* Empty header cell */}
-            <div className="h-8 border-b border-surface-container" />
-            {/* Time labels */}
+          <div className="sticky left-0 z-10 w-16 flex-shrink-0 border-r border-outline-variant/40 bg-surface-container-lowest">
+            <div className="h-10 border-b border-outline-variant/40" />
             <div className="relative" style={{ height: TIMELINE_HEIGHT }}>
               {TIME_LABELS.map((label, i) => (
                 <div
                   key={i}
-                  className="absolute left-0 right-0 border-b border-surface-container-low text-xs text-on-surface-variant"
+                  className="absolute left-0 right-0 border-b border-surface-container-low text-[11px] tabular-nums text-on-surface-variant"
                   style={{ top: i * SLOT_HEIGHT, height: SLOT_HEIGHT }}
                 >
-                  <span className="absolute -top-[7px] left-1">{label}</span>
+                  <span className="absolute -top-[7px] left-1 bg-surface-container-lowest px-1">{label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Day columns */}
           {workingDays.map((day) => {
             const dayNum = parseInt(day.date.split("-")[2]);
             const dowLabel = new Date(day.date).toLocaleDateString("it-IT", { weekday: "short" });
@@ -163,17 +152,14 @@ export function GanttCalendar({
                 className={`flex-1 border-r border-surface-container-low ${isToday ? "bg-primary/5" : ""}`}
                 style={{ minWidth: 80 }}
               >
-                {/* Day header */}
-                <div className={`flex h-8 items-center justify-center border-b border-surface-container text-xs font-semibold ${isToday ? "text-primary" : "text-on-surface-variant"}`}>
+                <div className={`flex h-10 items-center justify-center border-b border-outline-variant/40 text-xs font-medium ${isToday ? "text-primary" : "text-on-surface-variant"}`}>
                   <span className="capitalize">{dowLabel}</span>
-                  <span className={`ml-1 ${isToday ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-white text-xs" : ""}`}>
+                  <span className={`ml-1 border-b-2 px-1 tabular-nums ${isToday ? "border-primary text-primary" : "border-transparent"}`}>
                     {dayNum}
                   </span>
                 </div>
 
-                {/* Timeline area */}
                 <div className="relative" style={{ height: TIMELINE_HEIGHT }}>
-                  {/* Grid lines (30-min slots) */}
                   {TIME_LABELS.map((_, i) => (
                     <div
                       key={i}
@@ -182,7 +168,6 @@ export function GanttCalendar({
                     />
                   ))}
 
-                  {/* Event blocks */}
                   {blocks.map((block, bi) => {
                     const clampedStart = Math.max(block.startMin, DAY_START);
                     const clampedEnd = Math.min(block.endMin, DAY_END);
@@ -190,18 +175,14 @@ export function GanttCalendar({
                     const heightPx = Math.max(14, ((clampedEnd - clampedStart) / DAY_SPAN) * TIMELINE_HEIGHT);
                     const isPending = block.status === "PENDING";
                     const isPredictor = block.source === "PREDICTOR";
-                    // Predictor blocks replace the type color with the violet
-                    // ghost style: dashed = proposta, solid = confermata.
                     const blockColor = isPredictor
                       ? block.confirmedAt ? PREDICTOR_STYLES.confirmed : PREDICTOR_STYLES.unconfirmed
-                      : TYPE_COLORS[block.type] ?? "bg-surface-container-high text-on-surface";
+                      : TYPE_COLORS[block.type] ?? "bg-surface-container-low text-on-surface";
 
-                    // Stack blocks side by side: compute column among overlapping blocks
                     const overlapping = blocks.filter((b, j) =>
                       j !== bi && b.startMin < block.endMin && b.endMin > block.startMin
                     );
                     const colCount = overlapping.length + 1;
-                    // Simple index: count how many overlapping blocks come before this one
                     const colIndex = blocks.filter((b, j) =>
                       j < bi && b.startMin < block.endMin && b.endMin > block.startMin
                     ).length;
@@ -212,24 +193,18 @@ export function GanttCalendar({
                     return (
                       <div
                         key={bi}
-                        aria-label={`${block.employeeName} — ${block.typeLabel}${isPredictor ? (block.confirmedAt ? " (predittore, confermato)" : " (predittore, da confermare)") : ""}`}
-                        className={`absolute overflow-hidden rounded px-1 py-0.5 text-[9px] font-semibold leading-tight ${blockColor} ${isPending ? "opacity-60 ring-1 ring-inset ring-yellow-400" : ""}`}
+                        aria-label={`${block.employeeName}, ${block.typeLabel}${isPredictor ? (block.confirmedAt ? " (predittore, confermato)" : " (predittore, da confermare)") : ""}`}
+                        className={`absolute overflow-hidden rounded-sm px-1 py-0.5 text-[11px] font-medium leading-tight ${blockColor} ${isPending ? "opacity-70 ring-1 ring-inset ring-warning/50" : ""}`}
                         style={{
                           top: topPx,
                           height: heightPx,
                           left: `${leftPct + 1}%`,
                           width: `${widthPct - 2}%`,
                         }}
-                        title={`${block.employeeName} — ${block.typeLabel}`}
+                        title={`${block.employeeName}, ${block.typeLabel}`}
                       >
-                        <span className="block truncate">
-                          {getShortName(block.employeeName, allNames)}
-                        </span>
-                        {heightPx > 30 && (
-                          <span className="block truncate opacity-75">
-                            {block.typeLabel}
-                          </span>
-                        )}
+                        <span className="block truncate">{getShortName(block.employeeName, allNames)}</span>
+                        {heightPx > 30 && <span className="block truncate opacity-75">{block.typeLabel}</span>}
                       </div>
                     );
                   })}
@@ -240,21 +215,20 @@ export function GanttCalendar({
         </div>
       </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap gap-3 border-t border-surface-container px-5 py-3">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 border-t border-outline-variant/40 px-4 py-3">
         {[
-          { label: "Ferie", color: "bg-blue-100 text-blue-800" },
-          { label: "ROL", color: "bg-amber-100 text-amber-800" },
-          { label: "Malattia", color: "bg-red-100 text-red-800" },
-          { label: "Altro", color: "bg-purple-100 text-purple-800" },
+          { label: "Ferie", color: TYPE_COLORS.VACATION },
+          { label: "ROL", color: TYPE_COLORS.ROL },
+          { label: "Malattia", color: TYPE_COLORS.SICK },
+          { label: "Altro", color: TYPE_COLORS.BEREAVEMENT },
           { label: "Predittore (proposta)", color: PREDICTOR_STYLES.unconfirmed },
           { label: "Predittore confermato", color: PREDICTOR_STYLES.confirmed },
         ].map((item) => (
-          <span key={item.label} className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-semibold ${item.color}`}>
+          <span key={item.label} className={`inline-flex items-center rounded-sm px-2 py-1 text-xs font-medium ${item.color}`}>
             {item.label}
           </span>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

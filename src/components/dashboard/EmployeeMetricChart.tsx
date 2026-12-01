@@ -33,17 +33,6 @@ export function EmployeeMetricChart({
   color: string;
   emptyMessage: string;
 }) {
-  if (data.length === 0) {
-    return (
-      <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5">
-        <h3 className="mb-4 text-sm font-semibold text-on-surface">{title}</h3>
-        <div className="flex h-32 items-center justify-center text-sm text-on-surface-variant">
-          {emptyMessage}
-        </div>
-      </div>
-    );
-  }
-
   const allNames = data.map((d) => d.employeeName);
   const chartData = data.map((d) => ({
     name: getShortName(d.employeeName, allNames),
@@ -54,63 +43,70 @@ export function EmployeeMetricChart({
     label: formatMinutes(d.totalMinutes),
     avgLabel: formatMinutes(d.avgMinutes),
   }));
-
-  const barHeight = 36;
-  const chartHeight = Math.max(120, chartData.length * barHeight + 40);
+  const chartHeight = Math.max(160, chartData.length * 40 + 40);
+  const headingId = title === "Ritardo per dipendente" ? "delay-by-employee-title" : "overtime-by-employee-title";
 
   return (
-    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5">
-      <h3 className="mb-4 text-sm font-semibold text-on-surface">{title}</h3>
-      <ResponsiveContainer width="100%" height={chartHeight}>
-        <BarChart
-          data={chartData}
-          layout="vertical"
-          margin={{ left: 0, right: 80, top: 0, bottom: 0 }}
-          barSize={20}
-        >
-          <XAxis
-            type="number"
-            tick={{ fontSize: 10, fill: "var(--color-on-surface-variant)" }}
-            axisLine={false}
-            tickLine={false}
-            tickFormatter={(v) => formatMinutes(v)}
-          />
-          <YAxis
-            type="category"
-            dataKey="name"
-            tick={{ fontSize: 11, fill: "var(--color-on-surface-variant)" }}
-            axisLine={false}
-            tickLine={false}
-            width={70}
-          />
-          <Tooltip
-            contentStyle={{
-              borderRadius: 8,
-              border: "1px solid var(--color-outline-variant)",
-              fontSize: 12,
-            }}
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            formatter={(_value: any, _name: any, props: any) => {
-              const d = props.payload;
-              return [
-                `Totale: ${d.label} (${d.days} gg) · Media: ${d.avgLabel}/gg`,
-                d.fullName,
-              ];
-            }}
-          />
-          <Bar dataKey="total" radius={[0, 4, 4, 0]}>
-            {chartData.map((_, i) => (
-              <Cell key={i} fill={color} />
-            ))}
-            <LabelList
-              dataKey="avgLabel"
-              position="right"
-              style={{ fontSize: 10, fill: "var(--color-on-surface-variant)" }}
-              formatter={(v: unknown) => `media ${v}`}
-            />
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
+    <section className="min-w-0 border-t border-rule pt-4" aria-labelledby={headingId}>
+      <h3 id={headingId} className="font-display text-base font-semibold text-ink">{title}</h3>
+      {data.length === 0 ? (
+        <p className="flex h-40 items-center justify-center text-sm text-muted">{emptyMessage}</p>
+      ) : (
+        <div className="mt-4 tabular-nums">
+          <ResponsiveContainer width="100%" height={chartHeight}>
+            <BarChart
+              data={chartData}
+              layout="vertical"
+              margin={{ left: 0, right: 80, top: 0, bottom: 0 }}
+              barSize={16}
+            >
+              <XAxis
+                type="number"
+                tick={{ fontSize: 11, fill: "var(--color-muted)" }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(v) => formatMinutes(v)}
+              />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={{ fontSize: 12, fill: "var(--color-ink-2)" }}
+                axisLine={false}
+                tickLine={false}
+                width={76}
+              />
+              <Tooltip
+                contentStyle={{
+                  borderRadius: 8,
+                  border: "1px solid var(--color-rule)",
+                  background: "var(--color-paper)",
+                  color: "var(--color-ink)",
+                  fontSize: 12,
+                }}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                formatter={(_value: any, _name: any, props: any) => {
+                  const d = props.payload;
+                  return [
+                    `Totale: ${d.label} (${d.days} gg), media: ${d.avgLabel}/gg`,
+                    d.fullName,
+                  ];
+                }}
+              />
+              <Bar dataKey="total" radius={[0, 2, 2, 0]}>
+                {chartData.map((d) => (
+                  <Cell key={d.fullName} fill={color} />
+                ))}
+                <LabelList
+                  dataKey="avgLabel"
+                  position="right"
+                  style={{ fontSize: 11, fill: "var(--color-muted)" }}
+                  formatter={(v: unknown) => `media ${v}`}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </section>
   );
 }

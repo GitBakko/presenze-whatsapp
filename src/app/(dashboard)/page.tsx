@@ -20,9 +20,8 @@ import { InfoBanner } from "@/components/InfoBanner";
 import { todayRome } from "@/lib/tz";
 import type { DashboardPeriod, DashboardStatsResponse } from "@/types/dashboard";
 
-// warning/primary tokens (hex) — used for recharts which requires actual hex values
-const CHART_COLOR_WARNING = "#f59e0b";
-const CHART_COLOR_PRIMARY = "#3b82f6";
+const CHART_COLOR_WARNING = "var(--color-warning)";
+const CHART_COLOR_PRIMARY = "var(--color-primary)";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -36,9 +35,7 @@ export default function DashboardPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
-        `/api/stats/dashboard?period=${period}&chart=all`
-      );
+      const res = await fetch(`/api/stats/dashboard?period=${period}&chart=all`);
       if (!res.ok) {
         setError(`Errore ${res.status}`);
         return;
@@ -55,13 +52,9 @@ export default function DashboardPage() {
     load();
   }, [load]);
 
-  // ── Live refresh via WebSocket notifications ──────────────────────
-  // Quando arriva un punch (notifica real-time dal kiosk/bot), rifacciamo
-  // il fetch. Usiamo lastEvent.id come trigger: cambia ad ogni nuovo evento.
   const { lastEvent } = useNotificationsContext();
   useEffect(() => {
     if (lastEvent) {
-      // Aspetta 1s per dare tempo al server di persistere il record
       const t = setTimeout(load, 1000);
       return () => clearTimeout(t);
     }
@@ -75,18 +68,13 @@ export default function DashboardPage() {
   });
 
   return (
-    <div className="space-y-6">
-      {/* ── TOPBAR ─────────────────────────────────────────────── */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-            Dashboard
-          </h1>
-          <p className="mt-0.5 text-sm capitalize text-on-surface-variant">
-            {todayFormatted}
-          </p>
+    <div className="mx-auto w-full max-w-[1440px] space-y-12">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-semibold tracking-display text-ink">Dashboard</h1>
+          <p className="mt-1 text-sm capitalize text-ink-2">{todayFormatted}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <DashboardPeriodFilter value={period} onChange={setPeriod} />
           <button
             type="button"
@@ -94,21 +82,21 @@ export default function DashboardPage() {
             disabled={loading}
             aria-label="Aggiorna dati dashboard"
             title="Aggiorna dati"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-surface-container-high text-on-surface-variant transition-colors hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-card border border-rule text-ink-2 transition-colors duration-150 ease-out hover:bg-paper-2 hover:text-ink active:bg-paper-3 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none"
           >
-            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
+            <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      {/* ── Error banner ────────────────────────────────────────── */}
       {error && (
         <InfoBanner kind="error" title="Errore">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{error}</span>
             <button
+              type="button"
               onClick={load}
-              className="ml-4 rounded-lg bg-error-container px-3 py-1.5 text-xs font-semibold text-on-error-container hover:opacity-80"
+              className="inline-flex min-h-11 items-center rounded-card border border-error px-4 text-sm font-medium text-on-error-container transition-colors duration-150 hover:bg-error-container active:opacity-80 focus-visible:outline-focus motion-reduce:transition-none"
             >
               Riprova
             </button>
@@ -116,31 +104,34 @@ export default function DashboardPage() {
         </InfoBanner>
       )}
 
-      {/* ── Loading skeleton ────────────────────────────────────── */}
       {loading && !data && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="space-y-10" aria-busy="true" aria-label="Caricamento dashboard">
+          <div className="grid border-y border-rule sm:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-xl bg-surface-container" />
+              <div key={i} className="space-y-3 border-b border-rule py-5 last:border-b-0 sm:border-b-0 sm:border-l sm:border-rule sm:px-5 sm:first:border-l-0 sm:first:pl-0">
+                <div className="h-4 w-24 animate-pulse bg-paper-3" />
+                <div className="h-9 w-12 animate-pulse bg-paper-3" />
+                <div className="h-4 w-32 animate-pulse bg-paper-2" />
+              </div>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-container" />
-            ))}
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(20rem,0.8fr)]">
+            <div className="h-80 animate-pulse border-y border-rule bg-paper-2" />
+            <div className="h-80 animate-pulse border-y border-rule bg-paper-2" />
           </div>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="h-80 animate-pulse rounded-xl bg-surface-container lg:col-span-2" />
-            <div className="h-80 animate-pulse rounded-xl bg-surface-container" />
+          <div className="space-y-0 border-b border-rule">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="flex items-center justify-between border-t border-rule py-5">
+                <div className="h-4 w-36 animate-pulse bg-paper-3" />
+                <div className="h-6 w-20 animate-pulse bg-paper-2" />
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* ── Data loaded ──────────────────────────────────────────── */}
       {data && (
-        <div className={`space-y-6 ${loading ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"}`}>
-
-          {/* Banner giorno non lavorativo */}
+        <div className={`space-y-12 transition-opacity duration-150 motion-reduce:transition-none ${loading ? "pointer-events-none opacity-60" : "opacity-100"}`}>
           {data.isNonWorkingToday && (
             <InfoBanner
               kind="info"
@@ -156,65 +147,67 @@ export default function DashboardPage() {
               }
             >
               {data.nonWorkingLabel === "Sabato" || data.nonWorkingLabel === "Domenica"
-                ? "Giorno non lavorativo — i dati di presenza e assenza non sono rilevanti."
-                : "Giornata festiva nazionale — l'ufficio è chiuso."}
+                ? "Giorno non lavorativo, i dati di presenza e assenza non sono rilevanti."
+                : "Giornata festiva nazionale, l'ufficio è chiuso."}
             </InfoBanner>
           )}
 
-          {/* SEZIONE A — Riepilogo Oggi (solo admin) */}
-          {isAdmin && <TodayOverview data={data.today} />}
-
-          {/* SEZIONE A+ — Dettaglio ferie & permessi oggi + prossimi 14 giorni (solo admin) */}
-          {isAdmin && (data.todayLeaves.length > 0 || data.upcomingLeaves.length > 0) && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <TodayLeavesBox leaves={data.todayLeaves} today={todayRome()} />
-              <UpcomingLeavesBox leaves={data.upcomingLeaves} today={todayRome()} />
-            </div>
-          )}
-
-          {/* SEZIONE B — KPI */}
-          <KpiGrid kpi={data.kpi} />
-
-          {/* SEZIONE C1 — Grafici ritardo/straordinario per dipendente (solo admin) */}
-          {isAdmin && (data.charts?.ritardoPerDipendente || data.charts?.straordinarioPerDipendente) && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <EmployeeMetricChart
-                title="Ritardo per dipendente"
-                data={data.charts?.ritardoPerDipendente ?? []}
-                color={CHART_COLOR_WARNING}
-                emptyMessage="Nessun ritardo nel periodo"
-              />
-              <EmployeeMetricChart
-                title="Straordinario per dipendente"
-                data={data.charts?.straordinarioPerDipendente ?? []}
-                color={CHART_COLOR_PRIMARY}
-                emptyMessage="Nessuno straordinario nel periodo"
-              />
-            </div>
-          )}
-
-          {/* SEZIONE C2 — Grafici ore e assenze */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <OreChart data={data.charts?.oreMensili ?? []} />
-            </div>
-            <div>
-              <AssenzeChart data={data.charts?.assenzeTipologia ?? []} />
-            </div>
-          </div>
-
-          {/* SEZIONE D — Dipendenti + Anomalie (solo admin) */}
           {isAdmin && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <EmployeeStatusList employees={data.employeesToday} />
+            <div className="space-y-10">
+              <div className="grid gap-10 xl:grid-cols-[minmax(0,1.5fr)_minmax(20rem,0.8fr)] xl:gap-8">
+                <div className="min-w-0 space-y-10">
+                  <TodayOverview data={data.today} />
+                  <EmployeeStatusList employees={data.employeesToday} />
+                </div>
+                <section aria-labelledby="agenda-title" className="min-w-0 border-t border-rule pt-5 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
+                  <h2 id="agenda-title" className="font-display text-xl font-semibold tracking-display text-ink">
+                    Agenda
+                  </h2>
+                  <div className="mt-5 space-y-8">
+                    <TodayLeavesBox leaves={data.todayLeaves} today={todayRome()} />
+                    <UpcomingLeavesBox leaves={data.upcomingLeaves} today={todayRome()} />
+                  </div>
+                </section>
+              </div>
               <AnomalyList anomalies={data.anomalieRecenti} />
             </div>
           )}
 
-          {/* SEZIONE E — Andamento monte + Saldi ferie */}
-          {data.charts?.monteFeriePermessi && (
-            <MonteTrendChart data={data.charts.monteFeriePermessi} />
+          <KpiGrid kpi={data.kpi} />
+
+          <section aria-labelledby="hours-absences-title" className="space-y-5">
+            <h2 id="hours-absences-title" className="font-display text-xl font-semibold tracking-display text-ink">
+              Ore e assenze
+            </h2>
+            <div className="grid gap-8 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,0.75fr)]">
+              <OreChart data={data.charts?.oreMensili ?? []} />
+              <AssenzeChart data={data.charts?.assenzeTipologia ?? []} />
+            </div>
+          </section>
+
+          {isAdmin && (data.charts?.ritardoPerDipendente || data.charts?.straordinarioPerDipendente) && (
+            <section aria-labelledby="employee-metrics-title" className="space-y-5">
+              <h2 id="employee-metrics-title" className="font-display text-xl font-semibold tracking-display text-ink">
+                Ritardi e straordinario
+              </h2>
+              <div className="grid gap-8 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+                <EmployeeMetricChart
+                  title="Ritardo per dipendente"
+                  data={data.charts?.ritardoPerDipendente ?? []}
+                  color={CHART_COLOR_WARNING}
+                  emptyMessage="Nessun ritardo nel periodo"
+                />
+                <EmployeeMetricChart
+                  title="Straordinario per dipendente"
+                  data={data.charts?.straordinarioPerDipendente ?? []}
+                  color={CHART_COLOR_PRIMARY}
+                  emptyMessage="Nessuno straordinario nel periodo"
+                />
+              </div>
+            </section>
           )}
+
+          {data.charts?.monteFeriePermessi && <MonteTrendChart data={data.charts.monteFeriePermessi} />}
           <LeaveBalanceTable rows={data.leaveBalances} />
         </div>
       )}

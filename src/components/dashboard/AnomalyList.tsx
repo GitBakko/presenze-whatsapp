@@ -5,10 +5,10 @@ import { AlertTriangle, HelpCircle, RefreshCw } from "lucide-react";
 import { todayRome } from "@/lib/tz";
 import type { AnomalyRecent } from "@/types/dashboard";
 
-const SEVERITY_STYLE: Record<number, { bg: string; text: string }> = {
-  2: { bg: "bg-error-container", text: "text-on-error-container" },
-  1: { bg: "bg-warning-container/40", text: "text-warning" },
-  0: { bg: "bg-primary-container/40", text: "text-primary" },
+const SEVERITY_STYLE: Record<number, string> = {
+  2: "text-error",
+  1: "text-warning",
+  0: "text-accent",
 };
 
 function relativeDate(dateStr: string): string {
@@ -29,51 +29,46 @@ function typeIcon(type: string) {
 
 export function AnomalyList({ anomalies }: { anomalies: AnomalyRecent[] }) {
   return (
-    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-on-surface">
+    <section aria-labelledby="anomaly-list-title">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="anomaly-list-title" className="font-display text-xl font-semibold tracking-display text-ink">
           Anomalie da verificare
-        </h3>
+        </h2>
         <Link
           href="/anomalies"
-          className="text-xs font-medium text-primary hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium text-accent underline-offset-4 hover:underline active:text-ink focus-visible:outline-focus aria-disabled:pointer-events-none aria-disabled:opacity-55"
         >
-          Tutte le anomalie →
+          Tutte le anomalie
         </Link>
       </div>
       {anomalies.length === 0 ? (
-        <div className="py-8 text-center text-xs text-on-surface-variant">
-          Nessuna anomalia aperta
-        </div>
+        <p className="mt-3 border-y border-rule py-6 text-sm text-muted">Nessuna anomalia aperta</p>
       ) : (
-        <div className="grid max-h-80 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-3 border-t border-rule">
           {anomalies.map((a) => {
-            const sev = SEVERITY_STYLE[a.severity] ?? SEVERITY_STYLE[0];
             const Icon = typeIcon(a.type);
             return (
-              <div
+              <li
                 key={a.id}
-                className="rounded-xl border border-outline-variant/20 bg-surface-container-low/50 p-3"
+                className="grid gap-2 border-b border-rule py-4 sm:grid-cols-[minmax(10rem,0.8fr)_4rem_minmax(0,1.5fr)] sm:items-start sm:gap-5"
               >
-                <p className="truncate text-sm font-semibold text-on-surface">
-                  {a.employeeName}
-                </p>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <span
-                    className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${sev.bg}`}
-                  >
-                    <Icon className={`h-3 w-3 ${sev.text}`} />
-                  </span>
-                  <span className="text-xs text-on-surface-variant">{relativeDate(a.date)}</span>
+                <div className="flex min-w-0 items-center gap-2">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${SEVERITY_STYLE[a.severity] ?? SEVERITY_STYLE[0]}`}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 break-words text-sm font-medium text-ink">{a.employeeName}</span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-xs text-on-surface-variant">
-                  {a.description}
-                </p>
-              </div>
+                <time dateTime={a.date} className="text-sm capitalize text-muted">
+                  {relativeDate(a.date)}
+                </time>
+                <p className="text-sm text-ink-2">{a.description}</p>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   );
 }

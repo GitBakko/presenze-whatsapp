@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -40,10 +40,10 @@ interface SidebarProps {
 }
 
 function navigationClass(active: boolean) {
-  return `mx-3 flex min-h-11 items-center gap-3 rounded-r-lg border-l-2 px-3 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:min-h-9 ${
+  return `mx-3 flex min-h-11 items-center gap-3 rounded-r-card border-l-2 px-3 text-sm transition-colors duration-150 ease-out focus-visible:outline-focus motion-reduce:transition-none ${
     active
-      ? "border-primary bg-surface-container font-semibold text-primary"
-      : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-primary"
+      ? "border-accent bg-paper text-ink"
+      : "border-transparent text-ink-2 hover:bg-paper-3 hover:text-ink active:bg-paper-3"
   }`;
 }
 
@@ -55,6 +55,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   const [pendingLeaves, setPendingLeaves] = useState(0);
   const [anomalyCount, setAnomalyCount] = useState(0);
   const { lastEvent } = useNotificationsContext();
+  const sidebarRef = useRef<HTMLElement>(null);
 
   const refetchPending = useCallback(() => {
     fetch("/api/leaves?status=PENDING")
@@ -95,12 +96,38 @@ export function Sidebar({ open, onClose }: SidebarProps) {
   }, [lastEvent, refetchPending, refetchAnomalies]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || window.innerWidth >= 1024) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const sidebar = sidebarRef.current;
+    const getFocusable = () => Array.from(
+      sidebar?.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex='-1'])") ?? [],
+    );
+    getFocusable()[0]?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
+
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
   }, [open, onClose]);
 
   const handleNavigate = () => {
@@ -109,35 +136,38 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
   return (
     <aside
+      ref={sidebarRef}
       id="main-sidebar"
       aria-label="Navigazione principale"
-      className={`fixed left-0 top-0 z-50 flex h-dvh w-64 flex-col bg-surface-container-low py-5 transition-transform duration-300 ease-editorial motion-reduce:transition-none ${
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed left-0 top-0 z-50 flex h-dvh w-64 flex-col border-r border-rule bg-paper-2 py-4 transition-transform duration-300 ease-out motion-reduce:transition-none ${
         open ? "translate-x-0" : "-translate-x-full"
       }`}
     >
-      <div className="mb-8 flex items-center justify-between px-5">
-        <div className="flex items-center gap-3">
+      <div className="mb-6 flex min-h-12 items-center justify-between px-5">
+        <div className="flex min-w-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={48} height={32} className="h-8 w-12" />
-          <div>
-            <span className="font-display text-base font-semibold tracking-tight text-primary">
+          <img src="/logo.svg" alt="" width={48} height={32} className="h-8 w-12 shrink-0" />
+          <div className="min-w-0">
+            <span className="font-display text-base font-semibold tracking-display text-primary">
               ePartner <span className="text-primary-container">HR</span>
             </span>
-            <p className="text-xs text-on-surface-variant">Gestione presenze</p>
+            <p className="text-xs text-ink-2">Gestione presenze</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
           aria-label="Chiudi navigazione"
-          className="flex h-11 w-11 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 lg:hidden"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-card text-ink-2 transition-colors duration-150 hover:bg-paper-3 hover:text-ink active:bg-paper-3 focus-visible:outline-focus motion-reduce:transition-none lg:hidden"
         >
-          <X className="h-5 w-5" aria-hidden="true" />
+          <X className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto overscroll-contain">
-        <ul role="list" className="space-y-1">
+      <nav className="flex-1 overflow-y-auto overscroll-contain border-t border-rule pt-3">
+        <ul role="list" className="space-y-0.5">
           {navItems.filter((item) => !item.adminOnly || isAdmin).map((item) => {
             const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
@@ -149,19 +179,19 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                   className={navigationClass(isActive)}
                 >
                   <item.icon
-                    className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-primary" : "text-on-surface-variant"}`}
+                    className={`h-[18px] w-[18px] shrink-0 ${isActive ? "text-accent" : "text-muted"}`}
                     strokeWidth={1.5}
                     aria-hidden="true"
                   />
-                  <span>{item.label}</span>
+                  <span className="min-w-0">{item.label}</span>
                   {item.href === "/leaves" && pendingLeaves > 0 && (
-                    <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-container px-1 text-xs font-semibold tabular-nums text-warning">
+                    <span className="ml-auto min-w-5 text-right text-xs font-semibold tabular-nums text-warning">
                       {pendingLeaves}
                       <span className="sr-only"> richieste in attesa</span>
                     </span>
                   )}
                   {item.href === "/anomalies" && anomalyCount > 0 && (
-                    <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-warning-container px-1 text-xs font-semibold tabular-nums text-warning">
+                    <span className="ml-auto min-w-5 text-right text-xs font-semibold tabular-nums text-warning">
                       {anomalyCount}
                       <span className="sr-only"> anomalie da verificare</span>
                     </span>
@@ -173,7 +203,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </ul>
       </nav>
 
-      <div className="border-t border-outline-variant/30 pt-4">
+      <div className="border-t border-rule pt-3">
         {isAdmin && (
           <Link
             href="/settings"
@@ -182,7 +212,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
             className={navigationClass(pathname.startsWith("/settings"))}
           >
             <Settings
-              className={`h-[18px] w-[18px] shrink-0 ${pathname.startsWith("/settings") ? "text-primary" : "text-on-surface-variant"}`}
+              className={`h-[18px] w-[18px] shrink-0 ${pathname.startsWith("/settings") ? "text-accent" : "text-muted"}`}
               strokeWidth={1.5}
               aria-hidden="true"
             />

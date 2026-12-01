@@ -11,7 +11,7 @@ describe("tenant context", () => {
         expect(getTenantId()).toBe("tenant-b");
       });
       expect(getTenantId()).toBe("tenant-a");
-      expect(getGlobalTenantId()).toBe("tenant-a");
+      expect(getGlobalTenantId()).toBe(DEFAULT_TENANT_ID);
     });
     expect(getTenantId()).toBe(DEFAULT_TENANT_ID);
     expect(getGlobalTenantId()).toBe(DEFAULT_TENANT_ID);

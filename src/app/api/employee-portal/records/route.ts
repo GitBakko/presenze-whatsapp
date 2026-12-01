@@ -1,6 +1,6 @@
 import { getDayOfWeek } from "@/lib/date-utils";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { prisma, runWithTenant } from "@/lib/db";
 import { validateEmployeeApiKey } from "@/lib/employee-api-key-auth";
 import {
   calculateDailyStats,
@@ -31,7 +31,10 @@ export async function GET(request: NextRequest) {
       { status: 401 }
     );
   }
+  return runWithTenant(auth.tenantId, () => handleEmployeeRecords(request, auth.employeeId));
+}
 
+async function handleEmployeeRecords(request: NextRequest, employeeId: string) {
   const { searchParams } = new URL(request.url);
   const from = searchParams.get("from");
   const to = searchParams.get("to");
@@ -58,8 +61,6 @@ export async function GET(request: NextRequest) {
       { status: 400 }
     );
   }
-
-  const { employeeId } = auth;
 
   // Employee
   const employee = await prisma.employee.findFirst({

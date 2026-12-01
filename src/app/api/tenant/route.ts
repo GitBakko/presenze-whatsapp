@@ -5,6 +5,7 @@ import { z } from "zod";
 import { checkAuthAny, isAuthUser } from "@/lib/auth-guard";
 import { getUnscopedPrisma } from "@/lib/db";
 import { isValidAccentColor } from "@/lib/tenant-brand-theme";
+import { toTenantBranding } from "@/lib/tenant-branding-core";
 import { removeTenantAssets, saveTenantAsset, type TenantAssetKind } from "@/lib/tenant-assets";
 
 const brandSelect = {
@@ -51,7 +52,7 @@ export async function GET() {
       orderBy: { name: "asc" },
       select: brandSelect,
     });
-    return NextResponse.json(tenants.map((tenant) => ({ ...tenant, role: "ROOT" })));
+    return NextResponse.json(tenants.map((tenant) => ({ ...toTenantBranding(tenant), role: "ROOT" })));
   }
 
   const memberships = await prisma.tenantMembership.findMany({
@@ -61,7 +62,7 @@ export async function GET() {
   });
   return NextResponse.json(
     memberships.map((membership) => ({
-      ...membership.tenant,
+      ...toTenantBranding(membership.tenant),
       role: membership.role,
       employeeId: membership.employeeId,
     })),
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
       });
       return created;
     });
-    return NextResponse.json(tenant, { status: 201 });
+    return NextResponse.json(toTenantBranding(tenant), { status: 201 });
   } catch (error) {
     await removeTenantAssets(tenantId);
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {

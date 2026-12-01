@@ -10,6 +10,9 @@ async function cleanup() {
   await db.workTimeAdjustment.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.tenantMembership.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.employee.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.apiKey.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.unrecognizedNfc.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.unrecognizedTelegramChat.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.tenant.deleteMany({ where: { id: { in: [TENANT_A, TENANT_B] } } });
 }
 
@@ -31,11 +34,11 @@ describe("tenant isolation on SQL Server", () => {
   });
 
   it("scopes reads and create operations to the active tenant", async () => {
-    await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Mario" } }));
-    await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Mario" } }));
+    await runWithTenant(TENANT_A, async () => await prisma.employee.create({ data: { name: "Mario" } }));
+    await runWithTenant(TENANT_B, async () => await prisma.employee.create({ data: { name: "Mario" } }));
 
-    const a = await runWithTenant(TENANT_A, () => prisma.employee.findMany());
-    const b = await runWithTenant(TENANT_B, () => prisma.employee.findMany());
+    const a = await runWithTenant(TENANT_A, async () => await prisma.employee.findMany());
+    const b = await runWithTenant(TENANT_B, async () => await prisma.employee.findMany());
     expect(a).toHaveLength(1);
     expect(b).toHaveLength(1);
     expect(a[0].tenantId).toBe(TENANT_A);
@@ -44,24 +47,24 @@ describe("tenant isolation on SQL Server", () => {
   });
 
   it("does not update or delete another tenant's records", async () => {
-    const other = await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Luigi" } }));
-    const updated = await runWithTenant(TENANT_A, () =>
+    const other = await runWithTenant(TENANT_B, async () => await prisma.employee.create({ data: { name: "Luigi" } }));
+    const updated = await runWithTenant(TENANT_A, async () => await
       prisma.employee.updateMany({ where: { id: other.id }, data: { displayName: "wrong" } }),
     );
     expect(updated.count).toBe(0);
-    await expect(runWithTenant(TENANT_A, () => prisma.employee.delete({ where: { id: other.id } }))).rejects.toMatchObject({ code: "P2025" });
+    await expect(runWithTenant(TENANT_A, async () => await prisma.employee.delete({ where: { id: other.id } }))).rejects.toMatchObject({ code: "P2025" });
   });
 
   it.each(["nfcUid", "telegramChatId", "email", "payrollId"] as const)(
     "enforces tenant-scoped filtered uniqueness for %s",
     async (field) => {
-      await runWithTenant(TENANT_A, () => prisma.employee.createMany({
+      await runWithTenant(TENANT_A, async () => await prisma.employee.createMany({
         data: [{ name: "Null One", [field]: null }, { name: "Null Two", [field]: null }],
       }));
-      await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Value A", [field]: "shared-value" } }));
-      await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Value B", [field]: "shared-value" } }));
+      await runWithTenant(TENANT_A, async () => await prisma.employee.create({ data: { name: "Value A", [field]: "shared-value" } }));
+      await runWithTenant(TENANT_B, async () => await prisma.employee.create({ data: { name: "Value B", [field]: "shared-value" } }));
 
-      await expect(runWithTenant(TENANT_A, () => prisma.employee.create({
+      await expect(runWithTenant(TENANT_A, async () => await prisma.employee.create({
         data: { name: "Duplicate A", [field]: "shared-value" },
       }))).rejects.toMatchObject({ code: "P2002" });
       expect(await getUnscopedPrisma().employee.count({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } })).toBe(4);
@@ -70,8 +73,8 @@ describe("tenant isolation on SQL Server", () => {
 
   it("isolates work-time adjustments and preserves optimistic audit history", async () => {
     const { createWorkTimeAdjustment, updateWorkTimeAdjustment, deleteWorkTimeAdjustment } = await import("./work-time-adjustments-service");
-    const employeeA = await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Cassa A" } }));
-    const employeeB = await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Cassa B" } }));
+    const employeeA = await runWithTenant(TENANT_A, async () => await prisma.employee.create({ data: { name: "Cassa A" } }));
+    const employeeB = await runWithTenant(TENANT_B, async () => await prisma.employee.create({ data: { name: "Cassa B" } }));
     const input = { startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 50, notes: "Test" };
 
     const created = await runWithTenant(TENANT_A, () => createWorkTimeAdjustment(employeeA.id, input, "root-test"));
@@ -88,7 +91,7 @@ describe("tenant isolation on SQL Server", () => {
     expect(updated?.version).toBe(2);
     await expect(runWithTenant(TENANT_A, () => updateWorkTimeAdjustment(created.id, input, 1, "root-test")))
       .rejects.toMatchObject({ status: 409 });
-    const audits = await runWithTenant(TENANT_A, () => prisma.workTimeAdjustmentAudit.findMany({
+    const audits = await runWithTenant(TENANT_A, async () => await prisma.workTimeAdjustmentAudit.findMany({
       where: { adjustmentId: created.id }, orderBy: { editedAt: "asc" },
     }));
     expect(audits).toHaveLength(2);
@@ -109,7 +112,7 @@ describe("tenant isolation on SQL Server", () => {
     expect(deleted?.deletedById).toBe("root-test");
     expect(deleted?.deletionReason).toBe("Periodo inserito per errore");
 
-    const auditsAfterDelete = await runWithTenant(TENANT_A, () => prisma.workTimeAdjustmentAudit.findMany({
+    const auditsAfterDelete = await runWithTenant(TENANT_A, async () => await prisma.workTimeAdjustmentAudit.findMany({
       where: { adjustmentId: created.id }, orderBy: { editedAt: "asc" },
     }));
     expect(auditsAfterDelete.map((audit) => audit.action)).toEqual(["CREATE", "UPDATE", "DELETE"]);
@@ -120,6 +123,56 @@ describe("tenant isolation on SQL Server", () => {
     expect(snapshotAfterDelete.consumption).toBe(1);
     await expect(runWithTenant(TENANT_A, () => deleteWorkTimeAdjustment(created.id, 2, "root-test")))
       .rejects.toMatchObject({ status: 404 });
+  });
+
+  it("routes Telegram punches by employee tenant instead of the selected admin context", async () => {
+    await getUnscopedPrisma().employee.deleteMany({ where: { telegramChatId: "123456" } });
+    const employeeB = await runWithTenant(TENANT_B, async () => await prisma.employee.create({
+      data: { name: "Telegram Tenant B", telegramChatId: "123456" },
+    }));
+    const { handleTelegramUpdate } = await import("./telegram-handlers");
+
+    await runWithTenant(TENANT_A, () => handleTelegramUpdate({
+      message: {
+        message_id: 1,
+        date: 1796140000,
+        text: "/entrata",
+        chat: { id: 123456, type: "private" },
+      },
+    } as never));
+
+    const record = await getUnscopedPrisma().attendanceRecord.findFirst({
+      where: { employeeId: employeeB.id },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(record?.tenantId).toBe(TENANT_B);
+    expect(record?.source).toBe("TELEGRAM");
+  });
+
+  it("routes NFC punches by kiosk API key tenant instead of the selected admin context", async () => {
+    const { createHash } = await import("node:crypto");
+    const token = "tenant-b-kiosk-token";
+    await getUnscopedPrisma().apiKey.create({
+      data: { tenantId: TENANT_B, keyHash: createHash("sha256").update(token).digest("hex"), name: "Kiosk B" },
+    });
+    const employeeB = await runWithTenant(TENANT_B, async () => await prisma.employee.create({
+      data: { name: "NFC Tenant B", nfcUid: "AAFF01" },
+    }));
+    const { POST } = await import("@/app/api/kiosk/punch/route");
+    const request = new Request("http://localhost/api/kiosk/punch", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ uid: "AAFF01" }),
+    });
+
+    const response = await runWithTenant(TENANT_A, () => POST(request as never));
+    expect(response.status).toBe(201);
+    const record = await getUnscopedPrisma().attendanceRecord.findFirst({
+      where: { employeeId: employeeB.id },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(record?.tenantId).toBe(TENANT_B);
+    expect(record?.source).toBe("NFC");
   });
 
   it("tags realtime notifications with the active tenant", async () => {

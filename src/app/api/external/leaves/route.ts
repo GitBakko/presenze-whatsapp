@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { prisma, runWithTenant } from "@/lib/db";
 import { LEAVE_TYPES, type LeaveType } from "@/lib/leaves";
 import { checkOverlap, supersedePredictorLeaves } from "@/lib/leaves/overlap";
 import { validateApiKey } from "@/lib/api-key-auth";
@@ -8,11 +8,14 @@ import { getLeaveWorkTimeData } from "@/lib/leaves/work-time-snapshot-service";
 import { hourlyLeaveExceedsEffectiveMinutes } from "@/lib/leaves/work-time-snapshot";
 
 export async function POST(request: NextRequest) {
-  const isValid = await validateApiKey(request);
-  if (!isValid) {
+  const tenantId = await validateApiKey(request);
+  if (!tenantId) {
     return NextResponse.json({ error: "API key non valida" }, { status: 401 });
   }
+  return runWithTenant(tenantId, () => handleExternalLeave(request));
+}
 
+async function handleExternalLeave(request: NextRequest) {
   const body = await request.json();
   const { employeeId, employeeName, payrollId, employeeEmail, type, startDate, endDate, hours, timeSlots, sickProtocol, notes } = body as {
     employeeId?: string;

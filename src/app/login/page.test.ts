@@ -28,7 +28,10 @@ describe("login metadata", () => {
     const metadata = await generateMetadata({ searchParams: Promise.resolve({ tenant: "acme" }) });
     expect(getBrand).toHaveBeenCalledWith("acme");
     expect(metadata.title).toBe("Acme HR");
-    expect(metadata.icons).toEqual({ icon: brand.faviconUrl, apple: brand.faviconUrl });
+    expect(metadata.icons).toEqual({
+      icon: [{ url: brand.faviconUrl, type: "image/png" }],
+      apple: [{ url: brand.logoUrl, type: "image/png" }],
+    });
   });
 
   it("falls back to ePartner without a tenant", async () => {

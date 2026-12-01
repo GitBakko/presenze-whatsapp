@@ -66,7 +66,7 @@ describe("tenant auth guard", () => {
     expect((result as AuthUser).tenantRole).toBe("ADMIN");
     expect((result as AuthUser).role).toBe("ADMIN");
     expect((result as AuthUser).employeeId).toBe("employee-1");
-    expect(enterTenantContext).toHaveBeenCalledWith("tenant-a");
+    expect(enterTenantContext).not.toHaveBeenCalled();
     expect(await checkAuth()).toBeNull();
   });
 

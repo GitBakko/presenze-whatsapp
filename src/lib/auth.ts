@@ -58,7 +58,15 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
           where: { userId: user.id, active: true },
           select: { tenantId: true, role: true, employeeId: true },
         });
-        const membership = memberships.find((item) => item.tenantId === DEFAULT_TENANT_ID) ?? memberships[0] ?? null;
+        const requestedTenantId = typeof (credentials as { activeTenantId?: unknown }).activeTenantId === "string" ? (credentials as { activeTenantId: string }).activeTenantId.trim() : "";
+        const requestedAccess = requestedTenantId
+          ? await resolveTenantAccess(user.id, requestedTenantId, user.platformRole === "ROOT" ? "ROOT" : "USER")
+          : null;
+        if (requestedTenantId && !requestedAccess) return null;
+
+        const membership = requestedAccess
+          ? { tenantId: requestedAccess.tenantId, role: requestedAccess.tenantRole, employeeId: requestedAccess.employeeId }
+          : memberships.find((item) => item.tenantId === DEFAULT_TENANT_ID) ?? memberships[0] ?? null;
 
         return {
           id: user.id,

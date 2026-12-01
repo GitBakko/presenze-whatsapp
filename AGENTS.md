@@ -44,7 +44,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 
 ## UX/UI
 
-- Mantenere l'identità Executive Ledger, il logo ePartner e i token in `src/app/globals.css`; non introdurre nuovi temi o palette per singola pagina.
+- Mantenere l'identità Executive Ledger e i token in `src/app/globals.css`; ePartner è il fallback, mentre logo, favicon, nome e colore primario possono essere personalizzati dal tenant senza nuovi stili per singola pagina.
 - Per audit, modifiche e review seguire `.agents/skills/hr-ui-review/SKILL.md`.
 - Chrome neutro, sentence case, icone Lucide coerenti, colori semantici solo per stati e dati.
 - Target touch almeno 44×44 px, focus visibile, tastiera, reduced motion e layout senza scroll orizzontale a 375/768/1280 px.
@@ -70,6 +70,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 - Mail ingest, report mensili e WebSocket fanno parte del processo applicativo: non introdurre assunzioni serverless o più repliche senza una progettazione esplicita.
 - Le notifiche realtime usano un WebSocket dedicato (`WS_PORT`, default 3101), non SSE.
 - Il bus realtime è effimero; non usarlo come persistenza.
+- Il tenant va propagato per l'intera operazione asincrona con `runWithTenant`; non usare `enterWith` dopo un `await`. Il middleware interno imposta `x-tenant-id` e il proxy Prisma lo applica a ogni query; niente fallback mutabile al tenant scelto da un admin. Telegram, NFC e chiavi personali derivano il tenant esclusivamente dalle proprie credenziali/associazioni.
 
 ## Autenticazione e autorizzazione
 

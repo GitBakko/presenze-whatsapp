@@ -9,6 +9,11 @@ export interface TenantBranding {
   accentColor: string | null;
 }
 
+export interface TenantChoice extends TenantBranding {
+  role?: string;
+  employeeId?: string | null;
+}
+
 export const DEFAULT_TENANT_BRANDING: TenantBranding = {
   id: "ePartner",
   slug: "epartner",

@@ -16,7 +16,7 @@
  * target di questa applicazione e' LAN single-server.
  */
 
-import { getTenantId } from "./tenant-context-core";
+import { getTenantId } from "./tenant-context";
 
 export type NotificationAction =
   | "ENTRY"

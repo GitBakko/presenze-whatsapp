@@ -76,7 +76,9 @@ export default auth((req) => {
     }
   }
 
-  return NextResponse.next();
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-tenant-id", user?.activeTenantId ?? "ePartner");
+  return NextResponse.next({ request: { headers: requestHeaders } });
 });
 
 /**

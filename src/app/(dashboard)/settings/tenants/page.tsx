@@ -226,7 +226,7 @@ export default function TenantsSettingsPage() {
           {tenants.map((tenant) => (
             <li key={tenant.id} className="flex min-w-0 items-center gap-4 py-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={tenant.logoUrl ?? "/logo.svg"} alt="" className="h-10 w-16 shrink-0 object-contain object-left" />
+              <img src={tenant.faviconUrl ?? "/favicon.png"} alt="" className="h-10 w-10 shrink-0 object-contain" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-on-surface">{tenant.name} HR</p>
                 <p className="truncate text-xs text-on-surface-variant">{tenant.slug}</p>

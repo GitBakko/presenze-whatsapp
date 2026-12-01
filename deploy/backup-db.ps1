@@ -76,11 +76,21 @@ if ($UseIntegratedSecurity -eq $false) {
   if (-not $env:SQLCMDPASSWORD) { throw 'Imposta SQLCMDPASSWORD nella sessione oppure usa -UseIntegratedSecurity.' }
 }
 
+$previousErrorActionPreference = $ErrorActionPreference
+try {
+  $ErrorActionPreference = 'Continue'
+  $versionOutput = & $resolvedSqlcmd --version 2>$null
+  $versionExitCode = $LASTEXITCODE
+} finally {
+  $ErrorActionPreference = $previousErrorActionPreference
+}
+$encryptionFlag = if ($versionExitCode -eq 0 -and ($versionOutput -match 'Version:')) { '-Nm' } else { '-N' }
+
 $dbIdentifier = $DbName.Replace(']', ']]')
 $dest = Join-Path $BackupDir "prod-$timestamp.bak"
 $backupLiteral = $dest.Replace("'", "''")
 $query = "BACKUP DATABASE [$dbIdentifier] TO DISK = N'$backupLiteral' WITH INIT, COMPRESSION, CHECKSUM; RESTORE VERIFYONLY FROM DISK = N'$backupLiteral' WITH CHECKSUM;"
-$sqlcmdArgs = @('-S', $ServerInstance, '-d', 'master', '-b', '-Q', $query)
+$sqlcmdArgs = @('-S', $ServerInstance, '-d', 'master', $encryptionFlag, '-b', '-Q', $query)
 if ($UseIntegratedSecurity) {
   $sqlcmdArgs += '-E'
 } else {

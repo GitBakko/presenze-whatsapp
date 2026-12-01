@@ -25,7 +25,7 @@ Server applicativo: IIS ARR + NSSM `PresenzeHR`, HTTP 3100 e WebSocket 3101. Il 
 | NSSM | `C:\ProgramData\chocolatey\bin\nssm.exe` |
 | Health servizio | `http://127.0.0.1:3100/api/kiosk/health` |
 
-La configurazione effettiva di produzione è in NSSM `AppEnvironmentExtra`, non in un `.env` ricostruito. Non leggere o stampare i valori. Per SQL remoto usare un account dedicato al solo database HR; non passare password sulla riga di comando. `backup-db.ps1` legge la password dalla variabile di sessione `SQLCMDPASSWORD` quando si usa `-SqlUser`.
+La configurazione effettiva di produzione è in NSSM `AppEnvironmentExtra`, non in un `.env` ricostruito. Non leggere o stampare i valori. Per SQL remoto usare un account dedicato al solo database HR; non passare password sulla riga di comando. `backup-db.ps1` legge la password dalla variabile di sessione `SQLCMDPASSWORD` quando si usa `-SqlUser` e richiede TLS con `-Nm`, senza disabilitare la validazione del certificato.
 
 ## Sequenza
 

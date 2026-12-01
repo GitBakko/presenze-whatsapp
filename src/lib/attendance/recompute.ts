@@ -63,7 +63,7 @@ export async function recomputeAnomaliesForDates(
 
   const schedules = await prisma.employeeSchedule.findMany({ where: { employeeId } });
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { employeeId, startDate: { lte: maxDate }, endDate: { gte: minDate } },
+    where: { employeeId, deletedAt: null, startDate: { lte: maxDate }, endDate: { gte: minDate } },
   });
   const empScheduleMap = new Map<number, EmployeeScheduleDay>();
   for (const s of schedules) {

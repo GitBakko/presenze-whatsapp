@@ -149,7 +149,7 @@ export async function GET(request: NextRequest) {
       select: { employeeId: true, date: true, type: true, description: true },
     }),
     prisma.workTimeAdjustment.findMany({
-      where: { startDate: { lte: to }, endDate: { gte: prevFrom } },
+      where: { deletedAt: null, startDate: { lte: to }, endDate: { gte: prevFrom } },
     }),
   ]);
 
@@ -419,7 +419,7 @@ export async function GET(request: NextRequest) {
       },
     }),
     prisma.workTimeAdjustment.findMany({
-      where: { employeeId: { in: empIds }, startDate: { lte: yearEndIso }, endDate: { gte: yearStartIso } },
+      where: { employeeId: { in: empIds }, deletedAt: null, startDate: { lte: yearEndIso }, endDate: { gte: yearStartIso } },
     }),
   ]);
 
@@ -738,6 +738,7 @@ async function computeOreChart(
   });
   const chartAdjustments = await prisma.workTimeAdjustment.findMany({
     where: {
+      deletedAt: null,
       startDate: { lte: rangeTo },
       endDate: { gte: rangeFrom },
       ...(filterEmployeeId ? { employeeId: filterEmployeeId } : {}),

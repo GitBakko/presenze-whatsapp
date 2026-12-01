@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   create: vi.fn(),
   update: vi.fn(),
+  delete: vi.fn(),
 }));
 
 vi.mock("@/lib/auth-guard", () => ({
@@ -14,13 +15,14 @@ vi.mock("@/lib/auth-guard", () => ({
 vi.mock("@/lib/work-time-adjustments-service", () => ({
   createWorkTimeAdjustment: h.create,
   updateWorkTimeAdjustment: h.update,
+  deleteWorkTimeAdjustment: h.delete,
   WorkTimeAdjustmentError: class extends Error {},
 }));
 
 import { POST } from "@/app/api/employees/[id]/work-time-adjustments/route";
-import { PUT } from "@/app/api/work-time-adjustments/[id]/route";
+import { DELETE, PUT } from "@/app/api/work-time-adjustments/[id]/route";
 
-function request(method: "POST" | "PUT", body: unknown): import("next/server").NextRequest {
+function request(method: "POST" | "PUT" | "DELETE", body: unknown): import("next/server").NextRequest {
   return new Request("http://localhost/api/work-time-adjustments", {
     method,
     headers: { "content-type": "application/json" },
@@ -39,6 +41,7 @@ describe("work time adjustment API date validation", () => {
     vi.clearAllMocks();
     h.create.mockResolvedValue({ id: "a1" });
     h.update.mockResolvedValue({ id: "a1" });
+    h.delete.mockResolvedValue({ id: "a1" });
   });
 
   it("POST rejects a syntactically valid but impossible date", async () => {
@@ -73,5 +76,18 @@ describe("work time adjustment API date validation", () => {
     expect(putResponse.status).toBe(200);
     expect(h.create).toHaveBeenCalledWith("e1", validPeriod, "admin-1");
     expect(h.update).toHaveBeenCalledWith("a1", validPeriod, 1, "admin-1", undefined);
+  });
+
+  it("DELETE validates version and forwards the optional reason", async () => {
+    const invalid = await DELETE(request("DELETE", { version: 0 }), { params: Promise.resolve({ id: "a1" }) });
+    expect(invalid.status).toBe(400);
+    expect(h.delete).not.toHaveBeenCalled();
+
+    const response = await DELETE(
+      request("DELETE", { version: 2, reason: "Inserimento errato" }),
+      { params: Promise.resolve({ id: "a1" }) },
+    );
+    expect(response.status).toBe(200);
+    expect(h.delete).toHaveBeenCalledWith("a1", 2, "admin-1", "Inserimento errato");
   });
 });

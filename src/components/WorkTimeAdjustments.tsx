@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDateIsoIt } from "@/lib/date-utils";
 import { StatusBadge } from "./StatusBadge";
+import { useConfirmWithPrompt } from "./ConfirmProvider";
 
 interface AdjustmentAudit {
   id: string;
@@ -22,6 +23,8 @@ interface Adjustment {
   reductionPercent: number;
   notes: string | null;
   version: number;
+  deletedAt: string | null;
+  deletionReason: string | null;
   audits: AdjustmentAudit[];
 }
 
@@ -38,6 +41,8 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showDeleted, setShowDeleted] = useState(false);
+  const confirmWithPrompt = useConfirmWithPrompt();
 
   const load = useCallback(async () => {
     try {
@@ -90,6 +95,42 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
     }
   };
 
+  const deleteAdjustment = async (adjustment: Adjustment) => {
+    const { confirmed, value } = await confirmWithPrompt({
+      title: "Annulla periodo di riduzione",
+      message: "Il periodo non influenzerà più i calcoli. Lo storico rimarrà disponibile.",
+      confirmLabel: "Annulla periodo",
+      promptLabel: "Motivo annullamento (opzionale)",
+      promptMultiline: true,
+      danger: true,
+    });
+    if (!confirmed) return;
+
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/work-time-adjustments/${adjustment.id}`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ version: adjustment.version, reason: value || null }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Annullamento non riuscito");
+      toast.success("Periodo annullato");
+      if (editing?.id === adjustment.id) {
+        setEditing(null);
+        setForm(emptyForm);
+      }
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Annullamento non riuscito");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const visibleAdjustments = adjustments.filter((adjustment) => showDeleted || !adjustment.deletedAt);
+
   return (
     <section className="border-t border-outline-variant/60 pt-6" aria-labelledby="work-time-adjustments-title">
       <div className="mb-5">
@@ -99,14 +140,20 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
         </p>
       </div>
 
+      {adjustments.some((adjustment) => adjustment.deletedAt) && (
+        <button type="button" onClick={() => setShowDeleted((current) => !current)} className={`${secondaryButtonClass} mb-4`} aria-pressed={showDeleted}>
+          {showDeleted ? "Nascondi periodi annullati" : "Mostra periodi annullati"}
+        </button>
+      )}
+
       <div aria-live="polite">
         {loading ? (
           <p className="border-y border-outline-variant/60 py-4 text-sm text-on-surface-variant" role="status">Caricamento periodi…</p>
-        ) : adjustments.length === 0 ? (
+        ) : visibleAdjustments.length === 0 ? (
           <p className="border-y border-outline-variant/60 py-4 text-sm text-on-surface-variant">Nessun periodo di riduzione configurato</p>
         ) : (
           <ul className="border-y border-outline-variant/60 divide-y divide-surface-container">
-            {adjustments.map((adjustment) => (
+            {visibleAdjustments.map((adjustment) => (
               <li key={adjustment.id} className="py-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
@@ -114,28 +161,50 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
                       Dal <time dateTime={adjustment.startDate}>{formatDateIsoIt(adjustment.startDate)}</time> al <time dateTime={adjustment.endDate}>{formatDateIsoIt(adjustment.endDate)}</time>
                     </p>
                     {adjustment.notes && <p className="mt-1 break-words text-sm text-on-surface-variant">{adjustment.notes}</p>}
+                    {adjustment.deletedAt && (
+                      <p className="mt-1 text-sm text-error">
+                        Annullato il <time dateTime={adjustment.deletedAt}>{new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(adjustment.deletedAt))}</time>
+                        {adjustment.deletionReason ? ` · ${adjustment.deletionReason}` : ""}
+                      </p>
+                    )}
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
-                    <StatusBadge kind={adjustment.reductionPercent === 100 ? "error" : "warning"}>−{adjustment.reductionPercent}%</StatusBadge>
-                    <button
-                      type="button"
-                      aria-label={`Modifica riduzione dal ${formatDateIsoIt(adjustment.startDate)}`}
-                      onClick={() => {
-                        setEditing(adjustment);
-                        setForm({
-                          startDate: adjustment.startDate,
-                          endDate: adjustment.endDate,
-                          reductionPercent: String(adjustment.reductionPercent),
-                          notes: adjustment.notes ?? "",
-                          reason: "",
-                        });
-                        setError("");
-                      }}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container"
-                    >
-                      <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                      Modifica
-                    </button>
+                    {adjustment.deletedAt ? (
+                      <StatusBadge kind="neutral">Annullato</StatusBadge>
+                    ) : (
+                      <>
+                        <StatusBadge kind={adjustment.reductionPercent === 100 ? "error" : "warning"}>−{adjustment.reductionPercent}%</StatusBadge>
+                        <button
+                          type="button"
+                          aria-label={`Modifica riduzione dal ${formatDateIsoIt(adjustment.startDate)}`}
+                          onClick={() => {
+                            setEditing(adjustment);
+                            setForm({
+                              startDate: adjustment.startDate,
+                              endDate: adjustment.endDate,
+                              reductionPercent: String(adjustment.reductionPercent),
+                              notes: adjustment.notes ?? "",
+                              reason: "",
+                            });
+                            setError("");
+                          }}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium text-primary transition-colors hover:bg-surface-container-low focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-surface-container"
+                        >
+                          <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                          Modifica
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          aria-label={`Annulla riduzione dal ${formatDateIsoIt(adjustment.startDate)}`}
+                          onClick={() => void deleteAdjustment(adjustment)}
+                          className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium text-error transition-colors hover:bg-error-container/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-error-container/60 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <Trash2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                          Annulla
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
                 {adjustment.audits.length > 0 && (
@@ -146,7 +215,7 @@ export function WorkTimeAdjustments({ employeeId }: { employeeId: string }) {
                     <ul className="space-y-3 border-t border-surface-container py-3 pl-2">
                       {adjustment.audits.map((audit) => (
                         <li key={audit.id}>
-                          <p>{audit.action === "CREATE" ? "Creazione" : "Rettifica"} del <time dateTime={audit.editedAt}>{new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(audit.editedAt))}</time></p>
+                          <p>{audit.action === "CREATE" ? "Creazione" : audit.action === "DELETE" ? "Annullamento" : "Rettifica"} del <time dateTime={audit.editedAt}>{new Intl.DateTimeFormat("it-IT", { dateStyle: "short", timeStyle: "short" }).format(new Date(audit.editedAt))}</time></p>
                           {audit.reason && <p className="mt-0.5 text-on-surface">Motivo: {audit.reason}</p>}
                         </li>
                       ))}

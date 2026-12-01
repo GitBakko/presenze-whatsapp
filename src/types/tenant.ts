@@ -1,0 +1,21 @@
+export interface TenantBranding {
+  id: string;
+  slug: string;
+  name: string;
+  appName: string;
+  logoUrl: string;
+  logoDarkUrl: string;
+  faviconUrl: string;
+  accentColor: string | null;
+}
+
+export const DEFAULT_TENANT_BRANDING: TenantBranding = {
+  id: "ePartner",
+  slug: "epartner",
+  name: "ePartner",
+  appName: "ePartner HR",
+  logoUrl: "/logo.svg",
+  logoDarkUrl: "/logo-dark.svg",
+  faviconUrl: "/favicon.png",
+  accentColor: null,
+};

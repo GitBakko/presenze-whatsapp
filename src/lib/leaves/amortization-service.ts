@@ -71,7 +71,7 @@ export async function recomputeAmortization(
       where: { employeeId: { in: empIds }, date: { gte: yearStart, lte: yearEnd } },
     }),
     prisma.workTimeAdjustment.findMany({
-      where: { employeeId: { in: empIds }, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+      where: { employeeId: { in: empIds }, deletedAt: null, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
     }),
   ]);
   const balByEmp = new Map(balances.map((b) => [b.employeeId, b]));

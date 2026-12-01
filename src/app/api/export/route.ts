@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
   }
 
   const adjustments = await prisma.workTimeAdjustment.findMany({
-    where: { startDate: { lte: to }, endDate: { gte: from } },
+    where: { deletedAt: null, startDate: { lte: to }, endDate: { gte: from } },
   });
   const adjustmentsByEmployee = new Map<string, typeof adjustments>();
   for (const adjustment of adjustments) {

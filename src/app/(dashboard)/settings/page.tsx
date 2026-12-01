@@ -1,14 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { Activity, Ban, Calendar, CalendarCog, FileSpreadsheet, KeyRound, Mail, MessageCircle, Nfc, Upload, Users } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { Activity, Ban, Building2, Calendar, CalendarCog, FileSpreadsheet, KeyRound, Mail, MessageCircle, Nfc, Upload, Users } from "lucide-react";
 
 export default function SettingsPage() {
+  const { data: session } = useSession();
+  const isRoot = session?.user?.platformRole === "ROOT";
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Impostazioni</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {isRoot && (
+          <Link
+            href="/settings/tenants"
+            className="rounded-lg bg-surface-container-lowest shadow-card p-6 transition-shadow hover:shadow-elevated"
+          >
+            <h2 className="text-lg font-semibold text-on-surface flex items-center gap-2"><Building2 className="h-4 w-4 text-primary" /> Tenant e branding</h2>
+            <p className="mt-2 text-sm text-on-surface-variant">
+              Crea ambienti isolati e personalizza nome, logo, favicon e colore primario.
+            </p>
+          </Link>
+        )}
         <Link
           href="/settings/users"
           className="rounded-lg bg-surface-container-lowest shadow-card p-6 transition-shadow hover:shadow-elevated"

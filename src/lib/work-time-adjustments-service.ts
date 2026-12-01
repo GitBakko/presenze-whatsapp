@@ -40,7 +40,7 @@ export async function createWorkTimeAdjustment(
 
   return prisma.$transaction(async (tx) => {
     const overlap = await tx.workTimeAdjustment.findFirst({
-      where: { employeeId, startDate: { lte: input.endDate }, endDate: { gte: input.startDate } },
+      where: { employeeId, deletedAt: null, startDate: { lte: input.endDate }, endDate: { gte: input.startDate } },
       select: { id: true },
     });
     if (overlap) throw new WorkTimeAdjustmentError(409, "Il periodo si sovrappone a una riduzione esistente");
@@ -81,13 +81,14 @@ export async function updateWorkTimeAdjustment(
   }
 
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.workTimeAdjustment.findFirst({ where: { id } });
+    const existing = await tx.workTimeAdjustment.findFirst({ where: { id, deletedAt: null } });
     if (!existing) throw new WorkTimeAdjustmentError(404, "Periodo non trovato");
 
     const overlap = await tx.workTimeAdjustment.findFirst({
       where: {
         id: { not: id },
         employeeId: existing.employeeId,
+        deletedAt: null,
         startDate: { lte: input.endDate },
         endDate: { gte: input.startDate },
       },
@@ -96,7 +97,7 @@ export async function updateWorkTimeAdjustment(
     if (overlap) throw new WorkTimeAdjustmentError(409, "Il periodo si sovrappone a una riduzione esistente");
 
     const updated = await tx.workTimeAdjustment.updateMany({
-      where: { id, version: expectedVersion },
+      where: { id, version: expectedVersion, deletedAt: null },
       data: {
         startDate: input.startDate,
         endDate: input.endDate,
@@ -116,6 +117,48 @@ export async function updateWorkTimeAdjustment(
         action: "UPDATE",
         oldValue: auditValue(existing),
         newValue: auditValue(input),
+        reason: reason?.trim() || null,
+        editedById: actorUserId,
+      },
+    });
+    return tx.workTimeAdjustment.findFirst({ where: { id } });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+}
+
+
+export async function deleteWorkTimeAdjustment(
+  id: string,
+  expectedVersion: number,
+  actorUserId: string,
+  reason?: string | null,
+) {
+  if (!Number.isInteger(expectedVersion) || expectedVersion < 1) {
+    throw new WorkTimeAdjustmentError(400, "Versione non valida");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.workTimeAdjustment.findFirst({ where: { id, deletedAt: null } });
+    if (!existing) throw new WorkTimeAdjustmentError(404, "Periodo non trovato o già annullato");
+
+    const deleted = await tx.workTimeAdjustment.updateMany({
+      where: { id, version: expectedVersion, deletedAt: null },
+      data: {
+        deletedAt: new Date(),
+        deletedById: actorUserId,
+        deletionReason: reason?.trim() || null,
+        version: { increment: 1 },
+      },
+    });
+    if (deleted.count === 0) {
+      throw new WorkTimeAdjustmentError(409, "Il periodo è stato modificato da un altro utente; ricarica e riprova");
+    }
+
+    await tx.workTimeAdjustmentAudit.create({
+      data: {
+        adjustmentId: id,
+        employeeId: existing.employeeId,
+        action: "DELETE",
+        oldValue: auditValue(existing),
         reason: reason?.trim() || null,
         editedById: actorUserId,
       },

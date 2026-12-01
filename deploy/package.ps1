@@ -54,6 +54,9 @@ Copy-Item '.\prisma\schema.prisma' "$stage\prisma\schema.prisma"
 if (Test-Path '.\prisma\migrations') {
   Copy-Item -Recurse '.\prisma\migrations' "$stage\prisma\migrations" -Force
 }
+New-Item -ItemType Directory -Path "$stage\tools", "$stage\scripts" -Force | Out-Null
+Copy-Item '.\tools\migrate_sqlite_to_sqlserver.py' "$stage\tools\"
+Copy-Item '.\scripts\ensure-employee-filtered-indexes.mjs' "$stage\scripts\"
 Copy-Item '.\deploy\env.production.template' "$stage\.env.template"
 
 # Script operativi server: publish-server.ps1 sposta E:\www\hr nel backup datato

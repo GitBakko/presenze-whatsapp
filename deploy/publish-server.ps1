@@ -6,8 +6,9 @@
 #
 # Cosa fa:
 #   1.  Verifica prerequisiti (NSSM, zip, percorsi)
-#   1b. Backup del DB di produzione (restore point) — servizio ancora attivo,
-#       copia WAL-safe (.db + -wal/-shm). Salta con -SkipDbBackup.
+#   1b. Backup del DB di produzione (restore point), servizio ancora attivo.
+#       SQL Server è il default; SQLite richiede -DatabaseProvider SQLite.
+#       Salta solo con -SkipDbBackup esplicito.
 #   2.  Ferma il servizio PresenzeHR
 #   3.  Sposta la cartella app corrente in un backup datato
 #   4.  Estrae il nuovo zip in E:\www\hr
@@ -16,8 +17,10 @@
 #   7.  Verifica health endpoint http://127.0.0.1:3100/api/kiosk/health
 #   8.  Tiene solo gli ultimi -KeepBackups backup app (default 3), rimuove gli altri
 #
-# Il DB (E:\HR\data\prod.db) NON viene MODIFICATO: lo script ne fa solo una
-# copia di backup read-only (passo 1b). Lo schema (db push) resta manuale.
+# Il database non viene modificato: lo script ne esegue solo un backup verificato.
+# Lo schema resta una fase manuale separata. Per SQL Server remoto, DbBackupDir
+# è un percorso locale al motore SQL. Con -SqlUser la password viene letta da
+# SQLCMDPASSWORD e non viene passata sulla riga di comando.
 #
 # Esempi:
 #   .\publish-server.ps1 -ZipPath 'E:\deploy\presenze-hr-deploy.zip'
@@ -36,10 +39,18 @@ param(
   [int]$KeepBackups     = 3,
   [switch]$SkipHealthCheck,
 
-  # Backup DB di produzione (passo 1b). Default = path prod confermati.
+  # Backup DB di produzione (passo 1b). SQLite è solo legacy esplicito.
+  [ValidateSet('SqlServer', 'SQLite')]
+  [string]$DatabaseProvider = 'SqlServer',
+  [string]$DbName       = 'PresenzeHR',
+  [string]$ServerInstance = 'localhost',
   [string]$DbPath       = 'E:\HR\data\prod.db',
   [string]$DbBackupDir  = 'E:\HR\backups',
   [int]$KeepDbBackupDays = 30,
+  [string]$Sqlcmd,
+  [string]$SqlUser,
+  [switch]$UseIntegratedSecurity,
+  [switch]$TrustServerCertificate,
   [switch]$SkipDbBackup
 )
 
@@ -104,37 +115,22 @@ if (Test-Path "$AppDir\.next\BUILD_ID") {
 }
 
 # ─── 1b. Backup DB di produzione (restore point) ─────────────────────
-# Eseguito col servizio ANCORA ATTIVO: copia WAL-safe (.db + -wal/-shm) così,
-# anche con una transazione WAL in corso, il set ripristinabile è coerente.
-# Failure mode sicuro: se il backup fallisce qui, il sito è ancora su e
-# l'app dir è intatta. Lo script NON modifica il DB (solo copia read-only).
+# Eseguito col servizio ANCORA ATTIVO: un errore qui lascia il sito attivo.
 if ($SkipDbBackup) {
   Write-WarnStep 'Backup DB saltato (-SkipDbBackup)'
-} elseif (-not (Test-Path $DbPath)) {
-  throw "DB di produzione non trovato: $DbPath. Passa -DbPath corretto, oppure -SkipDbBackup se intenzionale."
 } else {
-  Write-Step "Backup DB → $DbBackupDir"
-  if (-not (Test-Path $DbBackupDir)) { New-Item -ItemType Directory -Path $DbBackupDir -Force | Out-Null }
-  $dbTs   = Get-Date -Format 'yyyyMMdd-HHmmss'
-  $dbDest = Join-Path $DbBackupDir "prod-$dbTs.db"
-  Copy-Item -LiteralPath $DbPath -Destination $dbDest -Force
-  Write-Ok "DB: $dbDest ($([math]::Round((Get-Item $dbDest).Length / 1KB)) KB)"
-  # -wal/-shm se presenti (servizio attivo): preserva lo stato non checkpointed
-  foreach ($suffix in '-wal', '-shm') {
-    $side = "$DbPath$suffix"
-    if (Test-Path $side) {
-      Copy-Item -LiteralPath $side -Destination (Join-Path $DbBackupDir "prod-$dbTs.db$suffix") -Force
-      Write-Ok "DB $suffix copiato"
-    }
-  }
-  # Pruning: rimuove i backup DB più vecchi di -KeepDbBackupDays giorni
-  $dbCutoff = (Get-Date).AddDays(-$KeepDbBackupDays)
-  Get-ChildItem -Path $DbBackupDir -Filter 'prod-*.db*' -ErrorAction SilentlyContinue |
-    Where-Object { $_.LastWriteTime -lt $dbCutoff } |
-    ForEach-Object {
-      Remove-Item -LiteralPath $_.FullName -Force
-      Write-Ok "Rimosso vecchio backup DB: $($_.Name)"
-    }
+  Write-Step "Backup $DatabaseProvider $DbName → $DbBackupDir"
+  & (Join-Path $PSScriptRoot 'backup-db.ps1') `
+    -Provider $DatabaseProvider `
+    -DbName $DbName `
+    -ServerInstance $ServerInstance `
+    -DbPath $DbPath `
+    -BackupDir $DbBackupDir `
+    -KeepDays $KeepDbBackupDays `
+    -Sqlcmd $Sqlcmd `
+    -SqlUser $SqlUser `
+    -UseIntegratedSecurity:$UseIntegratedSecurity `
+    -TrustServerCertificate:$TrustServerCertificate
 }
 
 # ─── 2. Stop service ─────────────────────────────────────────────────
@@ -180,7 +176,7 @@ if (Test-Path $envSrc) {
   Copy-Item -LiteralPath $envSrc -Destination $envDst -Force
   Write-Ok '.env ripristinato'
 } else {
-  Write-WarnStep '.env non trovato nel backup — il servizio potrebbe non partire. Creane uno da env.production.template.'
+  Write-WarnStep '.env non trovato nel backup , il servizio potrebbe non partire. Creane uno da env.production.template.'
 }
 
 # Avatar caricati a runtime (non presenti nel repo / zip)
@@ -203,7 +199,7 @@ if ((Test-Path $logsSrc) -and -not (Test-Path $logsDst)) {
 # CRITICAL: la subdir 'iis\' è il physicalPath del sito IIS
 # (hr.epartner.it punta a E:\www\hr\iis\). Se non la ripristiniamo dal
 # backup, IIS restituisce 500.19 ERROR_PATH_NOT_FOUND su ogni URL.
-# Incidente storico: 2026-04-17 — sito down ~40min per questo motivo.
+# Incidente storico: 2026-04-17 , sito down ~40min per questo motivo.
 $iisSrc = Join-Path $backupDir 'iis'
 $iisDst = Join-Path $AppDir   'iis'
 if (Test-Path $iisSrc) {
@@ -211,7 +207,7 @@ if (Test-Path $iisSrc) {
   Copy-Item -LiteralPath $iisSrc -Destination $iisDst -Recurse -Force
   Write-Ok 'iis\ (web.config sito) ripristinato'
 } else {
-  Write-WarnStep 'iis\ non trovato nel backup — se il sito IIS punta a iis\ subdir, darà 500.19. Verificalo con: appcmd list vdir /app.name:"hr.epartner.it/"'
+  Write-WarnStep 'iis\ non trovato nel backup , se il sito IIS punta a iis\ subdir, darà 500.19. Verificalo con: appcmd list vdir /app.name:"hr.epartner.it/"'
 }
 
 # ─── 6. Start service ────────────────────────────────────────────────
@@ -241,7 +237,7 @@ if (-not $SkipHealthCheck) {
     }
   }
   if (-not $ok) {
-    Write-WarnStep "Health endpoint non risponde dopo 20s. Il servizio è running ma non ancora pronto — verifica i log."
+    Write-WarnStep "Health endpoint non risponde dopo 20s. Il servizio è running ma non ancora pronto , verifica i log."
   }
 }
 

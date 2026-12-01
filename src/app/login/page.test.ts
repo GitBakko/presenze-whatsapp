@@ -1,0 +1,39 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const getBrand = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/tenant-branding", () => ({
+  getTenantBrandingBySlug: getBrand,
+}));
+
+import { generateMetadata } from "@/app/login/page";
+
+const brand = {
+  id: "tenant-a",
+  slug: "acme",
+  name: "Acme",
+  appName: "Acme HR",
+  logoUrl: "/uploads/tenant-branding/acme/logo.png",
+  logoDarkUrl: "/uploads/tenant-branding/acme/logo-dark.png",
+  faviconUrl: "/uploads/tenant-branding/acme/favicon.png",
+  accentColor: "#004253",
+};
+
+describe("login metadata", () => {
+  beforeEach(() => {
+    getBrand.mockReset();
+  });
+
+  it("uses the requested tenant name and favicon", async () => {
+    getBrand.mockResolvedValue(brand);
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({ tenant: "acme" }) });
+    expect(getBrand).toHaveBeenCalledWith("acme");
+    expect(metadata.title).toBe("Acme HR");
+    expect(metadata.icons).toEqual({ icon: brand.faviconUrl, apple: brand.faviconUrl });
+  });
+
+  it("falls back to ePartner without a tenant", async () => {
+    const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
+    expect(metadata.title).toBe("ePartner HR");
+    expect(getBrand).not.toHaveBeenCalled();
+  });
+});

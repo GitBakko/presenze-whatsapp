@@ -7,6 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CircleAlert, LogIn, LoaderCircle, Lock } from "lucide-react";
 import type { TenantBranding } from "@/types/tenant";
+import { accentThemeVariables } from "@/lib/tenant-brand-theme";
 
 export function LoginForm({ brand }: { brand: TenantBranding }) {
   const [email, setEmail] = useState("");
@@ -44,7 +45,7 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
   };
 
   return (
-    <main id="main-content" className="flex min-h-dvh items-center justify-center bg-surface p-6">
+    <main id="main-content" className="flex min-h-dvh items-center justify-center bg-surface p-6" style={accentThemeVariables(brand.accentColor)}>
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <Image src={brand.logoUrl} width={120} height={80} alt={brand.name} priority className="mx-auto mb-6 max-h-20 w-auto object-contain" />

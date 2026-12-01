@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
   // balance.ts ed excel-presenze.ts.
   const scheduleMap = buildWorkingScheduleMap(employee.schedule, employee.contractType);
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { employeeId, startDate: { lte: endDate }, endDate: { gte: startDate } },
+    where: { employeeId, deletedAt: null, startDate: { lte: endDate }, endDate: { gte: startDate } },
   });
   const workTimeData = buildLeaveWorkTimeData({
     type, startDate, endDate, employee, workTimeAdjustments,

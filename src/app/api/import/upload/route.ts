@@ -124,7 +124,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const adjustments = await prisma.workTimeAdjustment.findMany();
+    const adjustments = await prisma.workTimeAdjustment.findMany({ where: { deletedAt: null } });
     const adjustmentsByEmployee = new Map<string, typeof adjustments>();
     for (const adjustment of adjustments) {
       const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];

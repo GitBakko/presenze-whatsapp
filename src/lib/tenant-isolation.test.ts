@@ -69,7 +69,7 @@ describe("tenant isolation on SQL Server", () => {
   );
 
   it("isolates work-time adjustments and preserves optimistic audit history", async () => {
-    const { createWorkTimeAdjustment, updateWorkTimeAdjustment } = await import("./work-time-adjustments-service");
+    const { createWorkTimeAdjustment, updateWorkTimeAdjustment, deleteWorkTimeAdjustment } = await import("./work-time-adjustments-service");
     const employeeA = await runWithTenant(TENANT_A, () => prisma.employee.create({ data: { name: "Cassa A" } }));
     const employeeB = await runWithTenant(TENANT_B, () => prisma.employee.create({ data: { name: "Cassa B" } }));
     const input = { startDate: "2026-06-01", endDate: "2026-06-30", reductionPercent: 50, notes: "Test" };
@@ -103,6 +103,23 @@ describe("tenant isolation on SQL Server", () => {
     }));
     expect(snapshotA.consumption).toBe(0.25);
     expect(snapshotB.consumption).toBe(0.75);
+
+    const deleted = await runWithTenant(TENANT_A, () => deleteWorkTimeAdjustment(created.id, 2, "root-test", "Periodo inserito per errore"));
+    expect(deleted?.version).toBe(3);
+    expect(deleted?.deletedById).toBe("root-test");
+    expect(deleted?.deletionReason).toBe("Periodo inserito per errore");
+
+    const auditsAfterDelete = await runWithTenant(TENANT_A, () => prisma.workTimeAdjustmentAudit.findMany({
+      where: { adjustmentId: created.id }, orderBy: { editedAt: "asc" },
+    }));
+    expect(auditsAfterDelete.map((audit) => audit.action)).toEqual(["CREATE", "UPDATE", "DELETE"]);
+
+    const snapshotAfterDelete = await runWithTenant(TENANT_A, () => getLeaveWorkTimeData(employeeA.id, {
+      type: "VACATION", startDate: "2026-06-08", endDate: "2026-06-08",
+    }));
+    expect(snapshotAfterDelete.consumption).toBe(1);
+    await expect(runWithTenant(TENANT_A, () => deleteWorkTimeAdjustment(created.id, 2, "root-test")))
+      .rejects.toMatchObject({ status: 404 });
   });
 
   it("tags realtime notifications with the active tenant", async () => {

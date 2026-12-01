@@ -533,7 +533,7 @@ export async function buildPresenzeMonthData(
   }
 
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { startDate: { lte: to }, endDate: { gte: from } },
+    where: { deletedAt: null, startDate: { lte: to }, endDate: { gte: from } },
   });
   const adjustmentsByEmployee = new Map<string, typeof workTimeAdjustments>();
   for (const adjustment of workTimeAdjustments) {

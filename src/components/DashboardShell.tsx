@@ -13,10 +13,11 @@ import { NotificationToast } from "./NotificationToast";
 import { ConfirmProvider } from "./ConfirmProvider";
 import { getInitials } from "@/lib/avatar-utils";
 import { StatusBadge } from "@/components/StatusBadge";
+import type { TenantBranding } from "@/types/tenant";
 
 type TenantOption = { id: string; slug: string; name: string; role: string };
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({ children, brand }: { children: React.ReactNode; brand: TenantBranding }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { data: session, update: updateSession } = useSession();
   const router = useRouter();
@@ -96,7 +97,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             />
           )}
 
-          <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+          <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} brand={brand} />
 
           <main
             id="main-content"

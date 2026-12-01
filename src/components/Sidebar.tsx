@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { useNotificationsContext } from "./NotificationsProvider";
+import { DEFAULT_TENANT_BRANDING, type TenantBranding } from "@/types/tenant";
 
 interface NavItem {
   href: string;
@@ -37,6 +38,7 @@ const navItems: NavItem[] = [
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
+  brand?: TenantBranding;
 }
 
 function navigationClass(active: boolean) {
@@ -47,7 +49,7 @@ function navigationClass(active: boolean) {
   }`;
 }
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar({ open, onClose, brand = DEFAULT_TENANT_BRANDING }: SidebarProps) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const role = session?.user?.role ?? "EMPLOYEE";
@@ -148,10 +150,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       <div className="mb-6 flex min-h-12 items-center justify-between px-5">
         <div className="flex min-w-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.svg" alt="" width={48} height={32} className="h-8 w-12 shrink-0" />
+          <img src={brand.logoUrl} alt={brand.name} width={48} height={32} className="h-8 w-12 shrink-0 object-contain object-left" />
           <div className="min-w-0">
             <span className="font-display text-base font-semibold tracking-display text-primary">
-              ePartner <span className="text-primary-container">HR</span>
+              {brand.name} <span className="text-primary-container">HR</span>
             </span>
             <p className="text-xs text-ink-2">Gestione presenze</p>
           </div>

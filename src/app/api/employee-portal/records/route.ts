@@ -85,7 +85,7 @@ export async function GET(request: NextRequest) {
   }
 
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { employeeId, startDate: { lte: to }, endDate: { gte: from } },
+    where: { employeeId, deletedAt: null, startDate: { lte: to }, endDate: { gte: from } },
   });
 
   // Records nel range

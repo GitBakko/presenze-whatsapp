@@ -31,6 +31,8 @@ build/
 # ── Upload ──
 public/uploads/avatars/*
 !public/uploads/avatars/.gitkeep
+public/uploads/tenant-branding/*
+!public/uploads/tenant-branding/.gitkeep
 
 # ── Misc ──
 *.log

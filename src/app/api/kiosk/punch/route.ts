@@ -188,7 +188,7 @@ export async function POST(request: NextRequest) {
         }
       : null;
     const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-      where: { employeeId: employee.id, startDate: { lte: date }, endDate: { gte: date } },
+      where: { employeeId: employee.id, deletedAt: null, startDate: { lte: date }, endDate: { gte: date } },
     });
     const stats = calculateDailyStats(dr, empScheduleDay, effectiveScheduledMinutes(empScheduleDay, date, workTimeAdjustments));
     await syncAnomalies([stats]);

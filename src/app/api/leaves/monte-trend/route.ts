@@ -28,7 +28,7 @@ export async function GET() {
     }),
     getPayrollCutoffEnd(year),
     prisma.workTimeAdjustment.findMany({
-      where: { startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+      where: { deletedAt: null, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
     }),
   ]);
 

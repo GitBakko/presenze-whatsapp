@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const adjustments = await prisma.workTimeAdjustment.findMany({ where: employeeId ? { employeeId } : {} });
+  const adjustments = await prisma.workTimeAdjustment.findMany({ where: { deletedAt: null, ...(employeeId ? { employeeId } : {}) } });
   const adjustmentsByEmployee = new Map<string, typeof adjustments>();
   for (const adjustment of adjustments) {
     const rows = adjustmentsByEmployee.get(adjustment.employeeId) ?? [];

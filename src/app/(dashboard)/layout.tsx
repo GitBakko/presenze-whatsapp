@@ -2,6 +2,7 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { SessionProvider } from "next-auth/react";
 import { DashboardShell } from "@/components/DashboardShell";
+import { getTenantBrandingById } from "@/lib/tenant-branding";
 
 export default async function DashboardLayout({
   children,
@@ -13,9 +14,11 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  const brand = await getTenantBrandingById(session.user.activeTenantId);
+
   return (
     <SessionProvider>
-      <DashboardShell>{children}</DashboardShell>
+      <DashboardShell brand={brand}>{children}</DashboardShell>
     </SessionProvider>
   );
 }

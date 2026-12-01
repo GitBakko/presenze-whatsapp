@@ -49,7 +49,7 @@ export async function computeLeaveBalance(
     }),
     getPayrollCutoffEnd(year),
     prisma.workTimeAdjustment.findMany({
-      where: { employeeId, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
+      where: { employeeId, deletedAt: null, startDate: { lte: yearEnd }, endDate: { gte: yearStart } },
     }),
   ]);
 

@@ -262,7 +262,7 @@ const handleStato: CommandHandler = async (ctx) => {
       }
     : null;
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { employeeId: ctx.employee.id, startDate: { lte: date }, endDate: { gte: date } },
+    where: { employeeId: ctx.employee.id, deletedAt: null, startDate: { lte: date }, endDate: { gte: date } },
   });
   const stats = calculateDailyStats(dr, empSchedDay, effectiveScheduledMinutes(empSchedDay, date, workTimeAdjustments));
 
@@ -647,7 +647,7 @@ async function recalcAnomaliesForDay(employee: EmployeeRow, date: string) {
       }
     : null;
   const workTimeAdjustments = await prisma.workTimeAdjustment.findMany({
-    where: { employeeId: employee.id, startDate: { lte: date }, endDate: { gte: date } },
+    where: { employeeId: employee.id, deletedAt: null, startDate: { lte: date }, endDate: { gte: date } },
   });
   const stats = calculateDailyStats(dr, empScheduleDay, effectiveScheduledMinutes(empScheduleDay, date, workTimeAdjustments));
   await syncAnomalies([stats]);

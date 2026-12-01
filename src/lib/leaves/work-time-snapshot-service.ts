@@ -13,7 +13,7 @@ export async function getLeaveWorkTimeData(
   });
   if (!employee) throw new Error("Dipendente non trovato");
   const workTimeAdjustments = await db.workTimeAdjustment.findMany({
-    where: { employeeId, startDate: { lte: input.endDate }, endDate: { gte: input.startDate } },
+    where: { employeeId, deletedAt: null, startDate: { lte: input.endDate }, endDate: { gte: input.startDate } },
   });
   return buildLeaveWorkTimeData({ ...input, employee, workTimeAdjustments });
 }

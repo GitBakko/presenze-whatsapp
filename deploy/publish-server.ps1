@@ -50,6 +50,7 @@ param(
   [string]$Sqlcmd,
   [string]$SqlUser,
   [switch]$UseIntegratedSecurity,
+  [switch]$TrustServerCertificate,
   [switch]$SkipDbBackup
 )
 
@@ -128,7 +129,8 @@ if ($SkipDbBackup) {
     -KeepDays $KeepDbBackupDays `
     -Sqlcmd $Sqlcmd `
     -SqlUser $SqlUser `
-    -UseIntegratedSecurity:$UseIntegratedSecurity
+    -UseIntegratedSecurity:$UseIntegratedSecurity `
+    -TrustServerCertificate:$TrustServerCertificate
 }
 
 # ─── 2. Stop service ─────────────────────────────────────────────────

@@ -12,7 +12,8 @@ param(
   [int]$KeepDays          = 30,
   [string]$Sqlcmd,
   [string]$SqlUser,
-  [switch]$UseIntegratedSecurity
+  [switch]$UseIntegratedSecurity,
+  [switch]$TrustServerCertificate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,7 +91,9 @@ $dbIdentifier = $DbName.Replace(']', ']]')
 $dest = Join-Path $BackupDir "prod-$timestamp.bak"
 $backupLiteral = $dest.Replace("'", "''")
 $query = "BACKUP DATABASE [$dbIdentifier] TO DISK = N'$backupLiteral' WITH INIT, COMPRESSION, CHECKSUM; RESTORE VERIFYONLY FROM DISK = N'$backupLiteral' WITH CHECKSUM;"
-$sqlcmdArgs = @('-S', $ServerInstance, '-d', 'master', $encryptionFlag, '-b', '-Q', $query)
+$sqlcmdArgs = @('-S', $ServerInstance, '-d', 'master', $encryptionFlag, '-b')
+if ($TrustServerCertificate) { $sqlcmdArgs += '-C' }
+$sqlcmdArgs += @('-Q', $query)
 if ($UseIntegratedSecurity) {
   $sqlcmdArgs += '-E'
 } else {

@@ -6,6 +6,7 @@ import { Clock, Trash2, Pencil, Filter, Nfc, MessageCircle, RefreshCw, Save, X }
 import { formatDate } from "@/lib/formatTime";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PageTitle } from "@/components/PageTitle";
 import { useNotificationsContext } from "@/components/NotificationsProvider";
 import { todayRome } from "@/lib/tz";
 
@@ -241,10 +242,7 @@ export default function RecordsPage() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
-            <Clock className="h-7 w-7" />
-            Timbrature
-          </h1>
+          <PageTitle icon={Clock}>Timbrature</PageTitle>
           <p className="mt-1 text-sm text-on-surface-variant">
             Lista di tutte le registrazioni di entrata/uscita con possibilità di modifica e cancellazione.
           </p>

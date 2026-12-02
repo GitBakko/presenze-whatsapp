@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Activity, Ban, Building2, Calendar, CalendarCog, FileSpreadsheet, KeyRound, Mail, MessageCircle, Nfc, Upload, Users } from "lucide-react";
+import { Activity, Ban, Building2, Calendar, CalendarCog, FileSpreadsheet, KeyRound, Mail, MessageCircle, Nfc, Settings, Upload, Users } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 export default function SettingsPage() {
   const { data: session } = useSession();
   const isRoot = session?.user?.platformRole === "ROOT";
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Impostazioni</h1>
+      <PageTitle icon={Settings}>Impostazioni</PageTitle>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isRoot && (

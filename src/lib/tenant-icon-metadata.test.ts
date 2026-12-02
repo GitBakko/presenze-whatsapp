@@ -15,6 +15,18 @@ describe("tenant icon metadata", () => {
     });
   });
 
+  it("recognizes versioned PNG and ICO URLs", () => {
+    const icons = tenantIconMetadata({
+      ...DEFAULT_TENANT_BRANDING,
+      logoUrl: "/tenant/logo.jpg?v=2",
+      faviconUrl: "/tenant/favicon.png?v=3",
+    });
+    expect(icons).toEqual({
+      icon: [{ url: "/tenant/favicon.png?v=3", type: "image/png" }],
+      apple: [{ url: "/tenant/favicon.png?v=3", type: "image/png" }],
+    });
+  });
+
   it("does not advertise an ICO as Apple touch icon", () => {
     const icons = tenantIconMetadata({
       ...DEFAULT_TENANT_BRANDING,

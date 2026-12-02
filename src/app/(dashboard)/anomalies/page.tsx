@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { toast } from "sonner";
 import { DateRangePicker } from "@/components/DateRangePicker";
+import { PageTitle } from "@/components/PageTitle";
 import { StatusBadge } from "@/components/StatusBadge";
 import {
   CheckCircle, CheckCircle2, HelpCircle, RefreshCw, AlertTriangle,
@@ -321,7 +322,7 @@ export default function AnomaliesPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Anomalie</h1>
+        <PageTitle icon={AlertTriangle}>Anomalie</PageTitle>
         <div className="flex items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-on-surface-variant">
             <input

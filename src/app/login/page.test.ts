@@ -5,7 +5,7 @@ vi.mock("@/lib/tenant-branding", () => ({
   getTenantBrandingBySlug: getBrand,
 }));
 
-import { generateMetadata } from "@/app/login/page";
+import LoginPage, { generateMetadata } from "@/app/login/page";
 
 const brand = {
   id: "tenant-a",
@@ -40,5 +40,11 @@ describe("login metadata", () => {
     const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
     expect(metadata.title).toBe("ePartner HR");
     expect(getBrand).toHaveBeenCalledWith("epartner");
+  });
+
+  it("passes the requested tenant to the login form", async () => {
+    getBrand.mockResolvedValue(brand);
+    const page = await LoginPage({ searchParams: Promise.resolve({ tenant: "acme" }) });
+    expect(page.props.requestedTenantSlug).toBe("acme");
   });
 });

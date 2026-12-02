@@ -9,9 +9,13 @@ afterEach(async () => {
 });
 
 describe("tenant assets", () => {
-  it("stores a validated raster logo and returns its public URL", async () => {
-    const url = await saveTenantAsset(tenantId, "logo", png);
-    expect(url).toBe(`/uploads/tenant-branding/${tenantId}/logo.png`);
+  it("stores a validated raster logo and versions its public URL on every save", async () => {
+    const firstUrl = await saveTenantAsset(tenantId, "logo", png);
+    const secondUrl = await saveTenantAsset(tenantId, "logo", png);
+
+    expect(firstUrl).toMatch(new RegExp(`^/uploads/tenant-branding/${tenantId}/logo\\.png\\?v=[0-9a-f-]{36}$`));
+    expect(secondUrl).toMatch(new RegExp(`^/uploads/tenant-branding/${tenantId}/logo\\.png\\?v=[0-9a-f-]{36}$`));
+    expect(secondUrl).not.toBe(firstUrl);
   });
 
   it("rejects scriptable or unknown formats", async () => {

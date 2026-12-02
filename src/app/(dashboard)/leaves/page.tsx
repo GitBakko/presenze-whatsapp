@@ -5,8 +5,9 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
-  Hourglass, Plus, Calendar, List, Users, CalendarClock,
+  Hourglass, Plus, Calendar, List, Users, CalendarClock, CalendarCheck,
 } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 import { useConfirm, useConfirmWithPrompt } from "@/components/ConfirmProvider";
 import { useNotificationsContext } from "@/components/NotificationsProvider";
 
@@ -309,9 +310,9 @@ export default function LeavesPage() {
     <div className="space-y-8 font-body">
       <header className="flex flex-col gap-5 border-b border-outline-variant/50 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-display text-primary">
+          <PageTitle icon={CalendarCheck} className="font-display text-2xl font-semibold tracking-display text-primary">
             Ferie & Permessi
-          </h1>
+          </PageTitle>
           <p className="mt-2 text-sm text-on-surface-variant">
             Gestisci ferie, permessi ROL, malattie e assenze
           </p>

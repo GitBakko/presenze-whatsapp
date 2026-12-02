@@ -1,5 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { History } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 function text(value: string): string {
   return value.replace(/\*\*/g, "").replace(/`/g, "");
@@ -11,7 +13,7 @@ export default async function ChangelogPage() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Changelog</h1>
+      <PageTitle icon={History}>Changelog</PageTitle>
       <p className="mt-2 text-sm text-on-surface-variant">Funzionalità, correzioni e note operative di ogni versione.</p>
       <article aria-label="Contenuto changelog" className="mt-6 space-y-3 border-y border-outline-variant/60 py-6">
         {lines.map((line, index) => {

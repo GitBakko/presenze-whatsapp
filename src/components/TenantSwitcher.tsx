@@ -73,7 +73,7 @@ export function TenantSwitcher({ tenants, value, onChange, disabled = false, lab
       </button>
 
       {open && (
-        <div role="listbox" aria-label={label} className="absolute right-0 z-50 mt-2 max-h-80 min-w-full overflow-y-auto overscroll-contain rounded-card border border-rule bg-paper p-1 shadow-elevated">
+        <div role="listbox" aria-label={label} className="absolute right-0 z-50 mt-2 max-h-80 w-72 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-card border border-rule bg-paper p-1 shadow-elevated">
           {tenants.map((tenant) => {
             const selected = tenant.id === active.id;
             return (
@@ -91,7 +91,7 @@ export function TenantSwitcher({ tenants, value, onChange, disabled = false, lab
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={tenant.faviconUrl || DEFAULT_TENANT_BRANDING.faviconUrl} alt="" className="h-5 w-5 shrink-0 object-contain" />
-                <span className="min-w-0 flex-1 break-words">{tenant.name}</span>
+                <span className="min-w-0 flex-1 truncate whitespace-nowrap" title={tenant.name}>{tenant.name}</span>
                 {selected && <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} aria-hidden="true" />}
               </button>
             );

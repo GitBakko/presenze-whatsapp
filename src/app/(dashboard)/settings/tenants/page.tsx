@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Building2, Image as ImageIcon, Palette, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { PageTitle } from "@/components/PageTitle";
 
 interface TenantOption {
   id: string;
@@ -78,7 +79,7 @@ export default function TenantsSettingsPage() {
   if (session?.user?.platformRole !== "ROOT") {
     return (
       <div className="max-w-2xl border-y border-outline-variant/60 py-6">
-        <h1 className="font-display text-2xl font-semibold text-primary">Tenant e branding</h1>
+        <PageTitle icon={Building2} className="font-display text-2xl font-semibold text-primary">Tenant e branding</PageTitle>
         <p className="mt-3 text-sm text-on-surface-variant">Questa area è riservata agli amministratori root.</p>
       </div>
     );
@@ -163,7 +164,7 @@ export default function TenantsSettingsPage() {
   return (
     <div className="max-w-6xl space-y-8">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Tenant e branding</h1>
+        <PageTitle icon={Building2}>Tenant e branding</PageTitle>
         <p className="mt-2 max-w-3xl text-sm text-on-surface-variant">
           Crea ambienti isolati con identità grafica propria. Il tuo account root sarà assegnato come proprietario del nuovo tenant.
         </p>

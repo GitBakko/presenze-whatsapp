@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -37,7 +38,7 @@ export async function saveTenantAsset(tenantId: string, kind: TenantAssetKind, f
   const filename = `${kind === "logoDark" ? "logo-dark" : kind === "loginBackground" ? "login-background" : kind}.${format}`;
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, filename), bytes);
-  return `/uploads/tenant-branding/${tenantId}/${filename}`;
+  return `/uploads/tenant-branding/${tenantId}/${filename}?v=${randomUUID()}`;
 }
 
 export async function removeTenantAssets(tenantId: string): Promise<void> {

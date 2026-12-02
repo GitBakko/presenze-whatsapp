@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { FileUpload } from "@/components/FileUpload";
-import { Inbox, CheckCircle, SkipForward, AlertTriangle } from "lucide-react";
+import { Inbox, CheckCircle, SkipForward, AlertTriangle, Upload } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 interface ImportResult {
   imported: number;
@@ -47,7 +48,7 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Importa Dati</h1>
+      <PageTitle icon={Upload}>Importa Dati</PageTitle>
 
       <div className="max-w-xl">
         <p className="mb-4 text-sm text-on-surface-variant">

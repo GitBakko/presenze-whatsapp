@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import type { TenantBranding } from "@/types/tenant";
 
 export function tenantIconMetadata(brand: TenantBranding): NonNullable<Metadata["icons"]> {
-  const faviconType = brand.faviconUrl.endsWith(".ico") ? "image/x-icon" : "image/png";
-  const appleUrl = brand.logoUrl.endsWith(".png")
+  const logoPath = brand.logoUrl.split(/[?#]/)[0];
+  const faviconPath = brand.faviconUrl.split(/[?#]/)[0];
+  const faviconType = faviconPath.endsWith(".ico") ? "image/x-icon" : "image/png";
+  const appleUrl = logoPath.endsWith(".png")
     ? brand.logoUrl
-    : brand.faviconUrl.endsWith(".png")
+    : faviconPath.endsWith(".png")
       ? brand.faviconUrl
       : null;
 

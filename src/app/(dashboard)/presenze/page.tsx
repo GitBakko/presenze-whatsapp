@@ -3,7 +3,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Breadcrumb } from "@/components/Breadcrumb";
+import { ClipboardCheck } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { formatDateIt } from "@/lib/date-utils";
 
@@ -203,7 +204,7 @@ export default function PresenzeReviewPage() {
 
   return (
     <div className="space-y-6">
-      <Breadcrumb items={[{ label: "Revisione Presenze" }]} />
+      <PageTitle icon={ClipboardCheck}>Revisione presenze</PageTitle>
 
       {/* Month picker + banner */}
       <div className="flex flex-wrap items-center gap-3">

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.1 — 2026-12-02
+
+### Correzioni
+
+- Il salvataggio di logo, favicon e sfondo tenant genera URL versionati, evitando contenuti obsoleti nella cache.
+- La pagina di login mostra immediatamente il nuovo logo tenant senza errori dell'ottimizzatore immagini.
+- Le pagine principali mostrano accanto al titolo la stessa icona della navigazione laterale.
+- Il selettore tenant mantiene i nomi su una riga, senza compressioni o interruzioni parola per parola.
+- L'URL di login con `?tenant=<slug>` attiva direttamente il tenant autorizzato, senza mostrare il selettore intermedio.
+
 ## 1.1.0 — 2026-12-02
 
 ### Tenant e branding

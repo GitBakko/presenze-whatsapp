@@ -10,7 +10,7 @@ import { TenantSwitcher } from "@/components/TenantSwitcher";
 import { accentThemeVariables } from "@/lib/tenant-brand-theme";
 import type { TenantBranding, TenantChoice } from "@/types/tenant";
 
-export function LoginForm({ brand }: { brand: TenantBranding }) {
+export function LoginForm({ brand, requestedTenantSlug = null }: { brand: TenantBranding; requestedTenantSlug?: string | null }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -23,6 +23,15 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
   const goToDashboard = () => {
     router.push("/");
     router.refresh();
+  };
+
+  const activateTenant = async (tenantId: string) => {
+    const response = await fetch("/api/tenant/switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tenantId }),
+    });
+    if (!response.ok) throw new Error("Impossibile attivare il tenant selezionato.");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,6 +59,14 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
       const tenants = await tenantsRes.json() as TenantChoice[];
       if (tenants.length === 0) throw new Error("Il tuo account non ha tenant attivi associati.");
 
+      if (requestedTenantSlug) {
+        const requestedTenant = tenants.find((tenant) => tenant.slug === requestedTenantSlug.trim().toLowerCase());
+        if (!requestedTenant) throw new Error("Il tenant richiesto non esiste o non è associato al tuo account.");
+        await activateTenant(requestedTenant.id);
+        goToDashboard();
+        return;
+      }
+
       const activeTenantId = session?.user?.activeTenantId ?? tenants[0].id;
       setTenantChoices(tenants);
       setSelectedTenantId(activeTenantId);
@@ -69,12 +86,7 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/tenant/switch", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenantId: selectedTenantId }),
-      });
-      if (!response.ok) throw new Error("Impossibile attivare il tenant selezionato.");
+      await activateTenant(selectedTenantId);
       goToDashboard();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Impossibile attivare il tenant selezionato.");
@@ -96,7 +108,7 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
       {selectedBrand.backgroundUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-surface/75" />}
       <div className="relative z-10 w-full max-w-md">
         <div className="mb-8 text-center">
-          <Image src={selectedBrand.logoUrl} width={120} height={80} alt={selectedBrand.name} priority className="mx-auto mb-6 max-h-20 w-auto object-contain" />
+          <Image src={selectedBrand.logoUrl} width={120} height={80} alt={selectedBrand.name} priority unoptimized className="mx-auto mb-6 max-h-20 w-auto object-contain" />
           <h1 className="mb-2 font-display text-4xl font-semibold tracking-tight text-primary">{selectedBrand.appName}</h1>
           <p className="text-on-surface-variant">Accedi per gestire presenze e risorse umane</p>
         </div>

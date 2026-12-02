@@ -13,6 +13,7 @@ import {
   Clock,
   ClipboardCheck,
   Settings,
+  History,
   X,
 } from "lucide-react";
 import { useNotificationsContext } from "./NotificationsProvider";
@@ -221,6 +222,16 @@ export function Sidebar({ open, onClose, brand = DEFAULT_TENANT_BRANDING }: Side
             <span>Impostazioni</span>
           </Link>
         )}
+        <Link
+          href="/changelog"
+          onClick={handleNavigate}
+          aria-current={pathname.startsWith("/changelog") ? "page" : undefined}
+          className={navigationClass(pathname.startsWith("/changelog"))}
+        >
+          <History className={`h-[18px] w-[18px] shrink-0 ${pathname.startsWith("/changelog") ? "text-accent" : "text-muted"}`} strokeWidth={1.5} aria-hidden="true" />
+          <span>Changelog</span>
+          <span className="ml-auto text-xs tabular-nums text-muted">v{process.env.NEXT_PUBLIC_APP_VERSION ?? "dev"}</span>
+        </Link>
       </div>
     </aside>
   );

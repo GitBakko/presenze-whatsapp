@@ -17,7 +17,7 @@ export async function GET(
   if (path.length !== 2) return NextResponse.json({ error: "Asset non trovato" }, { status: 404 });
 
   const [tenantId, filename] = path;
-  if (!/^[0-9a-f-]{36}$/.test(tenantId) || !/^(logo|logo-dark|favicon)\.(png|jpg|webp|ico)$/.test(filename)) {
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(tenantId) || !/^(logo|logo-dark|favicon|login-background)\.(png|jpg|webp|ico)$/.test(filename)) {
     return NextResponse.json({ error: "Asset non trovato" }, { status: 404 });
   }
 

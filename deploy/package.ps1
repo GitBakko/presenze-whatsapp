@@ -51,6 +51,9 @@ Copy-Item -Recurse '.\.next\static\*' "$stage\.next\static"
 Copy-Item -Recurse '.\public' "$stage\public"
 New-Item -ItemType Directory -Path "$stage\prisma" -Force | Out-Null
 Copy-Item '.\prisma\schema.prisma' "$stage\prisma\schema.prisma"
+if (Test-Path '.\CHANGELOG.md') {
+  Copy-Item '.\CHANGELOG.md' "$stage\CHANGELOG.md"
+}
 if (Test-Path '.\prisma\migrations') {
   Copy-Item -Recurse '.\prisma\migrations' "$stage\prisma\migrations" -Force
 }

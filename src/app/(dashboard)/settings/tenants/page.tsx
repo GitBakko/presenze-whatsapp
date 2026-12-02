@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Building2, Image as ImageIcon, Palette, Plus } from "lucide-react";
+import { Building2, Image as ImageIcon, Palette, Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 interface TenantOption {
@@ -12,13 +12,16 @@ interface TenantOption {
   logoUrl: string | null;
   logoDarkUrl: string | null;
   faviconUrl: string | null;
+  backgroundUrl: string | null;
   accentColor: string | null;
+  timezone: string;
 }
 
 type AssetFiles = {
   logo: File | null;
   logoDark: File | null;
   favicon: File | null;
+  loginBackground: File | null;
 };
 
 const inputClass = "mt-2 min-h-11 w-full rounded-sm border border-outline bg-surface-container-lowest px-3 text-base text-on-surface outline-2 outline-transparent outline-offset-[-3px] placeholder:text-on-surface-variant/70 hover:bg-surface-container-low focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm";
@@ -43,8 +46,11 @@ export default function TenantsSettingsPage() {
   const [slug, setSlug] = useState("");
   const [timezone, setTimezone] = useState("Europe/Rome");
   const [accentColor, setAccentColor] = useState("#004253");
-  const [files, setFiles] = useState<AssetFiles>({ logo: null, logoDark: null, favicon: null });
+  const [files, setFiles] = useState<AssetFiles>({ logo: null, logoDark: null, favicon: null, loginBackground: null });
   const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [existingPreviews, setExistingPreviews] = useState<Record<string, string>>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [removeBackground, setRemoveBackground] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const slugEdited = useRef(false);
@@ -58,7 +64,7 @@ export default function TenantsSettingsPage() {
 
   useEffect(() => {
     const next: Record<string, string> = {};
-    for (const kind of ["logo", "logoDark"] as const) {
+    for (const kind of ["logo", "logoDark", "loginBackground"] as const) {
       if (files[kind]) next[kind] = URL.createObjectURL(files[kind]!);
     }
     setPreviews(next);
@@ -82,6 +88,36 @@ export default function TenantsSettingsPage() {
     setFiles((current) => ({ ...current, [kind]: file }));
   };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setName("");
+    setSlug("");
+    setTimezone("Europe/Rome");
+    setAccentColor("#004253");
+    setFiles({ logo: null, logoDark: null, favicon: null, loginBackground: null });
+    setExistingPreviews({});
+    setRemoveBackground(false);
+    setError("");
+    slugEdited.current = false;
+  };
+
+  const startEdit = (tenant: TenantOption) => {
+    setEditingId(tenant.id);
+    setName(tenant.name);
+    setSlug(tenant.slug);
+    setTimezone(tenant.timezone || "Europe/Rome");
+    setAccentColor(tenant.accentColor || "#004253");
+    setFiles({ logo: null, logoDark: null, favicon: null, loginBackground: null });
+    setExistingPreviews({
+      ...(tenant.logoUrl ? { logo: tenant.logoUrl } : {}),
+      ...(tenant.logoDarkUrl ? { logoDark: tenant.logoDarkUrl } : {}),
+      ...(tenant.backgroundUrl ? { loginBackground: tenant.backgroundUrl } : {}),
+    });
+    setRemoveBackground(false);
+    setError("");
+    slugEdited.current = true;
+  };
+
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
@@ -92,25 +128,34 @@ export default function TenantsSettingsPage() {
       body.set("slug", slugify(slug));
       body.set("timezone", timezone.trim());
       body.set("accentColor", accentColor);
-      for (const kind of ["logo", "logoDark", "favicon"] as const) {
+      for (const kind of ["logo", "logoDark", "favicon", "loginBackground"] as const) {
         if (files[kind]) body.set(kind, files[kind]!);
       }
+      if (removeBackground) body.set("removeBackground", "1");
 
-      const response = await fetch("/api/tenant", { method: "POST", body });
-      const created = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(created.error || "Creazione tenant non riuscita");
+      const response = editingId
+        ? await fetch(`/api/tenant/${editingId}`, { method: "PUT", body })
+        : await fetch("/api/tenant", { method: "POST", body });
+      const saved = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(saved.error || "Salvataggio tenant non riuscito");
+
+      if (editingId) {
+        toast.success(`${saved.name} aggiornato`);
+        window.location.reload();
+        return;
+      }
 
       const switched = await fetch("/api/tenant/switch", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tenantId: created.id }),
+        body: JSON.stringify({ tenantId: saved.id }),
       });
       if (!switched.ok) throw new Error("Tenant creato, ma impossibile attivarlo. Ricarica e selezionalo dal menu tenant.");
 
-      toast.success(`${created.name} creato`);
+      toast.success(`${saved.name} creato`);
       window.location.assign("/");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Creazione tenant non riuscita");
+      setError(cause instanceof Error ? cause.message : "Salvataggio tenant non riuscito");
       setBusy(false);
     }
   };
@@ -127,7 +172,7 @@ export default function TenantsSettingsPage() {
       <section aria-labelledby="create-tenant-title" className="border-y border-outline-variant/60 py-6">
         <h2 id="create-tenant-title" className="flex items-center gap-2 font-display text-lg font-semibold text-on-surface">
           <Building2 className="h-5 w-5 text-primary" strokeWidth={1.5} aria-hidden="true" />
-          Nuovo tenant
+          {editingId ? "Modifica tenant" : "Nuovo tenant"}
         </h2>
         <form onSubmit={submit} className="mt-6 space-y-6">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -156,6 +201,7 @@ export default function TenantsSettingsPage() {
                 type="text"
                 autoComplete="off"
                 required
+                disabled={Boolean(editingId)}
                 pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                 maxLength={63}
                 value={slug}
@@ -165,7 +211,7 @@ export default function TenantsSettingsPage() {
                 }}
                 className={inputClass}
               />
-              <p className="mt-2 text-xs text-on-surface-variant">Lettere minuscole, numeri e trattini. Sarà usato anche negli URL di login.</p>
+              <p className="mt-2 text-xs text-on-surface-variant">{editingId ? "Lo slug non è modificabile per non invalidare gli URL esistenti." : "Lettere minuscole, numeri e trattini. Sarà usato anche negli URL di login."}</p>
             </div>
             <div>
               <label htmlFor="tenant-timezone" className={labelClass}>Fuso orario</label>
@@ -189,12 +235,13 @@ export default function TenantsSettingsPage() {
                 { kind: "logo" as const, id: "tenant-logo", label: "Logo principale", accept: "image/png,image/jpeg,image/webp" },
                 { kind: "logoDark" as const, id: "tenant-logo-dark", label: "Logo per sfondi scuri", accept: "image/png,image/jpeg,image/webp" },
                 { kind: "favicon" as const, id: "tenant-favicon", label: "Favicon", accept: "image/png,image/x-icon,image/vnd.microsoft.icon,.ico" },
+                { kind: "loginBackground" as const, id: "tenant-login-background", label: "Sfondo pagina di login", accept: "image/png,image/jpeg,image/webp" },
               ]).map((asset) => (
                 <div key={asset.kind} className="rounded-sm bg-surface-container-low p-4">
                   <label htmlFor={asset.id} className={labelClass}>{asset.label}</label>
-                  {previews[asset.kind] && (
+                  {(previews[asset.kind] ?? existingPreviews[asset.kind]) && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={previews[asset.kind]} alt={`Anteprima ${asset.label.toLowerCase()}`} className="mt-3 h-16 max-w-full object-contain object-left" />
+                    <img src={(previews[asset.kind] ?? existingPreviews[asset.kind])} alt={`Anteprima ${asset.label.toLowerCase()}`} className="mt-3 h-16 max-w-full object-contain object-left" />
                   )}
                   <input
                     id={asset.id}
@@ -204,6 +251,12 @@ export default function TenantsSettingsPage() {
                     onChange={(event) => updateFile(asset.kind, event.target.files?.[0] ?? null)}
                     className="mt-3 block w-full text-sm text-on-surface-variant file:mr-3 file:min-h-11 file:rounded-sm file:border-0 file:bg-surface-container-highest file:px-3 file:text-sm file:font-medium file:text-on-surface focus-visible:outline-focus"
                   />
+                  {asset.kind === "loginBackground" && (existingPreviews.loginBackground || files.loginBackground) && (
+                    <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-on-surface-variant">
+                      <input type="checkbox" checked={removeBackground} onChange={(event) => setRemoveBackground(event.target.checked)} className="h-4 w-4" />
+                      Rimuovi sfondo esistente
+                    </label>
+                  )}
                 </div>
               ))}
             </div>
@@ -213,8 +266,13 @@ export default function TenantsSettingsPage() {
           <div className="flex items-center gap-3 border-t border-outline-variant/60 pt-5">
             <button type="submit" disabled={busy} aria-busy={busy} className={buttonClass}>
               <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              {busy ? "Creazione in corso…" : "Crea e attiva tenant"}
+              {busy ? "Salvataggio in corso…" : editingId ? "Salva modifiche" : "Crea e attiva tenant"}
             </button>
+            {editingId && (
+              <button type="button" disabled={busy} onClick={resetForm} className="min-h-11 rounded-sm border border-outline-variant bg-surface-container-lowest px-4 text-sm font-medium text-on-surface hover:bg-surface-container-low focus-visible:outline-focus disabled:opacity-50">
+                Annulla modifica
+              </button>
+            )}
             <ImageIcon className="h-4 w-4 text-muted" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </form>
@@ -231,7 +289,13 @@ export default function TenantsSettingsPage() {
                 <p className="truncate text-sm font-medium text-on-surface">{tenant.name} HR</p>
                 <p className="truncate text-xs text-on-surface-variant">{tenant.slug}</p>
               </div>
-              {tenant.accentColor && <span className="ml-auto h-6 w-6 shrink-0 rounded-full border border-outline-variant" style={{ backgroundColor: tenant.accentColor }} aria-label={`Colore ${tenant.accentColor}`} />}
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {tenant.accentColor && <span className="h-6 w-6 rounded-full border border-outline-variant" style={{ backgroundColor: tenant.accentColor }} aria-label={`Colore ${tenant.accentColor}`} />}
+                <button type="button" onClick={() => startEdit(tenant)} className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-sm font-medium text-primary hover:bg-surface-container-low focus-visible:outline-focus">
+                  <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                  Modifica
+                </button>
+              </div>
             </li>
           ))}
         </ul>

@@ -40,5 +40,6 @@ declare module "next-auth/jwt" {
     activeTenantId: string;
     tenantRole: TenantRole;
     platformRole: PlatformRole;
+    releaseId?: string;
   }
 }

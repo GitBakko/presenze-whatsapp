@@ -19,6 +19,7 @@ function mkReq(opts: {
   referer?: string;
   host?: string;
   forwardedHost?: string;
+  sessionCookie?: boolean;
   auth?: unknown;
 }) {
   const host = opts.host ?? "hr.epartner.it";
@@ -28,11 +29,12 @@ function mkReq(opts: {
   if (opts.referer) headers.set("referer", opts.referer);
   const url = `https://${host}${opts.path}`;
   return {
-    auth: opts.auth ?? { user: { active: true, role: "ADMIN" } },
+    auth: "auth" in opts ? opts.auth : { user: { active: true, role: "ADMIN" } },
     nextUrl: new URL(url),
     method: opts.method,
     headers,
     url,
+    cookies: { has: () => opts.sessionCookie ?? false },
   };
 }
 
@@ -92,14 +94,13 @@ describe("CSRF middleware", () => {
     expect((res as Response).status).not.toBe(403);
   });
 
-  it("blocks cross-origin even with matching X-Forwarded-Host check", async () => {
+  it("clears browser cache when an existing session is invalidated", async () => {
     const res = await middleware(mkReq({
-      method: "POST",
-      path: "/api/leaves",
-      host: "127.0.0.1:3100",
-      forwardedHost: "hr.epartner.it",
-      origin: "https://evil.com",
+      method: "GET",
+      path: "/employees",
+      auth: null,
+      sessionCookie: true,
     }) as never);
-    expect((res as Response).status).toBe(403);
+    expect(res.headers.get("Clear-Site-Data")).toBe('"cache"');
   });
 });

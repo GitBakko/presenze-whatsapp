@@ -15,6 +15,7 @@ const brand = {
   logoUrl: "/uploads/tenant-branding/acme/logo.png",
   logoDarkUrl: "/uploads/tenant-branding/acme/logo-dark.png",
   faviconUrl: "/uploads/tenant-branding/acme/favicon.png",
+  backgroundUrl: null,
   accentColor: "#004253",
 };
 
@@ -35,8 +36,9 @@ describe("login metadata", () => {
   });
 
   it("falls back to ePartner without a tenant", async () => {
+    getBrand.mockResolvedValue({ ...brand, name: "ePartner", appName: "ePartner HR" });
     const metadata = await generateMetadata({ searchParams: Promise.resolve({}) });
     expect(metadata.title).toBe("ePartner HR");
-    expect(getBrand).not.toHaveBeenCalled();
+    expect(getBrand).toHaveBeenCalledWith("epartner");
   });
 });

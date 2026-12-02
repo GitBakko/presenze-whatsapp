@@ -7,6 +7,7 @@ export interface TenantBrandRow {
   logoUrl: string | null;
   logoDarkUrl: string | null;
   faviconUrl: string | null;
+  backgroundUrl: string | null;
   accentColor: string | null;
 }
 
@@ -19,6 +20,7 @@ export function toTenantBranding(tenant: TenantBrandRow): TenantBranding {
     logoUrl: tenant.logoUrl ?? DEFAULT_TENANT_BRANDING.logoUrl,
     logoDarkUrl: tenant.logoDarkUrl ?? tenant.logoUrl ?? DEFAULT_TENANT_BRANDING.logoDarkUrl,
     faviconUrl: tenant.faviconUrl ?? DEFAULT_TENANT_BRANDING.faviconUrl,
+    backgroundUrl: tenant.backgroundUrl ?? null,
     accentColor: tenant.accentColor,
   };
 }

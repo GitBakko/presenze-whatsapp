@@ -33,7 +33,11 @@ export default auth((req) => {
     }
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    const response = NextResponse.redirect(loginUrl);
+    if (req.cookies.has("authjs.session-token") || req.cookies.has("__Secure-authjs.session-token")) {
+      response.headers.set("Clear-Site-Data", '"cache"');
+    }
+    return response;
   }
 
   // Inactive account → 403 (API) or redirect to login with message (pages)

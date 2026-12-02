@@ -27,6 +27,12 @@ describe("runtime tenant assets", () => {
     expect(readFile).toHaveBeenCalledWith(expect.stringContaining(`tenant-branding`));
   });
 
+  it("supports safe legacy tenant IDs such as ePartner", async () => {
+    readFile.mockResolvedValue(Buffer.from([1]));
+    const response = await request(["ePartner", "login-background.png"]);
+    expect(response.status).toBe(200);
+  });
+
   it("returns 404 for missing files", async () => {
     readFile.mockRejectedValue(Object.assign(new Error("missing"), { code: "ENOENT" }));
     const response = await request([tenantId, "favicon.ico"]);

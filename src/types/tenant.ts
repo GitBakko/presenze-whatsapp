@@ -6,6 +6,7 @@ export interface TenantBranding {
   logoUrl: string;
   logoDarkUrl: string;
   faviconUrl: string;
+  backgroundUrl: string | null;
   accentColor: string | null;
 }
 
@@ -22,5 +23,6 @@ export const DEFAULT_TENANT_BRANDING: TenantBranding = {
   logoUrl: "/logo.svg",
   logoDarkUrl: "/logo-dark.svg",
   faviconUrl: "/favicon.png",
+  backgroundUrl: null,
   accentColor: null,
 };

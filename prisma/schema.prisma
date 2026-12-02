@@ -16,6 +16,7 @@ model Tenant {
   logoUrl   String?
   logoDarkUrl String?
   faviconUrl String?
+  backgroundUrl String?
   accentColor String?
   createdAt DateTime @default(now())
 

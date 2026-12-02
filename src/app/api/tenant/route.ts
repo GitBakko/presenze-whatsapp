@@ -15,7 +15,9 @@ const brandSelect = {
   logoUrl: true,
   logoDarkUrl: true,
   faviconUrl: true,
+  backgroundUrl: true,
   accentColor: true,
+  timezone: true,
 } as const;
 
 const createSchema = z.object({
@@ -77,7 +79,7 @@ export async function POST(request: NextRequest) {
   }
 
   let raw: { slug?: unknown; name?: unknown; timezone?: unknown; accentColor?: unknown };
-  let files: Record<TenantAssetKind, File | null> = { logo: null, logoDark: null, favicon: null };
+  let files: Record<TenantAssetKind, File | null> = { logo: null, logoDark: null, favicon: null, loginBackground: null };
   if (request.headers.get("content-type")?.includes("multipart/form-data")) {
     const form = await request.formData();
     raw = {
@@ -90,6 +92,7 @@ export async function POST(request: NextRequest) {
       logo: formFile(form, "logo"),
       logoDark: formFile(form, "logoDark"),
       favicon: formFile(form, "favicon"),
+      loginBackground: formFile(form, "loginBackground"),
     };
   } else {
     const body = await request.json().catch(() => null) as Record<string, unknown> | null;

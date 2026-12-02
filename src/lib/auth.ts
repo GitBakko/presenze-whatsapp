@@ -4,6 +4,7 @@ import { compare } from "bcryptjs";
 import { getUnscopedPrisma } from "./db";
 import { DEFAULT_TENANT_ID } from "./tenant-context";
 import { normalizeEffectiveRole, resolveTenantAccess, type TenantRole } from "./tenant-access";
+import { getReleaseId } from "./release";
 
 type JwtCallback = NonNullable<NonNullable<NextAuthConfig["callbacks"]>["jwt"]>;
 
@@ -30,6 +31,7 @@ export const jwtCallback: JwtCallback = async ({ token, user, trigger, session }
     token.activeTenantId = user.activeTenantId;
     token.tenantRole = user.tenantRole;
     token.platformRole = user.platformRole;
+    token.releaseId = getReleaseId();
   }
   return token;
 };
@@ -92,6 +94,9 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
   callbacks: {
     jwt: jwtCallback,
     async session({ session, token }) {
+      if (!token.releaseId || token.releaseId !== getReleaseId()) {
+        return null as never;
+      }
       if (session.user) {
         session.user.id = token.id;
         session.user.role = token.role;

@@ -11,6 +11,7 @@ const brandSelect = {
   logoUrl: true,
   logoDarkUrl: true,
   faviconUrl: true,
+  backgroundUrl: true,
   accentColor: true,
 } as const;
 

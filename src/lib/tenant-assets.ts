@@ -1,13 +1,14 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export type TenantAssetKind = "logo" | "logoDark" | "favicon";
+export type TenantAssetKind = "logo" | "logoDark" | "favicon" | "loginBackground";
 type ImageFormat = "png" | "jpg" | "webp" | "ico";
 
 const limits: Record<TenantAssetKind, number> = {
   logo: 2 * 1024 * 1024,
   logoDark: 2 * 1024 * 1024,
   favicon: 512 * 1024,
+  loginBackground: 4 * 1024 * 1024,
 };
 
 function startsWith(bytes: Uint8Array, signature: number[], offset = 0): boolean {
@@ -33,7 +34,7 @@ export async function saveTenantAsset(tenantId: string, kind: TenantAssetKind, f
   }
 
   const directory = join(process.cwd(), "public", "uploads", "tenant-branding", tenantId);
-  const filename = `${kind === "logoDark" ? "logo-dark" : kind}.${format}`;
+  const filename = `${kind === "logoDark" ? "logo-dark" : kind === "loginBackground" ? "login-background" : kind}.${format}`;
   await mkdir(directory, { recursive: true });
   await writeFile(join(directory, filename), bytes);
   return `/uploads/tenant-branding/${tenantId}/${filename}`;

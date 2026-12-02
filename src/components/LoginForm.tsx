@@ -85,8 +85,16 @@ export function LoginForm({ brand }: { brand: TenantBranding }) {
   const selectedBrand = tenantChoices.find((tenant) => tenant.id === selectedTenantId) ?? brand;
 
   return (
-    <main id="main-content" className="flex min-h-dvh items-center justify-center bg-surface p-6" style={accentThemeVariables(selectedBrand.accentColor)}>
-      <div className="w-full max-w-md">
+    <main
+      id="main-content"
+      className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-surface p-6"
+      style={{
+        ...accentThemeVariables(selectedBrand.accentColor),
+        ...(selectedBrand.backgroundUrl ? { backgroundImage: `url("${selectedBrand.backgroundUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : {}),
+      }}
+    >
+      {selectedBrand.backgroundUrl && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-surface/75" />}
+      <div className="relative z-10 w-full max-w-md">
         <div className="mb-8 text-center">
           <Image src={selectedBrand.logoUrl} width={120} height={80} alt={selectedBrand.name} priority className="mx-auto mb-6 max-h-20 w-auto object-contain" />
           <h1 className="mb-2 font-display text-4xl font-semibold tracking-tight text-primary">{selectedBrand.appName}</h1>

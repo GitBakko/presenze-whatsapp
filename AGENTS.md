@@ -97,6 +97,7 @@ Dopo modifiche al codice eseguire prima i test mirati, poi `npm run check`. Per 
 - Non rinominare o spostare manualmente `E:\www\hr`: la pubblicazione usa `deploy/publish-server.ps1`.
 - `iis/`, `public/uploads/`, `logs/` e l'eventuale `.env` devono essere preservati durante lo swap.
 - Non modificare la configurazione globale IIS o altri siti sul server.
+- Per le migration additive in produzione usare `deploy/apply-migration-sqlcmd.ps1`, che applica `migration.sql` con `sqlcmd`, registra il checksum in `_prisma_migrations` ed è idempotente. Non ripetere `prisma migrate deploy` in produzione: può fallire con P1000 anche con credenziali valide.
 - Non eseguire `db:migrate:deploy` sulla produzione senza runbook, backup e autorizzazione esplicita.
 
 ## File locali e segreti

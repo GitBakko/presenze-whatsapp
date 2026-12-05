@@ -79,14 +79,15 @@ Dopo avere installato il servizio, verificare la presenza delle chiavi richieste
 Per il primo database vuoto, dalla sessione PowerShell amministrativa sull'app server. Impostare `DATABASE_URL` nella sola sessione con endpoint e credenziali effettivi, senza stamparlo; usare la procedura protetta del runbook di release:
 
 ```powershell
+Set-Location E:\www\hr
 $env:DATABASE_URL = 'sqlserver://<db-host>:1433;database=PresenzeHR;user=<login>;password=<url-encoded>;encrypt=true;trustServerCertificate=false'
-npx -y prisma@6.19.2 db push --schema='E:\www\hr\prisma\schema.prisma'
-npx -y prisma@6.19.2 migrate resolve --applied 20261127160745_baseline --schema='E:\www\hr\prisma\schema.prisma'
-npx -y prisma@6.19.2 migrate deploy --schema='E:\www\hr\prisma\schema.prisma'
-Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+$env:HR_FRESH_PROVISION = '1'
+$env:HR_ALLOW_PRODUCTION_PROVISION = '1'
+node .\scripts\provision-fresh-sqlserver.mjs
+Remove-Item Env:DATABASE_URL, Env:HR_FRESH_PROVISION, Env:HR_ALLOW_PRODUCTION_PROVISION -ErrorAction SilentlyContinue
 ```
 
-Per un database esistente già allineato ma privo di storico migration, registrare prima la baseline con `prisma migrate resolve --applied <baseline-name>`. Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` o `migrate deploy` senza avere verificato target e backup.
+Lo script esegue il provisioning iniziale da schema corrente, gli indici filtrati e registra tutte le migration come già applicate, evitando di rieseguire la baseline SQLite storica incompatibile con lo shadow database SQL Server. Richiede entrambe le conferme per il database di produzione e non va usato per aggiornamenti o database contenenti dati da modificare. Per un database esistente già allineato ma privo di storico migration, registrare prima la baseline con `prisma migrate resolve --applied <baseline-name>`. Per le release successive non usare questa sezione: seguire `hr-schema-change` e il runbook. Non eseguire `db:push` o `migrate deploy` senza avere verificato target e backup.
 
 ## 5. Servizio NSSM
 

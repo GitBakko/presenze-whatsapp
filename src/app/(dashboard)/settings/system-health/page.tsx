@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { WorkerSnapshot } from "@/lib/worker-metrics";
+import { Activity } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 type Healthz = {
   status: "ok" | "degraded" | "down";
@@ -71,9 +73,7 @@ export default function SystemHealthPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-          Stato sistema
-        </h1>
+        <PageTitle icon={Activity}>Stato sistema</PageTitle>
         {data && (
           <span
             className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${statusBadgeClass(data.status)}`}

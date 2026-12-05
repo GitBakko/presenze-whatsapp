@@ -3,10 +3,11 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, Users, UserCheck, UserX, RefreshCw } from "lucide-react";
+import { ArrowLeft, Users, UserCheck, UserX, RefreshCw, UserPlus } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatDateIsoIt } from "@/lib/date-utils";
+import { PageTitle } from "@/components/PageTitle";
 
 interface PendingUser {
   id: string;
@@ -24,8 +25,15 @@ interface ActiveUser {
   employeeId: string | null;
   employeeName: string | null;
   createdAt: string;
+  lastLoginAt: string | null;
   receiveLeaveNotifications: boolean;
   receiveMonthlyReport: boolean;
+}
+
+interface InviteResult {
+  email: string;
+  status: "created" | "linked" | "exists" | "error";
+  emailSent: boolean | null;
 }
 
 interface EmployeeOption {
@@ -43,6 +51,10 @@ export default function UsersSettingsPage() {
   const [assoc, setAssoc] = useState<Record<string, string>>({});
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState<{ userId: string; value: string } | null>(null);
+  const [inviteEmails, setInviteEmails] = useState("");
+  const [inviteRole, setInviteRole] = useState("EMPLOYEE");
+  const [inviting, setInviting] = useState(false);
+  const [inviteResults, setInviteResults] = useState<InviteResult[]>([]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -192,6 +204,27 @@ export default function UsersSettingsPage() {
     }
   };
 
+  async function handleInvite() {
+    setInviting(true);
+    try {
+      const res = await fetch("/api/settings/users/invite", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emails: inviteEmails, role: inviteRole }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Inviti non riusciti");
+        return;
+      }
+      setInviteResults(data.results);
+      setInviteEmails("");
+      loadAll();
+    } finally {
+      setInviting(false);
+    }
+  }
+
   // Dipendenti già associati a un utente attivo (non mostrarli nel dropdown)
   const linkedEmployeeIds = new Set(
     active.filter((u) => u.employeeId).map((u) => u.employeeId!)
@@ -210,9 +243,7 @@ export default function UsersSettingsPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
-            <Users className="h-7 w-7 text-primary" /> Utenti dipendenti
-          </h1>
+          <PageTitle icon={Users} className="mt-1">Utenti dipendenti</PageTitle>
           <p className="mt-1 text-sm text-on-surface-variant">
             Attiva gli account dei dipendenti registrati e associali al loro profilo.
           </p>
@@ -230,6 +261,41 @@ export default function UsersSettingsPage() {
 
       {!loading && (
         <>
+          <section aria-labelledby="invite-users-title" className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-5 shadow-card">
+            <h2 id="invite-users-title" className="flex items-center gap-2 text-lg font-semibold text-on-surface">
+              <UserPlus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Invita utenti nel tenant attivo
+            </h2>
+            <p className="mt-1 text-sm text-on-surface-variant">Inserisci fino a 20 email separate da spazi, virgole o nuove righe. I nuovi account riceveranno una password temporanea da cambiare al primo accesso.</p>
+            <form onSubmit={(event) => { event.preventDefault(); void handleInvite(); }} className="mt-4 space-y-4">
+              <div>
+                <label htmlFor="invite-emails" className="block text-sm font-medium text-on-surface">Email</label>
+                <textarea id="invite-emails" name="invite-emails" rows={3} required value={inviteEmails} onChange={(event) => setInviteEmails(event.target.value)} placeholder="mario@example.local, laura@example.local" className="mt-2 w-full rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-3 py-2 text-sm text-on-surface focus-visible:outline-focus" />
+              </div>
+              <div className="flex flex-wrap items-end gap-3">
+                <div>
+                  <label htmlFor="invite-role" className="block text-sm font-medium text-on-surface">Ruolo nel tenant</label>
+                  <select id="invite-role" value={inviteRole} onChange={(event) => setInviteRole(event.target.value)} className="mt-2 min-h-11 rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-3 text-sm text-on-surface focus-visible:outline-focus">
+                    <option value="EMPLOYEE">Dipendente</option>
+                    <option value="ADMIN">Amministratore</option>
+                  </select>
+                </div>
+                <button type="submit" disabled={inviting || !inviteEmails.trim()} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-container focus-visible:outline-focus disabled:opacity-50">
+                  {inviting ? "Invio inviti…" : "Invia inviti"}
+                </button>
+              </div>
+            </form>
+            {inviteResults.length > 0 && (
+              <ul className="mt-4 space-y-2 text-sm" aria-live="polite">
+                {inviteResults.map((result) => (
+                  <li key={result.email} className="break-words">
+                    <strong>{result.email}</strong>: {result.status === "created" ? "account creato" : result.status === "linked" ? "account associato al tenant" : result.status === "exists" ? "già presente" : "errore"}
+                    {result.status === "created" && (result.emailSent ? ", email inviata" : ", email non inviata; usare il recupero password")}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           {/* Utenti in attesa */}
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-on-surface">
@@ -320,6 +386,7 @@ export default function UsersSettingsPage() {
                       <th className="px-4 py-2">Nome</th>
                       <th className="px-4 py-2">Ruolo</th>
                       <th className="px-4 py-2">Dipendente</th>
+                      <th className="px-4 py-2">Ultimo accesso</th>
                       <th className="px-4 py-2 text-right">Azioni</th>
                     </tr>
                   </thead>
@@ -409,6 +476,9 @@ export default function UsersSettingsPage() {
                                 <option key={e.id} value={e.id}>{e.name}</option>
                               ))}
                           </select>
+                        </td>
+                        <td className="px-4 py-3 text-xs text-on-surface-variant">
+                          {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString("it-IT") : "Mai"}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-2">

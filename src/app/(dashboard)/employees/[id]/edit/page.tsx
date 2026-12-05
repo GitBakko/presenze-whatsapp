@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { KeyRound, Copy, Check, Camera } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { PageTitle } from "@/components/PageTitle";
+import { Users } from "lucide-react";
 import { StatusBadge } from "@/components/StatusBadge";
 import { InfoBanner } from "@/components/InfoBanner";
 import { formatDateIsoIt } from "@/lib/date-utils";
@@ -322,7 +324,7 @@ export default function EmployeeEditPage() {
           { label: "Modifica profilo" },
         ]} />
         <div>
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Modifica profilo</h1>
+          <PageTitle icon={Users}>Modifica profilo</PageTitle>
           <p className="mt-2 break-words text-base text-on-surface-variant">{profile.displayName || profile.name}</p>
         </div>
       </header>

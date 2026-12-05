@@ -33,7 +33,8 @@ function Resolve-Sqlcmd {
 
   $roots = @(
     'C:\Program Files\Microsoft SQL Server',
-    'C:\Program Files (x86)\Microsoft SQL Server'
+    'C:\Program Files (x86)\Microsoft SQL Server',
+    'E:\HR\tools'
   )
   foreach ($root in $roots) {
     if (-not (Test-Path $root)) { continue }

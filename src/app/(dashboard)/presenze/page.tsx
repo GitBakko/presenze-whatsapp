@@ -7,6 +7,8 @@ import { ClipboardCheck } from "lucide-react";
 import { PageTitle } from "@/components/PageTitle";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { formatDateIt } from "@/lib/date-utils";
+import { calculateDailyStats } from "@/lib/calculator";
+import type { RecordType } from "@/lib/parser";
 
 type DayStatus = "ok" | "under" | "over" | "absent" | "non_working";
 interface DayClassification {
@@ -240,7 +242,7 @@ export default function PresenzeReviewPage() {
       </div>
 
       <p className="text-xs text-on-surface-variant">
-        Doppio-click su una casella per modificare timbrature e assenze del giorno. Le caselle gialle
+        Clic o tocco su una casella per modificare timbrature e assenze del giorno. Le caselle gialle
         segnalano anche quando ore lavorate + assenze superano il massimo giornaliero.
       </p>
 
@@ -272,13 +274,15 @@ export default function PresenzeReviewPage() {
                         const c = byDay.get(d);
                         if (!c) return <td key={d} className="px-1 py-1.5 text-center text-on-surface-variant">·</td>;
                         return (
-                          <td
-                            key={d}
-                            title={cellTitle(c)}
-                            className={`select-none cursor-pointer px-1 py-1.5 text-center tabular-nums hover:ring-2 hover:ring-primary ${cellClass(c)} ${c.exceedsDailyCap ? "font-semibold ring-1 ring-amber-600" : ""}`}
-                            onDoubleClick={() => openEditor(emp.employeeId, emp.displayName, c.date)}
-                          >
-                            {cellLabel(c)}
+                          <td key={d} title={cellTitle(c)} className="p-0">
+                            <button
+                              type="button"
+                              aria-label={`Modifica ${emp.displayName} del ${formatDateIt(c.date)}: ${cellLabel(c)}`}
+                              onClick={() => openEditor(emp.employeeId, emp.displayName, c.date)}
+                              className={`min-h-11 w-full cursor-pointer select-none px-1 py-1.5 text-center tabular-nums hover:ring-2 hover:ring-primary focus-visible:outline-focus ${cellClass(c)} ${c.exceedsDailyCap ? "font-semibold ring-1 ring-amber-600" : ""}`}
+                            >
+                              {cellLabel(c)}
+                            </button>
                           </td>
                         );
                       })}
@@ -297,15 +301,17 @@ export default function PresenzeReviewPage() {
             </div>
             <ul className="divide-y divide-surface-container">
               {issues.map((i) => (
-                <li
-                  key={`${i.employeeId}-${i.date}`}
-                  className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-surface-container-low"
-                  onClick={() => openEditor(i.employeeId, i.employeeName, i.date)}
-                >
-                  <span className={`h-2.5 w-2.5 rounded-full ${i.severity === "red" ? "bg-red-500" : "bg-yellow-400"}`} />
-                  <span className="w-40 font-medium">{i.employeeName}</span>
-                  <span className="w-24 tabular-nums">{formatDateIt(i.date)}</span>
-                  <span className="text-on-surface-variant">{i.reasons.join(" · ")}</span>
+                <li key={`${i.employeeId}-${i.date}`}>
+                  <button
+                    type="button"
+                    onClick={() => openEditor(i.employeeId, i.employeeName, i.date)}
+                    className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-2 text-left hover:bg-surface-container-low focus-visible:outline-focus"
+                  >
+                    <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${i.severity === "red" ? "bg-red-500" : "bg-yellow-400"}`} />
+                    <span className="w-40 font-medium">{i.employeeName}</span>
+                    <span className="w-24 tabular-nums">{formatDateIt(i.date)}</span>
+                    <span className="text-on-surface-variant">{i.reasons.join(" · ")}</span>
+                  </button>
                 </li>
               ))}
               {issues.length === 0 && (
@@ -381,6 +387,15 @@ function DayEditorModal({
   const [addType, setAddType] = useState("VACATION");
   const [addHours, setAddHours] = useState("");
   const [busy, setBusy] = useState(false);
+  const preview = useMemo(() => {
+    if (!editRecords) return null;
+    return calculateDailyStats({
+      employeeId: editor.employeeId,
+      employeeName: editor.employeeName,
+      date: editor.date,
+      records: editRecords.map((record) => ({ ...record, type: record.type as RecordType, messageTime: record.declaredTime })),
+    });
+  }, [editor, editRecords]);
 
   function unitOf(type: string): "days" | "hours" {
     return LEAVE_TYPE_OPTIONS.find((o) => o.value === type)?.unit ?? "days";
@@ -434,6 +449,13 @@ function DayEditorModal({
           <div className="mb-4 rounded-lg border border-amber-500 bg-amber-50 px-3 py-2 text-xs text-amber-900">
             Ore lavorate + assenze = <strong>{cls.rawEffectiveHours}h</strong>, oltre il massimo
             giornaliero di <strong>{cls.dailyCapHours}h</strong>. Correggi timbrature o assenze qui sotto.
+          </div>
+        )}
+
+        {preview && (
+          <div role="status" className="mb-4 rounded-lg bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant">
+            Anteprima: <strong>{preview.hoursWorked.toFixed(2).replace(".", ",")}h lavorate</strong>; {preview.anomalies.length === 0 ? "nessuna incoerenza nelle timbrature" : `${preview.anomalies.length} incoerenze da verificare`}.
+            Saldi e classificazione completa verranno ricalcolati al salvataggio.
           </div>
         )}
 

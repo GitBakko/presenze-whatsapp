@@ -1,6 +1,6 @@
 {
   "name": "whatsapp-reader",
-  "version": "1.1.1",
+  "version": "1.3.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -16,6 +16,7 @@
     "db:studio": "npx prisma studio",
     "db:generate": "npx prisma generate",
     "db:ensure-filtered-indexes": "node scripts/ensure-employee-filtered-indexes.mjs",
+    "db:provision:fresh": "node scripts/provision-fresh-sqlserver.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

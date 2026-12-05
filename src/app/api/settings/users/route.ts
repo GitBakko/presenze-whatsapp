@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { prisma, getRequestTenantId } from "@/lib/db";
 import { checkAuth } from "@/lib/auth-guard";
 import { sendMail } from "@/lib/mail-send";
 import { notifyLeaveCancellation } from "@/lib/telegram-handlers";
@@ -22,8 +22,10 @@ import { todayRome } from "@/lib/tz";
 export async function GET() {
   const denied = await checkAuth();
   if (denied) return denied;
+  const tenantId = await getRequestTenantId();
 
   const users = await prisma.user.findMany({
+    where: { memberships: { some: { tenantId: tenantId } } },
     orderBy: [{ active: "asc" }, { createdAt: "desc" }],
     select: {
       id: true,
@@ -33,8 +35,13 @@ export async function GET() {
       active: true,
       employeeId: true,
       createdAt: true,
+      lastLoginAt: true,
       receiveLeaveNotifications: true,
       receiveMonthlyReport: true,
+      memberships: {
+        where: { tenantId: tenantId },
+        select: { role: true, active: true, employeeId: true },
+      },
       employee: {
         select: { id: true, name: true, displayName: true },
       },
@@ -48,8 +55,8 @@ export async function GET() {
     orderBy: { name: "asc" },
   });
 
-  const pendingUsers = users.filter((u) => !u.active && u.role === "EMPLOYEE");
-  const activeUsers = users.filter((u) => u.active);
+  const pendingUsers = users.filter((u) => !u.active && u.memberships[0]?.role === "EMPLOYEE");
+  const activeUsers = users.filter((u) => u.active && u.memberships[0]?.active);
 
   // Suggerisci match per email
   const suggestions: Record<string, string> = {};
@@ -72,12 +79,13 @@ export async function GET() {
       id: u.id,
       email: u.email,
       name: u.name,
-      role: u.role,
-      employeeId: u.employeeId,
+      role: ["OWNER", "ADMIN"].includes(u.memberships[0]?.role ?? "") ? "ADMIN" : "EMPLOYEE",
+      employeeId: u.memberships[0]?.employeeId ?? u.employeeId,
       employeeName: u.employee
         ? u.employee.displayName || u.employee.name
         : null,
       createdAt: u.createdAt.toISOString(),
+      lastLoginAt: u.lastLoginAt?.toISOString() ?? null,
       receiveLeaveNotifications: u.receiveLeaveNotifications,
       receiveMonthlyReport: u.receiveMonthlyReport,
     })),
@@ -92,6 +100,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const denied = await checkAuth();
   if (denied) return denied;
+  const tenantId = await getRequestTenantId();
 
   const body = await request.json();
   const { userId, employeeId } = body as {
@@ -106,7 +115,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const user = await prisma.user.findFirst({ where: { id: userId } });
+  const user = await prisma.user.findFirst({
+    where: { id: userId, memberships: { some: { tenantId: tenantId } } },
+  });
   if (!user) {
     return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
   }
@@ -139,7 +150,16 @@ export async function POST(request: NextRequest) {
   // Attiva e associa (employeeId può essere null per utenti solo-admin)
   await prisma.user.update({
     where: { id: userId },
-    data: { active: true, employeeId: employeeId || null },
+    data: {
+      active: true,
+      employeeId: employeeId || null,
+      memberships: {
+        updateMany: {
+          where: { tenantId: tenantId },
+          data: { active: true, employeeId: employeeId || null },
+        },
+      },
+    },
   });
 
   // ── Notifica al dipendente ─────────────────────────────────────────
@@ -192,6 +212,7 @@ export async function POST(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const denied = await checkAuth();
   if (denied) return denied;
+  const tenantId = await getRequestTenantId();
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get("id");
@@ -199,9 +220,23 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "id obbligatorio" }, { status: 400 });
   }
 
+  const user = await prisma.user.findFirst({
+    where: { id, memberships: { some: { tenantId: tenantId } } },
+  });
+  if (!user) return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
+
   await prisma.user.update({
     where: { id },
-    data: { active: false, employeeId: null },
+    data: {
+      active: false,
+      employeeId: null,
+      memberships: {
+        updateMany: {
+          where: { tenantId: tenantId },
+          data: { active: false, employeeId: null },
+        },
+      },
+    },
   });
 
   return NextResponse.json({ ok: true });
@@ -211,6 +246,7 @@ export async function DELETE(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const denied = await checkAuth();
   if (denied) return denied;
+  const tenantId = await getRequestTenantId();
 
   const body = await request.json();
   const { userId, role, receiveLeaveNotifications } = body as {
@@ -233,6 +269,12 @@ export async function PATCH(request: NextRequest) {
       );
     }
     data.role = role;
+    data.memberships = {
+      updateMany: {
+        where: { tenantId: tenantId },
+        data: { role },
+      },
+    };
   }
 
   if (typeof receiveLeaveNotifications === "boolean") {
@@ -257,13 +299,21 @@ export async function PATCH(request: NextRequest) {
       if (existing) return NextResponse.json({ error: `Dipendente già associato a ${existing.name}` }, { status: 409 });
     }
     data.employeeId = newEmpId ?? null;
+    data.memberships = {
+      updateMany: {
+        where: { tenantId: tenantId },
+        data: { employeeId: newEmpId ?? null },
+      },
+    };
   }
 
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ error: "Nessun campo da aggiornare" }, { status: 400 });
   }
 
-  const user = await prisma.user.findFirst({ where: { id: userId } });
+  const user = await prisma.user.findFirst({
+    where: { id: userId, memberships: { some: { tenantId: tenantId } } },
+  });
   if (!user || !user.active) {
     return NextResponse.json({ error: "Utente non trovato o non attivo" }, { status: 404 });
   }

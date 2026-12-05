@@ -7,6 +7,7 @@ import { ArrowLeft, MessageCircle, Trash2, Link2, Link2Off, RefreshCw } from "lu
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Employee {
   id: string;
@@ -200,9 +201,7 @@ export default function TelegramSettingsPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
-            <MessageCircle className="h-7 w-7 text-primary" /> Bot Telegram
-          </h1>
+          <PageTitle icon={MessageCircle} className="mt-1">Bot Telegram</PageTitle>
           <p className="mt-1 text-sm text-on-surface-variant">
             Associa i chat Telegram dei dipendenti al loro profilo. Una volta associato, il dipendente può timbrare e richiedere ferie scrivendo al bot.
           </p>

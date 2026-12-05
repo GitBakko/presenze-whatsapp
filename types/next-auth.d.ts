@@ -14,6 +14,7 @@ declare module "next-auth" {
     activeTenantId: string;
     tenantRole: TenantRole;
     platformRole: PlatformRole;
+    mustChangePassword: boolean;
   }
 
   interface Session {
@@ -27,6 +28,7 @@ declare module "next-auth" {
       activeTenantId: string;
       tenantRole: TenantRole;
       platformRole: PlatformRole;
+    mustChangePassword: boolean;
     } & DefaultSession["user"];
   }
 }
@@ -40,6 +42,7 @@ declare module "next-auth/jwt" {
     activeTenantId: string;
     tenantRole: TenantRole;
     platformRole: PlatformRole;
+    mustChangePassword: boolean;
     releaseId?: string;
   }
 }

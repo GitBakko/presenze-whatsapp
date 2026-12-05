@@ -67,6 +67,7 @@ model User {
   email          String         @unique
   name           String
   passwordHash   String
+  mustChangePassword Boolean @default(false)
   role           String         @default("EMPLOYEE") // legacy ADMIN | EMPLOYEE
   platformRole  String         @default("USER") // USER | ROOT
   memberships   TenantMembership[]
@@ -75,6 +76,7 @@ model User {
   receiveLeaveNotifications Boolean @default(true)
   receiveMonthlyReport         Boolean @default(true)
   createdAt      DateTime       @default(now())
+  lastLoginAt    DateTime?
   anomalies      Anomaly[]      @relation("ResolvedBy")
   approvedLeaves LeaveRequest[] @relation("ApprovedLeaves")
   leaveEdits     LeaveRequestEdit[] @relation("UserLeaveEdits")

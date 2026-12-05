@@ -1,5 +1,51 @@
 # Changelog
 
+## 1.3.0 — 2026-12-05
+
+### Report presenze
+
+- Storico consegne per destinatario con ultimo tentativo, ultima consegna, errore e retry mirato.
+- Aggiornamento immediato dello storico anche dopo “Invia ora”.
+- Oggetto email e nomi file XLSX includono il tenant.
+
+### Utenti e accessi
+
+- Inviti multipli con password temporanea e cambio obbligatorio al primo accesso.
+- Ultimo login registrato e mostrato nella gestione utenti.
+- Ruoli, associazioni e modifiche aggiornano la membership del tenant attivo, con contesto HTTP corretto.
+
+### Revisione e amministrazione
+
+- Celle di revisione attivabili con un clic/tap e anteprima live delle modifiche.
+- Selezione e risoluzione multipla delle anomalie con motivo e conferma.
+- Titoli e icone uniformi in tutte le sottopagine amministrative.
+
+### Provisioning e deploy
+
+- Provisioning iniziale SQL Server guidato con doppia conferma per la produzione.
+- Indice filtrato `User.employeeId` e ricerca `sqlcmd` anche in `E:\HR\tools`.
+- Migration `lastLoginAt`, additiva e senza impatto sulle credenziali esistenti.
+
+## 1.2.1 — 2026-12-04
+
+### Report presenze mensile
+
+- Gli esiti di consegna vengono registrati per tenant e destinatario.
+- Il mese non viene più marcato come inviato con consegne fallite, parziali o senza destinatari.
+- I retry automatici coinvolgono soltanto i destinatari che non hanno ancora ricevuto il report, evitando duplicati.
+- L'invio manuale “Invia ora” resta indipendente dai marcatori automatici.
+- Oggetto email e nomi dei file XLSX includono il tenant per evitare ambiguità tra report.
+
+## 1.2.0 — 2026-12-04
+
+### Accesso e recupero password
+
+- Gli amministratori possono impostare una password temporanea per gli utenti senza conoscere quella attuale.
+- Recupero self-service dalla pagina di login con invio email di una password temporanea.
+- Cambio obbligatorio al primo accesso, senza richiedere la vecchia password.
+- La password temporanea viene invalidata dopo la sostituzione; risposte di recupero generiche e rate limiting contro enumerazione e abusi.
+- Migration additiva `mustChangePassword`, senza modifiche alle credenziali degli account esistenti.
+
 ## 1.1.1 — 2026-12-02
 
 ### Correzioni

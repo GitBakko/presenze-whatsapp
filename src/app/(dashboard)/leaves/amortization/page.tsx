@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { RefreshCw, ChevronLeft, Trash2 } from "lucide-react";
+import { RefreshCw, ChevronLeft, Trash2, CalendarClock } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { useNotificationsContext } from "@/components/NotificationsProvider";
 import { todayRome } from "@/lib/tz";
@@ -218,9 +219,9 @@ export default function AmortizationPage() {
           <Link href="/leaves" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary-container hover:underline">
             <ChevronLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> Ferie
           </Link>
-          <h1 className="font-display text-2xl font-semibold tracking-display text-on-surface">
+          <PageTitle icon={CalendarClock} className="font-display text-2xl font-semibold tracking-display text-on-surface">
             Piano ammortamento {year}
-          </h1>
+          </PageTitle>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-on-surface-variant">
             <span className="tabular-nums">{totalPlanned} giorni pianificati</span>
             <span className="border-l border-outline-variant/60 pl-4 tabular-nums">{totalToConfirm} da confermare</span>

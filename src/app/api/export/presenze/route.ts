@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
+import { getRequestTenantId, prisma } from "@/lib/db";
 import {
   buildPresenzeMonthData,
   generatePresenzeXlsx,
@@ -50,14 +51,19 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Mese non valido (1-12)" }, { status: 400 });
   }
 
-  const data = await buildPresenzeMonthData(year, month);
+  const tenantId = await getRequestTenantId();
+  const [data, tenant] = await Promise.all([
+    buildPresenzeMonthData(year, month),
+    prisma.tenant.findFirst({ where: { id: tenantId }, select: { slug: true } }),
+  ]);
   const buf = await generatePresenzeXlsx(data);
+  const filename = presenzeFilename(year, month, tenant?.slug ?? tenantId);
 
   return new NextResponse(buf as BodyInit, {
     headers: {
       "Content-Type":
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-      "Content-Disposition": `attachment; filename="${presenzeFilename(year, month)}"`,
+      "Content-Disposition": `attachment; filename="${filename}"`,
     },
   });
 }

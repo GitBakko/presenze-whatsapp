@@ -94,6 +94,29 @@ describe("CSRF middleware", () => {
     expect((res as Response).status).not.toBe(403);
   });
 
+  it("redirects users with a temporary password to the mandatory change page", async () => {
+    const res = await middleware(mkReq({
+      method: "GET",
+      path: "/employees",
+      auth: { user: { active: true, mustChangePassword: true } },
+    }) as never);
+    expect(res.headers.get("Location")).toBe("https://hr.epartner.it/change-password");
+  });
+
+  it("blocks other APIs but allows the password change endpoint", async () => {
+    const auth = { user: { active: true, mustChangePassword: true } };
+    const blocked = await middleware(mkReq({ method: "GET", path: "/api/leaves", auth }) as never);
+    expect(blocked.status).toBe(403);
+
+    const allowed = await middleware(mkReq({
+      method: "POST",
+      path: "/api/account/change-password",
+      origin: "https://hr.epartner.it",
+      auth,
+    }) as never);
+    expect(allowed.status).not.toBe(403);
+  });
+
   it("clears browser cache when an existing session is invalidated", async () => {
     const res = await middleware(mkReq({
       method: "GET",

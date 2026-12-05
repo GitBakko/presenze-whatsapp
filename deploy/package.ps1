@@ -60,6 +60,7 @@ if (Test-Path '.\prisma\migrations') {
 New-Item -ItemType Directory -Path "$stage\tools", "$stage\scripts" -Force | Out-Null
 Copy-Item '.\tools\migrate_sqlite_to_sqlserver.py' "$stage\tools\"
 Copy-Item '.\scripts\ensure-employee-filtered-indexes.mjs' "$stage\scripts\"
+Copy-Item '.\scripts\provision-fresh-sqlserver.mjs' "$stage\scripts\"
 Copy-Item '.\deploy\env.production.template' "$stage\.env.template"
 
 # Script operativi server: publish-server.ps1 sposta E:\www\hr nel backup datato

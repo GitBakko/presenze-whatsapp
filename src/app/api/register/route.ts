@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { constantTimeEquals } from "@/lib/crypto-utils";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { passwordSchema } from "@/lib/password-policy";
 
 const ALLOWED_DOMAINS = ["epartner.it"];
 
@@ -14,7 +15,7 @@ const RegisterSchema = z.object({
     .min(1)
     .max(100)
     .regex(/^[\p{L}\p{N}\s'.-]+$/u, "name contains invalid characters"),
-  password: z.string().min(8).max(128),
+  password: passwordSchema,
   systemPassword: z.string().max(200).optional(),
 });
 

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAuth } from "@/lib/auth-guard";
-import { prisma } from "@/lib/db";
+import { hash } from "bcryptjs";
+import { prisma, getRequestTenantId } from "@/lib/db";
+import { passwordSchema } from "@/lib/password-policy";
 
 export async function GET(
   _request: NextRequest,
@@ -9,10 +11,14 @@ export async function GET(
   const denied = await checkAuth();
   if (denied) return denied;
   const { id } = await params;
+  const tenantId = await getRequestTenantId();
 
   const user = await prisma.user.findFirst({
-    where: { id },
-    include: { employee: { select: { id: true, name: true, displayName: true } } },
+    where: { id, memberships: { some: { tenantId: tenantId } } },
+    include: {
+      employee: { select: { id: true, name: true, displayName: true } },
+      memberships: { where: { tenantId: tenantId }, select: { role: true, employeeId: true } },
+    },
   });
   if (!user) return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
 
@@ -20,7 +26,7 @@ export async function GET(
     id: user.id,
     email: user.email,
     name: user.name,
-    role: user.role,
+    role: ["OWNER", "ADMIN"].includes(user.memberships[0]?.role ?? "") ? "ADMIN" : "EMPLOYEE",
     active: user.active,
     employeeId: user.employeeId,
     employeeName: user.employee?.displayName ?? user.employee?.name ?? null,
@@ -37,8 +43,11 @@ export async function PUT(
   const denied = await checkAuth();
   if (denied) return denied;
   const { id } = await params;
+  const tenantId = await getRequestTenantId();
 
-  const user = await prisma.user.findFirst({ where: { id } });
+  const user = await prisma.user.findFirst({
+    where: { id, memberships: { some: { tenantId: tenantId } } },
+  });
   if (!user) return NextResponse.json({ error: "Utente non trovato" }, { status: 404 });
 
   const body = await request.json();
@@ -58,6 +67,12 @@ export async function PUT(
   }
   if (typeof body.role === "string" && ["ADMIN", "EMPLOYEE"].includes(body.role)) {
     data.role = body.role;
+    data.memberships = {
+      updateMany: {
+        where: { tenantId: tenantId },
+        data: { role: body.role },
+      },
+    };
   }
   if ("employeeId" in body) {
     const newEmpId = body.employeeId as string | null;
@@ -68,12 +83,26 @@ export async function PUT(
       if (linked) return NextResponse.json({ error: `Dipendente già associato a ${linked.name}` }, { status: 409 });
     }
     data.employeeId = newEmpId ?? null;
+    data.memberships = {
+      updateMany: {
+        where: { tenantId: tenantId },
+        data: { employeeId: newEmpId ?? null },
+      },
+    };
   }
   if (typeof body.receiveLeaveNotifications === "boolean") {
     data.receiveLeaveNotifications = body.receiveLeaveNotifications;
   }
   if (typeof body.receiveMonthlyReport === "boolean") {
     data.receiveMonthlyReport = body.receiveMonthlyReport;
+  }
+  if (typeof body.password === "string") {
+    const parsedPassword = passwordSchema.safeParse(body.password);
+    if (!parsedPassword.success) {
+      return NextResponse.json({ error: "La password deve contenere da 8 a 128 caratteri" }, { status: 400 });
+    }
+    data.passwordHash = await hash(parsedPassword.data, 12);
+    data.mustChangePassword = true;
   }
 
   if (Object.keys(data).length === 0) {

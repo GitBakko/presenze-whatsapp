@@ -20,13 +20,15 @@ export async function POST(request: NextRequest) {
   if (denied) return denied;
 
   const body = await request.json();
-  const { employeeId, date, type, description, persistOnly } = body as {
+  const { employeeId, date, type, description, persistOnly, resolution } = body as {
     employeeId: string;
     date: string;
     type: string;
     description: string;
     persistOnly?: boolean;
+    resolution?: string;
   };
+  const resolutionText = typeof resolution === "string" && resolution.trim() ? resolution.trim().slice(0, 500) : "Segnato come corretto";
 
   if (!employeeId || !date || !type || !description) {
     return NextResponse.json(
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
       data: {
         resolved: !existing.resolved,
         resolvedAt: !existing.resolved ? new Date() : null,
-        resolution: !existing.resolved ? "Segnato come corretto" : null,
+        resolution: !existing.resolved ? resolutionText : null,
       },
     });
     return NextResponse.json({ id: updated.id, resolved: updated.resolved });
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
       description,
       resolved: !persistOnly,
       resolvedAt: !persistOnly ? new Date() : null,
-      resolution: !persistOnly ? "Segnato come corretto" : null,
+      resolution: !persistOnly ? resolutionText : null,
     },
   });
 

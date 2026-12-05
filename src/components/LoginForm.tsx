@@ -53,6 +53,10 @@ export function LoginForm({ brand, requestedTenantSlug = null }: { brand: Tenant
         await fetch("/api/auth/signout", { method: "POST" });
         return;
       }
+      if (session?.user?.mustChangePassword) {
+        goToDashboard();
+        return;
+      }
 
       const tenantsRes = await fetch("/api/tenant");
       if (!tenantsRes.ok) throw new Error("Accesso riuscito, ma impossibile caricare i tenant autorizzati.");
@@ -196,6 +200,9 @@ export function LoginForm({ brand, requestedTenantSlug = null }: { brand: Tenant
                 <span>{loading ? "Accesso in corso…" : "Accedi"}</span>
                 {!loading && <LogIn className="h-5 w-5" aria-hidden="true" />}
               </button>
+              <div className="text-center">
+                <Link href={`/recover-password${requestedTenantSlug ? `?tenant=${encodeURIComponent(requestedTenantSlug)}` : ""}`} className="inline-flex min-h-11 items-center justify-center text-sm text-primary underline-offset-4 hover:underline focus-visible:outline-focus">Password dimenticata?</Link>
+              </div>
             </form>
           )}
 

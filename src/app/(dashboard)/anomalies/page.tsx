@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useModalA11y } from "@/hooks/useModalA11y";
+import { useConfirm } from "@/components/ConfirmProvider";
 import { todayRome } from "@/lib/tz";
 
 interface Anomaly {
@@ -112,6 +113,7 @@ function todayStr() {
 }
 
 export default function AnomaliesPage() {
+  const confirm = useConfirm();
   const [from, setFrom] = useState(monthAgoStr());
   const [to, setTo] = useState(todayStr());
   const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
@@ -129,6 +131,8 @@ export default function AnomaliesPage() {
   const [deleteIds, setDeleteIds] = useState<Set<string>>(new Set());
   const [edits, setEdits] = useState<Record<string, RecordEdit>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkResolution, setBulkResolution] = useState("Verificato corretto");
 
   const filtered = useMemo(
     () => (showResolved ? anomalies : anomalies.filter((a) => !a.resolved)),
@@ -319,6 +323,55 @@ export default function AnomaliesPage() {
     load();
   };
 
+  const toggleSelected = (id: string) => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const handleBulkDismiss = async () => {
+    const selected = filtered.filter((anomaly) => selectedIds.has(anomaly.id) && !anomaly.resolved);
+    if (selected.length === 0) return;
+    const reason = bulkResolution.trim() || "Verificato corretto";
+    const confirmed = await confirm({
+      title: "Conferma aggiornamento multiplo",
+      message: `Segnare ${selected.length} anomalie come corrette con motivo “${reason}”?`,
+      confirmLabel: "Segna corrette",
+    });
+    if (!confirmed) return;
+    setSubmitting(true);
+    try {
+      for (const anomaly of selected) {
+        const res = await fetch("/api/anomalies/dismiss", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            employeeId: anomaly.employeeId,
+            date: anomaly.date,
+            type: anomaly.type,
+            description: anomaly.description,
+            resolution: reason,
+          }),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `Errore per ${anomaly.employee}`);
+        }
+      }
+      setSelectedIds(new Set());
+      toast.success(`${selected.length} anomalie aggiornate`);
+      load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Errore nell'aggiornamento multiplo");
+      load();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
@@ -337,6 +390,25 @@ export default function AnomaliesPage() {
         </div>
       </div>
 
+      {selectedIds.size > 0 && (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-outline-variant/30 bg-surface-container-lowest p-3">
+          <span role="status" className="text-sm font-medium text-on-surface">{selectedIds.size} selezionate</span>
+          <label htmlFor="bulk-resolution" className="sr-only">Motivo risoluzione multipla</label>
+          <input
+            id="bulk-resolution"
+            value={bulkResolution}
+            onChange={(event) => setBulkResolution(event.target.value)}
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-outline-variant/40 px-3 text-sm focus-visible:outline-focus sm:max-w-sm"
+          />
+          <button type="button" onClick={handleBulkDismiss} disabled={submitting} className="min-h-11 rounded-lg bg-success px-4 text-sm font-medium text-on-primary hover:bg-success/90 focus-visible:outline-focus disabled:opacity-50">
+            Segna corrette
+          </button>
+          <button type="button" onClick={() => setSelectedIds(new Set())} disabled={submitting} className="min-h-11 rounded-lg px-3 text-sm text-on-surface-variant hover:bg-surface-container-low focus-visible:outline-focus">
+            Deseleziona
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div className="flex h-64 items-center justify-center text-on-surface-variant">Caricamento…</div>
       ) : filtered.length === 0 ? (
@@ -349,6 +421,15 @@ export default function AnomaliesPage() {
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-surface-container bg-surface-container-low">
+                <th scope="col" className="w-12 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Seleziona tutte le anomalie visibili"
+                    checked={filtered.some((anomaly) => !anomaly.resolved) && filtered.filter((anomaly) => !anomaly.resolved).every((anomaly) => selectedIds.has(anomaly.id))}
+                    onChange={(event) => setSelectedIds(event.target.checked ? new Set(filtered.filter((anomaly) => !anomaly.resolved).map((anomaly) => anomaly.id)) : new Set())}
+                    className="h-4 w-4 accent-primary"
+                  />
+                </th>
                 <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Dipendente</th>
                 <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Data</th>
                 <th scope="col" className="px-4 py-3 text-xs font-semibold tracking-[0.05em] text-on-surface-variant">Problema</th>
@@ -364,6 +445,17 @@ export default function AnomaliesPage() {
                   key={a.id}
                   className={`border-b border-surface-container transition-colors ${a.resolved ? "bg-surface-container-low/30" : isComputed ? "hover:bg-warning-container/30" : "hover:bg-error-container/20"}`}
                 >
+                  <td className="px-4 py-3">
+                    {!a.resolved && (
+                      <input
+                        type="checkbox"
+                        aria-label={`Seleziona anomalia di ${a.employee} del ${formatDate(a.date)}`}
+                        checked={selectedIds.has(a.id)}
+                        onChange={() => toggleSelected(a.id)}
+                        className="h-4 w-4 accent-primary"
+                      />
+                    )}
+                  </td>
                   <td className="px-4 py-3 font-medium">{a.employee}</td>
                   <td className="px-4 py-3 tabular-nums text-on-surface-variant">{formatDate(a.date)}</td>
                   <td className="px-4 py-3">

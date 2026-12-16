@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.3 — 2026-12-16
+
+### Import tabulato paghe
+
+- Inclusi `@napi-rs/canvas` e il binario nativo Windows nel bundle standalone, eliminando l'errore `DOMMatrix is not defined` in produzione.
+- Verificato il PDF di novembre 2026 sul bundle isolato, senza dipendenze dalla cartella di sviluppo: 8 dipendenti rilevati.
+
+## 1.3.2 — 2026-12-16
+
+### Import tabulato paghe
+
+- Configurato `pdf.worker.mjs` tramite URL `file://` e incluso nel bundle standalone.
+- Ripristinata l'anteprima PDF in sviluppo; il runtime di produzione richiede anche la dipendenza nativa inclusa nella 1.3.3.
+- Il selettore file può essere riutilizzato sullo stesso documento senza ricaricare la pagina.
+
+## 1.3.1 — 2026-12-16
+
+### Import tabulato paghe
+
+- Aggiornato `pdf-parse` alla versione 2.4.5 e alla nuova API `PDFParse`.
+- Supportati PDF con struttura XRef non compatibile con la precedente libreria, incluso `TAB. FERIE AL 30.11.2026 E PARTNER.pdf`.
+- Chiusura del parser garantita anche in caso di errore.
+
 ## 1.3.0 — 2026-12-05
 
 ### Report presenze

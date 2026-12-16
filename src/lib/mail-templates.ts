@@ -250,15 +250,17 @@ export function leaveDecisionNotification(args: {
 export function monthlyReportEmail(args: {
   monthLabel: string;
   filename: string;
+  tenantName: string;
 }): MailReply {
-  const subject = `Report presenze ${args.monthLabel}`;
+  const subject = `Report presenze ${args.monthLabel} — ${args.tenantName}`;
+  const tenantNameHtml = args.tenantName.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const text =
-    `In allegato il foglio presenze di ${args.monthLabel}.\n\n` +
+    `In allegato il foglio presenze di ${args.monthLabel} per ${args.tenantName}.\n\n` +
     `Il file "${args.filename}" è in formato Excel (.xlsx) e contiene ` +
     `il riepilogo giornaliero di tutti i dipendenti.` +
     FOOTER;
   const html = renderEmailHtml(
-    `<p>In allegato il foglio presenze di <strong>${args.monthLabel}</strong>.</p>` +
+    `<p>In allegato il foglio presenze di <strong>${args.monthLabel}</strong> per <strong>${tenantNameHtml}</strong>.</p>` +
     `<p>Il file <strong>${args.filename}</strong> è in formato Excel (.xlsx) e contiene ` +
     `il riepilogo giornaliero di tutti i dipendenti.</p>`
   );

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { renderEmailHtml, renderButton, newPendingLeaveNotification } from "./mail-templates";
+import { renderEmailHtml, renderButton, newPendingLeaveNotification, monthlyReportEmail } from "./mail-templates";
 
 describe("renderEmailHtml", () => {
   it("wraps content in HTML with ePartner HR header and footer", () => {
@@ -30,6 +30,21 @@ describe("renderButton", () => {
     expect(btn).toContain("Vai");
     expect(btn).toContain("background-color");
     expect(btn).toContain("#004253");
+  });
+});
+
+describe("monthlyReportEmail", () => {
+  it("includes tenant name in subject and body and escapes it in HTML", () => {
+    const result = monthlyReportEmail({
+      monthLabel: "novembre 2026",
+      filename: "presenze_novembre_2026_nxt-link.xlsx",
+      tenantName: "NxT Link & Co <test>",
+    });
+
+    expect(result.subject).toBe("Report presenze novembre 2026 — NxT Link & Co <test>");
+    expect(result.text).toContain("per NxT Link & Co <test>");
+    expect(result.text).toContain("presenze_novembre_2026_nxt-link.xlsx");
+    expect(result.html).toContain("NxT Link &amp; Co &lt;test&gt;");
   });
 });
 

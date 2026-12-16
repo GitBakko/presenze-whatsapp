@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/formatTime";
 import { CalendarDays, Pencil, Trash2, UserPlus, Users, X } from "lucide-react";
 import { useModalA11y } from "@/hooks/useModalA11y";
 import { InfoBanner } from "@/components/InfoBanner";
+import { PageTitle } from "@/components/PageTitle";
 import { useConfirm } from "@/components/ConfirmProvider";
 
 interface Employee {
@@ -161,7 +162,7 @@ export default function EmployeesPage() {
     <div className="space-y-6">
       <header className="flex flex-col gap-5 border-b border-outline-variant/60 pb-6 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Dipendenti</h1>
+          <PageTitle icon={Users}>Dipendenti</PageTitle>
           <p className="mt-2 text-base text-on-surface-variant">Elenco completo del personale.</p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">

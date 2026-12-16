@@ -7,6 +7,7 @@ import { ArrowLeft, Mail, Trash2, Link2, RefreshCw, PlayCircle } from "lucide-re
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Employee {
   id: string;
@@ -174,9 +175,7 @@ export default function EmailIngestPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
-            <Mail className="h-7 w-7 text-primary" /> Richieste ferie via email
-          </h1>
+          <PageTitle icon={Mail} className="mt-1">Richieste ferie via email</PageTitle>
           <p className="mt-1 text-sm text-on-surface-variant">
             Le richieste con oggetto <code className="font-mono">ferie</code> e corpo <code className="font-mono">DAL ... AL ...</code> arrivate sulla casella IMAP configurata vengono ingerite automaticamente come richieste in attesa di approvazione.
           </p>

@@ -7,6 +7,7 @@ import { ArrowLeft, Nfc, Trash2, Link2, Link2Off, RefreshCw } from "lucide-react
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Employee {
   id: string;
@@ -171,9 +172,7 @@ export default function NfcSettingsPage() {
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Impostazioni
           </Link>
-          <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight text-primary flex items-center gap-2">
-            <Nfc className="h-7 w-7 text-primary" /> Postazione NFC
-          </h1>
+          <PageTitle icon={Nfc} className="mt-1">Postazione NFC</PageTitle>
           <p className="mt-1 text-sm text-on-surface-variant">
             Associa i badge NFC ai dipendenti. Ogni tap registrato dal kiosk
             sull&apos;UID corrispondente diventa una timbratura automatica.

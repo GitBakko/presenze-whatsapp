@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { Calendar } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Employee {
   id: string;
@@ -136,7 +138,7 @@ export default function SchedulePage() {
         <Link href="/settings" className="text-primary hover:text-primary-container text-sm">
           ← Impostazioni
         </Link>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Orari Dipendenti</h1>
+        <PageTitle icon={Calendar}>Orari Dipendenti</PageTitle>
       </div>
 
       <p className="text-sm text-on-surface-variant">

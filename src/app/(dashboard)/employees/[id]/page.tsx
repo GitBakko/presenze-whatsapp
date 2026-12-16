@@ -13,6 +13,8 @@ import {
   Pencil, Save, Trash2, Plus, ChevronLeft, ChevronRight, CircleCheck,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { PageTitle } from "@/components/PageTitle";
+import { Users } from "lucide-react";
 import { todayRome } from "@/lib/tz";
 import type { ReactNode } from "react";
 
@@ -191,7 +193,7 @@ export default function EmployeeDetailPage() {
                 {initials}
               </div>
             )}
-            <h1 className="min-w-0 break-words font-display text-2xl font-semibold tracking-tight text-primary">{employeeName || "Dipendente"}</h1>
+            <PageTitle icon={Users} className="min-w-0 break-words font-display text-2xl font-semibold tracking-tight text-primary">{employeeName || "Dipendente"}</PageTitle>
           </div>
           <div className="flex items-center justify-between gap-2 sm:justify-start">
             <button type="button" onClick={() => navigateMonth(-1)} aria-label="Mese precedente" className={`${controlClass} w-11 px-0`}>

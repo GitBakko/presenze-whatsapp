@@ -7,9 +7,12 @@ interface LoginSearchParams {
   tenant?: string | string[];
 }
 
+function requestedSlug(params: LoginSearchParams) {
+  return Array.isArray(params.tenant) ? params.tenant[0] : params.tenant;
+}
+
 async function resolveBrand(params: LoginSearchParams) {
-  const slug = Array.isArray(params.tenant) ? params.tenant[0] : params.tenant;
-  return getTenantBrandingBySlug(slug ?? "epartner");
+  return getTenantBrandingBySlug(requestedSlug(params) ?? "epartner");
 }
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<LoginSearchParams> }): Promise<Metadata> {
@@ -26,6 +29,7 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<LoginSearchParams>;
 }) {
-  const brand = await resolveBrand(await searchParams);
-  return <LoginForm brand={brand} />;
+  const params = await searchParams;
+  const brand = await resolveBrand(params);
+  return <LoginForm brand={brand} requestedTenantSlug={requestedSlug(params)} />;
 }

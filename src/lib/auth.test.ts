@@ -26,6 +26,7 @@ function token(overrides: Partial<JWT> = {}): JWT {
     activeTenantId: "tenant-a",
     tenantRole: "EMPLOYEE",
     platformRole: "USER",
+    mustChangePassword: false,
     ...overrides,
   } as JWT;
 }
@@ -83,6 +84,20 @@ describe("JWT tenant switch", () => {
     expect(result).toEqual(current);
     expect(result.activeTenantId).toBe("tenant-a");
     expect(result.employeeId).toBeNull();
+  });
+
+  it("clears the mandatory password change only after server-side confirmation", async () => {
+    const findUnique = vi.fn()
+      .mockResolvedValueOnce({ mustChangePassword: true })
+      .mockResolvedValueOnce({ mustChangePassword: false });
+    mockedDb.mockReturnValue({ user: { findUnique } } as never);
+
+    const pending = await updateToken(token({ mustChangePassword: true }), { mustChangePassword: false });
+    expect(pending.mustChangePassword).toBe(true);
+
+    const completed = await updateToken(token({ mustChangePassword: true }), { mustChangePassword: false });
+    expect(completed.mustChangePassword).toBe(false);
+    expect(findUnique).toHaveBeenCalledTimes(2);
   });
 
   it("lets root select an active tenant without accepting membership claims", async () => {

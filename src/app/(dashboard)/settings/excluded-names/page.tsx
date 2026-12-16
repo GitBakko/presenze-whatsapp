@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/ConfirmProvider";
+import { Ban } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 interface ExcludedName {
   id: string;
@@ -76,7 +78,7 @@ export default function ExcludedNamesPage() {
         <Link href="/settings" className="text-primary hover:text-primary-container text-sm">
           ← Impostazioni
         </Link>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Nomi Esclusi</h1>
+        <PageTitle icon={Ban}>Nomi Esclusi</PageTitle>
       </div>
 
       <p className="text-sm text-on-surface-variant">

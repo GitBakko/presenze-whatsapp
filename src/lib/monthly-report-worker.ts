@@ -32,12 +32,29 @@ async function setSetting(key: string, value: string): Promise<void> {
   });
 }
 
-async function generateAndSend(): Promise<number> {
+async function recordDelivery(userId: string, delivered: boolean): Promise<void> {
+  const key = `monthlyReportStatus-${userId}`;
+  const previousRaw = await getSetting(key);
+  const previous = previousRaw ? JSON.parse(previousRaw) as { lastSuccessAt?: string } : null;
+  const now = new Date().toISOString();
+  await setSetting(key, JSON.stringify({
+    lastAttemptAt: now,
+    lastSuccessAt: delivered ? now : previous?.lastSuccessAt ?? null,
+    lastError: delivered ? null : "Invio non riuscito",
+  }));
+}
+
+async function generateAndSend(scheduleKey?: string, recipientId?: string): Promise<{ sentCount: number; totalAdmins: number; allSent: boolean }> {
   const now = new Date();
   const prevMonth = now.getMonth() === 0 ? 12 : now.getMonth();
   const prevYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
   const monthLabel = `${MESI_LABEL[prevMonth]} ${prevYear}`;
-  const filename = presenzeFilename(prevYear, prevMonth);
+  const tenant = await getUnscopedPrisma().tenant.findFirst({
+    where: { id: getTenantId() },
+    select: { name: true, slug: true },
+  });
+  const tenantName = tenant?.name ?? getTenantId();
+  const filename = presenzeFilename(prevYear, prevMonth, tenant?.slug ?? getTenantId());
 
   logger.info({ worker: WORKER, monthLabel }, "generating report");
 
@@ -52,17 +69,27 @@ async function generateAndSend(): Promise<number> {
       active: true,
       user: { active: true, receiveMonthlyReport: true },
     },
-    include: { user: { select: { email: true, name: true } } },
+    include: { user: { select: { id: true, email: true, name: true } } },
   });
-  const admins = memberships.map((membership) => membership.user);
+  const admins = memberships
+    .map((membership) => membership.user)
+    .filter((admin) => !recipientId || admin.id === recipientId);
 
-  const template = monthlyReportEmail({ monthLabel, filename });
+  const template = monthlyReportEmail({ monthLabel, filename, tenantName });
   let sentCount = 0;
+  let allSent = admins.length > 0;
 
   for (const admin of admins) {
-    if (!admin.email) continue;
+    if (!admin.email) {
+      allSent = false;
+      continue;
+    }
+    const sentSettingKey = scheduleKey ? `monthlyReportSent-${scheduleKey}-${admin.id}` : null;
+    if (sentSettingKey && (await getSetting(sentSettingKey)) === "true") continue;
+
+    let delivered = false;
     try {
-      const ok = await sendMail({
+      delivered = await sendMail({
         to: admin.email,
         subject: template.subject,
         text: template.text,
@@ -73,15 +100,22 @@ async function generateAndSend(): Promise<number> {
           contentType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         }],
       });
-      if (ok) sentCount++;
-      else logger.warn({ worker: WORKER, to: admin.email }, "sendMail returned false");
     } catch (err) {
       logger.error({ worker: WORKER, to: admin.email, err: String(err) }, "sendMail failed");
     }
+
+    if (delivered) {
+      sentCount++;
+      if (sentSettingKey) await setSetting(sentSettingKey, "true");
+    } else {
+      allSent = false;
+      logger.warn({ worker: WORKER, to: admin.email }, "sendMail returned false");
+    }
+    await recordDelivery(admin.id, delivered);
   }
 
   logger.info({ worker: WORKER, monthLabel, sentCount, totalAdmins: admins.length }, "report sent");
-  return sentCount;
+  return { sentCount, totalAdmins: admins.length, allSent };
 }
 
 async function runCheckForTenant(): Promise<void> {
@@ -163,8 +197,8 @@ async function runCheckForTenant(): Promise<void> {
       return;
     }
 
-    await generateAndSend();
-    await setSetting("lastReportSent", currentYearMonth);
+    const result = await generateAndSend(currentYearMonth);
+    if (result.allSent) await setSetting("lastReportSent", currentYearMonth);
     _retryScheduled = false;
     recordTick(WORKER, { ok: true, durationMs: Date.now() - started });
   } catch (err) {
@@ -179,11 +213,7 @@ async function runCheckForTenant(): Promise<void> {
       logger.info({ worker: WORKER }, "scheduling retry in 1 hour");
       setTimeout(() => {
         _retryScheduled = false;
-        void runCheck().then(() => {
-          const now = new Date();
-          const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-          return setSetting("lastReportSent", ym);
-        }).catch((e) =>
+        void runCheck().catch((e) =>
           logger.error({ worker: WORKER, err: String(e) }, "retry also failed")
         );
       }, CHECK_INTERVAL_MS);
@@ -222,5 +252,9 @@ export function ensureMonthlyReportWorkerStarted(): void {
 
 /** Manual trigger — used by the "Send now" API. */
 export async function triggerMonthlyReportNow(): Promise<number> {
-  return generateAndSend();
+  return (await generateAndSend()).sentCount;
+}
+
+export async function retryMonthlyReportRecipient(userId: string): Promise<number> {
+  return (await generateAndSend(undefined, userId)).sentCount;
 }

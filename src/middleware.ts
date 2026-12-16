@@ -9,7 +9,7 @@ import { NextResponse } from "next/server";
  *   2. User account is active (admin has enabled it)
  *
  * Public routes (excluded via `config.matcher`):
- *   - /login, /register — auth pages
+ *   - /login, /register, /recover-password — auth pages
  *   - /api/auth/* — NextAuth handlers
  *   - /api/register — self-registration
  *   - /api/kiosk/* — NFC kiosk (Bearer API key)
@@ -47,6 +47,13 @@ export default auth((req) => {
       return NextResponse.json({ error: "Account non attivato" }, { status: 403 });
     }
     return NextResponse.redirect(new URL("/login?error=inactive", req.url));
+  }
+
+  if (user?.mustChangePassword && pathname !== "/change-password" && pathname !== "/api/account/change-password") {
+    if (isApi) {
+      return NextResponse.json({ error: "Cambio password obbligatorio" }, { status: 403 });
+    }
+    return NextResponse.redirect(new URL("/change-password", req.url));
   }
 
   // CSRF same-origin check on mutating requests.
@@ -98,7 +105,7 @@ export const config = {
      * Match all routes except:
      *   - _next/static, _next/image (Next.js internals)
      *   - favicon.ico, public assets
-     *   - /login, /register (auth pages)
+     *   - /login, /register, /recover-password (auth pages)
      *   - /api/auth (NextAuth)
      *   - /api/register (self-registration)
      *   - /api/kiosk (NFC kiosk, Bearer auth)
@@ -106,6 +113,6 @@ export const config = {
      *   - /api/employee-portal (employee API key)
      *   - /api/telegram/webhook (Telegram bot)
      */
-    "/((?!_next/static|_next/image|favicon\\.ico|logo\\.svg|logo-dark\\.svg|uploads/|login|register|api/auth|api/register|api/kiosk|api/external|api/employee-portal|api/telegram/webhook).*)",
+    "/((?!_next/static|_next/image|favicon\\.ico|logo\\.svg|logo-dark\\.svg|uploads/|login|register|recover-password|api/auth|api/register|api/kiosk|api/external|api/employee-portal|api/telegram/webhook).*)",
   ],
 };

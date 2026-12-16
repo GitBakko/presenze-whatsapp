@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { hoursToHHMM, minutesToHHMM } from "@/lib/formatTime";
-import { Download } from "lucide-react";
+import { Download, FileBarChart } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 
 interface EmployeeReport {
   employeeId: string;
@@ -54,7 +55,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Report Mensile</h1>
+        <PageTitle icon={FileBarChart}>Report Mensile</PageTitle>
         <div className="flex items-center gap-3">
           <label htmlFor="report-month" className="sr-only">Mese di riferimento</label>
           <input

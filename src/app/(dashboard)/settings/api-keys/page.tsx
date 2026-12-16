@@ -7,6 +7,7 @@ import { KeyRound, Trash2 } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
 import { StatusBadge } from "@/components/StatusBadge";
+import { PageTitle } from "@/components/PageTitle";
 import { formatDateIsoIt } from "@/lib/date-utils";
 
 interface ApiKeyItem {
@@ -76,7 +77,7 @@ export default function ApiKeysPage() {
         <Link href="/settings" className="text-sm text-primary hover:text-primary-container">← Impostazioni</Link>
       </div>
 
-      <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">Chiavi API</h1>
+      <PageTitle icon={KeyRound}>Chiavi API</PageTitle>
       <p className="text-sm text-on-surface-variant">
         Le chiavi API permettono ad applicazioni esterne di inviare richieste di ferie/permessi.
         Le richieste arrivano con stato &quot;In attesa&quot; e devono essere approvate da un admin.

@@ -23,6 +23,13 @@ export const jwtCallback: JwtCallback = async ({ token, user, trigger, session }
       token.role = access.role;
     }
   }
+  if (trigger === "update" && session?.mustChangePassword === false) {
+    const dbUser = await getUnscopedPrisma().user.findUnique({
+      where: { id: token.id },
+      select: { mustChangePassword: true },
+    });
+    token.mustChangePassword = dbUser?.mustChangePassword ?? true;
+  }
   if (user) {
     token.id = user.id;
     token.role = user.role;
@@ -31,6 +38,7 @@ export const jwtCallback: JwtCallback = async ({ token, user, trigger, session }
     token.activeTenantId = user.activeTenantId;
     token.tenantRole = user.tenantRole;
     token.platformRole = user.platformRole;
+    token.mustChangePassword = user.mustChangePassword;
     token.releaseId = getReleaseId();
   }
   return token;
@@ -55,6 +63,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
 
         const isValid = await compare(credentials.password as string, user.passwordHash);
         if (!isValid) return null;
+        await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
 
         const memberships = await prisma.tenantMembership.findMany({
           where: { userId: user.id, active: true },
@@ -83,6 +92,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
           activeTenantId: membership?.tenantId ?? DEFAULT_TENANT_ID,
           tenantRole: (membership?.role as TenantRole | undefined) ?? null,
           platformRole: user.platformRole === "ROOT" ? "ROOT" : "USER",
+          mustChangePassword: user.mustChangePassword,
         };
       },
     }),
@@ -105,6 +115,7 @@ export const { handlers, signIn, signOut, auth, unstable_update } = NextAuth({
         session.user.activeTenantId = token.activeTenantId;
         session.user.tenantRole = token.tenantRole;
         session.user.platformRole = token.platformRole;
+        session.user.mustChangePassword = token.mustChangePassword ?? false;
       }
       return session;
     },

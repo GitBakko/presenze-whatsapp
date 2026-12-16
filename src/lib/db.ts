@@ -94,3 +94,4 @@ export const prisma = new Proxy({} as PrismaClient, {
 });
 
 export { runWithTenant, getTenantId } from "./tenant-context";
+export { resolveRequestTenantId as getRequestTenantId };

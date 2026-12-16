@@ -341,8 +341,9 @@ export async function generatePresenzeXlsx(
 
 // ── Utility: espone il nome file canonico ────────────────────────────
 
-export function presenzeFilename(year: number, month: number): string {
-  return `presenze_${MESI_IT[month]}_${year}.xlsx`;
+export function presenzeFilename(year: number, month: number, tenantSlug?: string): string {
+  const suffix = tenantSlug ? `_${tenantSlug}` : "";
+  return `presenze_${MESI_IT[month]}_${year}${suffix}.xlsx`;
 }
 
 // ── Leave-type sets (condivisi con buildPresenzeMonthData) ────────────

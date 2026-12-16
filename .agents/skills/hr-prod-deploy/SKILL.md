@@ -55,11 +55,13 @@ Seguire anche `hr-schema-change` e il runbook specifico. Le migration compatibil
 ```powershell
 Expand-Archive 'E:\HR\incoming\presenze-hr-deploy.zip' -DestinationPath 'E:\HR\incoming\schema-stage' -Force
 # Impostare DATABASE_URL nella sola sessione senza stamparlo, come descritto nel runbook.
-npx -y prisma@6.19.2 migrate deploy --schema='E:\HR\incoming\schema-stage\prisma\schema.prisma'
-Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
+& 'E:\HR\incoming\schema-stage\deploy\apply-migration-sqlcmd.ps1' `
+  -MigrationName '<migration-name>' `
+  -MigrationFile 'E:\HR\incoming\schema-stage\prisma\migrations\<migration-name>\migration.sql' `
+  -ServerInstance '<host,porta-verificata>' -DbName 'PresenzeHR' -TrustServerCertificate
 ```
 
-La CLI Prisma deve corrispondere a `@prisma/client`. Modifiche non additive richiedono una strategia separata; non procedere con questa sequenza. Il provisioning iniziale da SQLite a SQL Server segue il runbook dedicato, non questo blocco.
+Lo script esegue `migration.sql` con `sqlcmd` e registra il checksum in `_prisma_migrations`, senza dipendere dalla connessione Prisma che in produzione può fallire con P1000 anche con credenziali valide. È idempotente e salta una migration già applicata. Non eseguire `prisma migrate deploy` in produzione salvo necessità specifica di cambiare approccio.
 
 Se lo schema non è cambiato, saltare completamente questo passaggio.
 

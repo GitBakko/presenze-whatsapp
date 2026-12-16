@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { FileSpreadsheet, History } from "lucide-react";
+import { History } from "lucide-react";
 import { InfoBanner } from "@/components/InfoBanner";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Item {
   id: string;
@@ -49,12 +50,7 @@ export default function PayrollImportHistoryPage() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
-        <FileSpreadsheet className="h-7 w-7 text-primary" strokeWidth={1.5} />
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-          Storico import paghe
-        </h1>
-      </div>
+      <PageTitle icon={History}>Storico import paghe</PageTitle>
       <p className="text-sm text-on-surface-variant">
         Archivio di tutti gli import del tabulato ferie/permessi. Apri un
         dettaglio per confrontare i saldi prima e dopo l&apos;import per

@@ -47,5 +47,5 @@ git diff <tag-precedente>..HEAD -- prisma/schema.prisma prisma/migrations
 ```
 
 2. Dichiara nel runbook quali migration vengono applicate, impatto dati e rollback. Includi `prisma/migrations/` nel pacchetto.
-3. Per produzione seguire anche `hr-prod-deploy`: backup verificato e `db:migrate:deploy` dallo schema-stage prima dello swap del codice, solo con autorizzazione esplicita.
+3. Per produzione seguire anche `hr-prod-deploy`: backup verificato e `deploy/apply-migration-sqlcmd.ps1` dallo schema-stage prima dello swap del codice, solo con autorizzazione esplicita. Lo script applica la migration e registra il checksum in `_prisma_migrations` senza dipendere da Prisma, evitando P1000 con credenziali valide.
 4. Non eseguire mai automaticamente migration di produzione, deploy o rollback del database.

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
+import { PageTitle } from "@/components/PageTitle";
 
 interface DiffPair {
   currentRemaining: number;
@@ -210,15 +211,7 @@ export default function PayrollImportPage() {
       </div>
 
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <FileSpreadsheet
-            className="h-7 w-7 text-primary"
-            strokeWidth={1.5}
-          />
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-            Import tabulato paghe
-          </h1>
-        </div>
+        <PageTitle icon={FileSpreadsheet}>Import tabulato paghe</PageTitle>
         <Link
           href="/settings/payroll-import/history"
           className="text-sm font-semibold text-primary hover:text-primary-container"

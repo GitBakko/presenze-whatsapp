@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { RefreshCw, PartyPopper, CalendarOff } from "lucide-react";
+import { RefreshCw, PartyPopper, CalendarOff, LayoutDashboard } from "lucide-react";
+import { PageTitle } from "@/components/PageTitle";
 import { DashboardPeriodFilter } from "@/components/dashboard/DashboardPeriodFilter";
 import { TodayOverview } from "@/components/dashboard/TodayOverview";
 import { KpiGrid } from "@/components/dashboard/KpiGrid";
@@ -71,7 +72,7 @@ export default function DashboardPage() {
     <div className="mx-auto w-full max-w-[1440px] space-y-12">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-display text-ink">Dashboard</h1>
+          <PageTitle icon={LayoutDashboard} className="font-display text-2xl font-semibold tracking-display text-ink">Dashboard</PageTitle>
           <p className="mt-1 text-sm capitalize text-ink-2">{todayFormatted}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

@@ -58,10 +58,47 @@ async function ensureIndex({ name, column }) {
   console.log(`${name}: verificato`);
 }
 
+async function ensureUserEmployeeIndex() {
+  const rows = await prisma.$queryRawUnsafe(`
+    SELECT i.is_unique AS isUnique, i.has_filter AS hasFilter, i.filter_definition AS filterDefinition,
+           i.type_desc AS typeDesc, c.name AS columnName
+    FROM sys.indexes i
+    INNER JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+    INNER JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+    WHERE i.object_id = OBJECT_ID(N'[dbo].[User]') AND i.name = N'User_employeeId_key';
+  `);
+  const normalizedFilter = (rows[0]?.filterDefinition ?? "").replace(/[\s[\]()."]/g, "").toLowerCase();
+  const valid = rows.length === 1
+    && rows[0].isUnique && rows[0].hasFilter && rows[0].typeDesc === "NONCLUSTERED"
+    && rows[0].columnName === "employeeId"
+    && normalizedFilter === "employeeidisnotnull";
+  if (valid) {
+    console.log("User_employeeId_key: verificato");
+    return;
+  }
+  if (rows.length > 0) {
+    const constraint = await prisma.$queryRawUnsafe(`
+      SELECT name FROM sys.key_constraints
+      WHERE name = N'User_employeeId_key' AND parent_object_id = OBJECT_ID(N'[dbo].[User]');
+    `);
+    if (constraint.length > 0) {
+      await prisma.$executeRawUnsafe(`ALTER TABLE [dbo].[User] DROP CONSTRAINT [User_employeeId_key]`);
+    } else {
+      await prisma.$executeRawUnsafe(`DROP INDEX [User_employeeId_key] ON [dbo].[User]`);
+    }
+  }
+  await prisma.$executeRawUnsafe(`
+    CREATE UNIQUE NONCLUSTERED INDEX [User_employeeId_key]
+    ON [dbo].[User]([employeeId]) WHERE [employeeId] IS NOT NULL;
+  `);
+  console.log("User_employeeId_key: creato filtrato");
+}
+
 try {
   for (const index of indexes) {
     await ensureIndex(index);
   }
+  await ensureUserEmployeeIndex();
 } finally {
   await prisma.$disconnect();
 }

@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { FileSpreadsheet } from "lucide-react";
 import { InfoBanner } from "@/components/InfoBanner";
+import { PageTitle } from "@/components/PageTitle";
 
 interface Snapshot {
   vacationCarryOver: number;
@@ -100,12 +101,7 @@ export default function PayrollImportDetailPage() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-3">
-        <FileSpreadsheet className="h-7 w-7 text-primary" strokeWidth={1.5} />
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-primary">
-          {data.sourceMonth}
-        </h1>
-      </div>
+      <PageTitle icon={FileSpreadsheet}>{data.sourceMonth}</PageTitle>
 
       <div className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-4 shadow-card">
         <div className="grid grid-cols-2 gap-4 text-sm md:grid-cols-4">

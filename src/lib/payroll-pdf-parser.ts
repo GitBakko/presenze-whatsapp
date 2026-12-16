@@ -1,4 +1,8 @@
-import pdfParse from "pdf-parse";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { PDFParse } from "pdf-parse";
+
+PDFParse.setWorker(pathToFileURL(join(process.cwd(), "node_modules", "pdfjs-dist", "legacy", "build", "pdf.worker.mjs")).href);
 
 function parseItalianNumber(raw: string): number {
   const t = raw.trim();
@@ -83,7 +87,13 @@ const MONTH_MAP: Record<string, number> = {
 };
 
 export async function parsePayrollPdf(buffer: Buffer): Promise<PayrollPdfParseResult> {
-  const data = await pdfParse(buffer);
+  const parser = new PDFParse({ data: buffer });
+  let data;
+  try {
+    data = await parser.getText();
+  } finally {
+    await parser.destroy();
+  }
   const text = data.text;
 
   const headerMatch = text.match(/al mese di\s+(\w+)\s+(\d{4})/i);

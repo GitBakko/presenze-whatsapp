@@ -5,7 +5,11 @@
 - Correzione dei 3 KPI ferie/permessi: giorni di ferie convertiti in ore, sommati ai permessi e rappresentati nuovamente come giorni e ore.
 - Ore giornaliere derivate dallo schedule del dipendente, inclusi part-time verticali e orizzontali.
 - Esempio verificato: 1,67 giorni × 8 + 28,16 ore = 41,52 ore = 5 giorni e 1,52 ore.
-- Branch `fix/leave-kpi-hours`; commit/merge e BUILD_ID da registrare dopo PR e packaging.
+- Commit sorgente `4632356`; merge PR #11 su `main`: `d61279a`; CI lint/typecheck/test/build verde.
+- BUILD_ID: `Sx6osam8l6XAoP8Rd02kl`.
+- Pacchetto: `D:\Develop\AI\Hr\presenze-hr-deploy.zip`, 150.382.920 byte.
+- SHA256: `A0D9DED724433E8DD531C1D189494CE788ECDDBD40CC9E3AA86AE48EF733FF67`.
+- ZIP validato: 2675 entry, BUILD_ID coerente, server.js e schema Prisma presenti.
 - Verifica locale: `npm run check` standard verde, 69 file e 565 test, build standalone; browser con valore atteso 5 giorni e 1,52 ore.
 - Schema e migration invariati: non eseguire migration o `db push`.
 

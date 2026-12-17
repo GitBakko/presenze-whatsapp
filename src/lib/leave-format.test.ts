@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatLeaveDetail, formatDaysAndHours } from "./leave-format";
+import { formatLeaveDetail, formatHoursAsDaysAndHours } from "./leave-format";
 
 describe("formatLeaveDetail — context today", () => {
   const today = "2026-04-16";
@@ -27,10 +27,16 @@ describe("formatLeaveDetail — context today", () => {
   });
 });
 
-describe("formatDaysAndHours", () => {
-  it("formats one combined KPI value with Italian plurals and decimals", () => {
-    expect(formatDaysAndHours(1, 1)).toBe("1 giorno e 1 ora");
-    expect(formatDaysAndHours(4.5, 2.25)).toBe("4,5 giorni e 2,25 ore");
+describe("formatHoursAsDaysAndHours", () => {
+  it("formats the unified 41.52 hour monte as 5 days and 1.52 hours", () => {
+    const totalHours = 1.67 * 8 + 28.16;
+    expect(totalHours).toBeCloseTo(41.52, 2);
+    expect(formatHoursAsDaysAndHours(totalHours, 8)).toBe("5 giorni e 1,52 ore");
+  });
+
+  it("uses singular labels and supports values below one day", () => {
+    expect(formatHoursAsDaysAndHours(9, 8)).toBe("1 giorno e 1 ora");
+    expect(formatHoursAsDaysAndHours(4, 8)).toBe("0 giorni e 4 ore");
   });
 });
 

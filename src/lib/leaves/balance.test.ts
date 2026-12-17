@@ -49,6 +49,7 @@ describe("computeLeaveBalanceFromData", () => {
     expect(r.rolUsed).toBe(0);
     expect(r.vacationCarryOver).toBe(0);
     expect(r.weeklyHours).toBe(40);
+    expect(r.dailyHours).toBe(8);
   });
 
   it("FULL_TIME hired June this year, now=December same year → 7 months accrued", () => {
@@ -72,6 +73,7 @@ describe("computeLeaveBalanceFromData", () => {
       new Date("2026-12-31T12:00:00Z"),
     );
     expect(r.weeklyHours).toBe(24);
+    expect(r.dailyHours).toBe(8);
     expect(r.vacationAccrued).toBeCloseTo(14.4, 2);
     expect(r.rolAccrued).toBeCloseTo(28.8, 2);
   });

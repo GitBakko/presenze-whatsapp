@@ -1,0 +1,58 @@
+# Hotfix produzione 1.4.1 — KPI ferie monte ore
+
+## Contenuto e identità
+
+- Correzione dei 3 KPI ferie/permessi: giorni di ferie convertiti in ore, sommati ai permessi e rappresentati nuovamente come giorni e ore.
+- Ore giornaliere derivate dallo schedule del dipendente, inclusi part-time verticali e orizzontali.
+- Esempio verificato: 1,67 giorni × 8 + 28,16 ore = 41,52 ore = 5 giorni e 1,52 ore.
+- Branch `fix/leave-kpi-hours`; commit/merge e BUILD_ID da registrare dopo PR e packaging.
+- Verifica locale: `npm run check` standard verde, 69 file e 565 test, build standalone; browser con valore atteso 5 giorni e 1,52 ore.
+- Schema e migration invariati: non eseguire migration o `db push`.
+
+## Pubblicazione
+
+Copiare `presenze-hr-deploy.zip` in `E:\HR\incoming`, poi PowerShell amministrativa:
+
+```powershell
+$sqlcmd = $null
+$command = Get-Command sqlcmd.exe -ErrorAction SilentlyContinue
+if ($command) {
+  $sqlcmd = $command.Source
+} else {
+  $sqlcmd = Get-ChildItem 'C:\Program Files\Microsoft SQL Server' -Filter sqlcmd.exe -Recurse -ErrorAction SilentlyContinue |
+    Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $sqlcmd) {
+  $sqlcmd = Get-ChildItem 'E:\HR\tools' -Filter sqlcmd.exe -Recurse -ErrorAction SilentlyContinue |
+    Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+}
+if (-not $sqlcmd) { throw 'sqlcmd non trovato' }
+
+$secureAdminPassword = Read-Host 'Password SQL amministratore per backup verificato' -AsSecureString
+$env:SQLCMDPASSWORD = (New-Object System.Net.NetworkCredential('', $secureAdminPassword)).Password
+& 'E:\www\hr\deploy\publish-server.ps1' `
+  -ZipPath 'E:\HR\incoming\presenze-hr-deploy.zip' `
+  -DatabaseProvider SqlServer -ServerInstance 'SRVDATI.local,1433' `
+  -DbBackupDir 'E:\HR\backups' -SqlUser 'sa' -Sqlcmd $sqlcmd -TrustServerCertificate
+Invoke-WebRequest 'http://127.0.0.1:3100/api/kiosk/health' -UseBasicParsing |
+  Select-Object -ExpandProperty Content
+Remove-Item Env:SQLCMDPASSWORD -ErrorAction SilentlyContinue
+Remove-Variable secureAdminPassword -ErrorAction SilentlyContinue
+```
+
+La deroga `TrustServerCertificate` è quella già autorizzata per il certificato autofirmato.
+
+## Verifica
+
+1. Health pubblico e versione `1.4.1`.
+2. Dettaglio di Giovanni Fabrizi: con 1,67 giorni ferie e 28,16 ore permessi, il residuo deve essere 5 giorni e 1,52 ore.
+3. Gli stessi valori devono comparire in Ferie → Per dipendente e nella scheda saldo.
+4. Verificare un dipendente part-time per confermare la conversione basata sul proprio schedule.
+
+## Rollback
+
+Solo applicativo con il backup stampato da `publish-server.ps1`; nessun rollback database.
+
+## Esito
+
+Da completare dopo la pubblicazione.

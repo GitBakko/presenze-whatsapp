@@ -74,7 +74,11 @@ export function formatLeaveDetail(
 
 const daysHoursNumber = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
 
-export function formatDaysAndHours(days: number, hours: number): string {
+export function formatHoursAsDaysAndHours(totalHours: number, dailyHours: number): string {
+  if (!Number.isFinite(dailyHours) || dailyHours <= 0) throw new RangeError("dailyHours deve essere positivo");
+  const roundedTotal = Math.round(totalHours * 100) / 100;
+  const days = Math.trunc(roundedTotal / dailyHours);
+  const hours = Math.round((roundedTotal - days * dailyHours) * 100) / 100;
   const dayLabel = Math.abs(days) === 1 ? "giorno" : "giorni";
   const hourLabel = Math.abs(hours) === 1 ? "ora" : "ore";
   return `${daysHoursNumber.format(days)} ${dayLabel} e ${daysHoursNumber.format(hours)} ${hourLabel}`;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.1 — 2026-12-17
+
+### KPI ferie e permessi
+
+- Corretta la visualizzazione dei saldi: giorni di ferie e ore di permesso vengono sommati in un unico monte ore e poi rappresentati come giorni e ore.
+- La conversione usa le ore lavorative giornaliere derivate dallo schedule del dipendente.
+- Esempio: 1,67 giorni e 28,16 ore diventano 5 giorni e 1,52 ore con giornata da 8 ore.
+
 ## 1.4.0 — 2026-12-17
 
 ### Saldi ferie e predittore

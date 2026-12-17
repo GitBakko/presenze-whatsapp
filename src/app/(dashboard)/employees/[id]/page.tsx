@@ -100,7 +100,7 @@ export default function EmployeeDetailPage() {
     vacationUsedPast?: number; vacationFutureHuman?: number; vacationFuturePredictor?: number;
     rolRemaining: number; rolToAccrue: number; rolAccrued: number; rolUsed: number;
     rolUsedPast?: number; rolFutureHuman?: number; rolFuturePredictor?: number;
-    sickDays: number; weeklyHours: number; contractType: string;
+    sickDays: number; weeklyHours: number; dailyHours: number; contractType: string;
   } | null>(null);
   const [leaveMap, setLeaveMap] = useState<Map<string, LeaveEvent[]>>(new Map());
   const [editingRecords, setEditingRecords] = useState<DayRecord[] | null>(null);

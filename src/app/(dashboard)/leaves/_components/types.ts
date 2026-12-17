@@ -73,6 +73,7 @@ export interface LeaveBalance {
   rolToAccrue: number;
   sickDays: number;
   weeklyHours: number;
+  dailyHours: number;
   contractType: string;
 }
 

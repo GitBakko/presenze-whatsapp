@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatLeaveDetail } from "./leave-format";
+import { formatLeaveDetail, formatDaysAndHours } from "./leave-format";
 
 describe("formatLeaveDetail — context today", () => {
   const today = "2026-04-16";
@@ -24,6 +24,13 @@ describe("formatLeaveDetail — context today", () => {
   });
   it("sick multi-day → 'fino al DD Mese'", () => {
     expect(formatLeaveDetail({ type: "SICK", startDate: "2026-04-10", endDate: "2026-04-20", hours: null, timeSlots: null }, "today", today)).toBe("fino al 20 Aprile");
+  });
+});
+
+describe("formatDaysAndHours", () => {
+  it("formats one combined KPI value with Italian plurals and decimals", () => {
+    expect(formatDaysAndHours(1, 1)).toBe("1 giorno e 1 ora");
+    expect(formatDaysAndHours(4.5, 2.25)).toBe("4,5 giorni e 2,25 ore");
   });
 });
 

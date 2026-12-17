@@ -4,6 +4,7 @@ import { computeLeaveBalance } from "./leaves/balance-service";
 import { parsePayrollPdf, type PayrollPdfParseResult, type PayrollPdfRow } from "./payroll-pdf-parser";
 import { computeMappedBalance, fuseRolFromPdf } from "./payroll-import-mapping";
 import { logger } from "./logger";
+import { resolvePayrollProfile } from "./payroll-profile-service";
 
 export interface DiffPair {
   currentRemaining: number;
@@ -30,6 +31,8 @@ export interface PreviewResult {
   year: number;
   sourceMonthLabel: string;
   fileHash: string;
+  profileId: string;
+  profileName: string;
   alreadyImported: { importId: string; createdAt: string } | null;
   rows: PreviewRow[];
   orphans: { employeeId: string; displayName: string }[];
@@ -55,8 +58,9 @@ export function checkDuplicateMatricole(rows: PayrollPdfRow[]): string[] {
   return [...seen.entries()].filter(([, n]) => n > 1).map(([m]) => m);
 }
 
-export async function buildPreview(buffer: Buffer): Promise<PreviewResult> {
-  const parsed = await parsePayrollPdf(buffer);
+export async function buildPreview(buffer: Buffer, profileId?: string): Promise<PreviewResult> {
+  const profile = await resolvePayrollProfile(profileId);
+  const parsed = await parsePayrollPdf(buffer, profile.config);
   const fileHash = sha256Hex(buffer);
 
   const dupes = checkDuplicateMatricole(parsed.rows);
@@ -150,6 +154,8 @@ export async function buildPreview(buffer: Buffer): Promise<PreviewResult> {
     year: parsed.year,
     sourceMonthLabel: parsed.sourceMonthLabel,
     fileHash,
+    profileId: profile.id,
+    profileName: profile.name,
     alreadyImported: previousImport
       ? { importId: previousImport.id, createdAt: previousImport.createdAt.toISOString() }
       : null,
@@ -170,9 +176,10 @@ export async function confirmImport(
   buffer: Buffer,
   expectedHash: string,
   fileName: string,
-  userId: string
+  userId: string,
+  profileId?: string
 ): Promise<ConfirmResult> {
-  const preview = await buildPreview(buffer);
+  const preview = await buildPreview(buffer, profileId);
 
   if (preview.fileHash !== expectedHash) {
     const e = new Error("Il file è cambiato rispetto alla preview, ricarica.");
@@ -234,6 +241,8 @@ export async function confirmImport(
         userId,
         fileName,
         fileHash: preview.fileHash,
+        profileId: preview.profileId,
+        profileName: preview.profileName,
         year: preview.year,
         sourceMonth: preview.sourceMonthLabel,
         totalEmployees: preview.parsed.rows.length,

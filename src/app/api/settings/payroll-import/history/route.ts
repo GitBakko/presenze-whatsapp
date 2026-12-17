@@ -19,6 +19,8 @@ export async function GET() {
       userName: i.user.name,
       userEmail: i.user.email,
       fileName: i.fileName,
+      profileId: i.profileId,
+      profileName: i.profileName,
       year: i.year,
       sourceMonth: i.sourceMonth,
       totalEmployees: i.totalEmployees,

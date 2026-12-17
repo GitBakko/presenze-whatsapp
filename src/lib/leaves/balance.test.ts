@@ -384,6 +384,27 @@ describe("computeLeaveBalanceFromData — past/future/predictor split", () => {
       r.rolRemaining + r.rolFutureHuman + r.rolFuturePredictor,
     );
   });
+
+  it("never turns a past vacation consumption difference into future leave", () => {
+    const r = computeLeaveBalanceFromData(
+      { id: "e1", hireDate: new Date("2020-01-01"), terminationDate: null, contractType: "FULL_TIME", schedule: fullTimeSchedule() },
+      null,
+      [{ type: "VACATION", startDate: "2026-06-01", endDate: "2026-06-02", hours: null, timeSlots: null, consumption: 2 }],
+      2026,
+      new Date("2026-12-17T12:00:00"),
+    );
+    expect(r.vacationUsedPast).toBe(2);
+    expect(r.vacationFutureHuman).toBe(0);
+  });
+
+  it("exposes accrual still to mature using the same year-end projection", () => {
+    const r = computeLeaveBalanceFromData(
+      { id: "e1", hireDate: new Date("2020-01-01"), terminationDate: null, contractType: "FULL_TIME", schedule: fullTimeSchedule() },
+      null, [], 2026, new Date("2026-06-15T12:00:00"),
+    );
+    expect(r.vacationToAccrue).toBe(12);
+    expect(r.rolToAccrue).toBe(24);
+  });
 });
 
 describe("remainingAccrualMonths", () => {

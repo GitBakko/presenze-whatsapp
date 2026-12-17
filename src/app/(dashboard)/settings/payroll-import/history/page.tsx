@@ -12,6 +12,7 @@ interface Item {
   createdAt: string;
   userName: string;
   fileName: string;
+  profileName: string | null;
   year: number;
   sourceMonth: string;
   totalEmployees: number;
@@ -117,6 +118,7 @@ export default function PayrollImportHistoryPage() {
                   </td>
                   <td className="px-4 py-3 text-xs text-on-surface-variant">
                     <span className="font-mono">{i.fileName}</span>
+                    {i.profileName && <span className="mt-1 block">Profilo {i.profileName}</span>}
                   </td>
                   <td className="px-4 py-3 text-right font-mono text-on-surface">
                     {i.matchedEmployees}/{i.totalEmployees}

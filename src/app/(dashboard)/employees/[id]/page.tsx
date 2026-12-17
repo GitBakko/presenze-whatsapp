@@ -17,6 +17,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { Users } from "lucide-react";
 import { todayRome } from "@/lib/tz";
 import type { ReactNode } from "react";
+import { LeaveBalanceKpis } from "@/app/(dashboard)/leaves/_components/LeaveBalanceKpis";
 
 interface DailyStat {
   employeeId: string;
@@ -95,9 +96,9 @@ export default function EmployeeDetailPage() {
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState<DailyStat | null>(null);
   const [leaveBalance, setLeaveBalance] = useState<{
-    vacationRemaining: number; vacationAccrued: number; vacationUsed: number;
+    vacationRemaining: number; vacationToAccrue: number; vacationAccrued: number; vacationUsed: number;
     vacationUsedPast?: number; vacationFutureHuman?: number; vacationFuturePredictor?: number;
-    rolRemaining: number; rolAccrued: number; rolUsed: number;
+    rolRemaining: number; rolToAccrue: number; rolAccrued: number; rolUsed: number;
     rolUsedPast?: number; rolFutureHuman?: number; rolFuturePredictor?: number;
     sickDays: number; weeklyHours: number; contractType: string;
   } | null>(null);
@@ -230,17 +231,8 @@ export default function EmployeeDetailPage() {
                 <h2 id="leave-balance-title" className="font-display text-lg font-semibold text-on-surface">Saldi ferie e permessi</h2>
                 <Link href="/leaves" className="inline-flex min-h-11 items-center rounded-sm px-2 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">Gestisci</Link>
               </div>
-              <dl className="grid grid-cols-2 border-y border-outline-variant/60 sm:grid-cols-4">
-                <BalanceMetric label="Ferie residue" value={`${leaveBalance.vacationRemaining} gg`} negative={leaveBalance.vacationRemaining < 0}>
-                  <span>Godute {leaveBalance.vacationUsedPast ?? leaveBalance.vacationUsed}</span>
-                  <span>Future {leaveBalance.vacationFutureHuman ?? 0}</span>
-                  {(leaveBalance.vacationFuturePredictor ?? 0) > 0 && <span>Previste {leaveBalance.vacationFuturePredictor}</span>}
-                </BalanceMetric>
-                <BalanceMetric label="ROL residui" value={`${leaveBalance.rolRemaining} h`} negative={leaveBalance.rolRemaining < 0}>
-                  <span>Goduti {leaveBalance.rolUsedPast ?? leaveBalance.rolUsed}</span>
-                  <span>Futuri {leaveBalance.rolFutureHuman ?? 0}</span>
-                  {(leaveBalance.rolFuturePredictor ?? 0) > 0 && <span>Previsti {leaveBalance.rolFuturePredictor}</span>}
-                </BalanceMetric>
+              <LeaveBalanceKpis balance={leaveBalance} />
+              <dl className="mt-4 grid grid-cols-2 border-y border-outline-variant/60">
                 <BalanceMetric label="Malattia" value={`${leaveBalance.sickDays} gg`}>
                   <span>Nessun limite</span>
                 </BalanceMetric>

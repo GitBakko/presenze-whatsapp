@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import type { LeaveBalance } from "./types";
+import { LeaveBalanceKpis } from "./LeaveBalanceKpis";
 
 export function BalanceMini({
   label,
@@ -59,22 +60,7 @@ function BalanceItem({ label, value, sub, color, numericValue }: { label: string
   );
 }
 
-function usageSub(opts: {
-  total: number;
-  past: number;
-  futureHuman: number;
-  futurePredictor: number;
-  unit: string;
-}): string {
-  const r = (n: number) => Math.round(n * 100) / 100;
-  let s = `Monte ${r(opts.total)} ${opts.unit}, God ${r(opts.past)}, Fut ${r(opts.futureHuman)}`;
-  if (opts.futurePredictor > 0) s += `, Pred ${r(opts.futurePredictor)}`;
-  return s;
-}
-
 export function BalanceCard({ balance, employeeName, onClose }: { balance: LeaveBalance; employeeName: string; onClose: () => void }) {
-  const vacTotal = balance.vacationCarryOver + balance.vacationAccrued + (balance.vacationAccrualAdjust ?? 0);
-  const rolTotal = balance.rolCarryOver + balance.rolAccrued + (balance.rolAccrualAdjust ?? 0);
   return (
     <section aria-labelledby="employee-balance-title" className="border-y border-outline-variant/60 bg-surface-container-lowest">
       <div className="flex items-center justify-between gap-4 px-1 py-2 sm:px-4">
@@ -85,9 +71,10 @@ export function BalanceCard({ balance, employeeName, onClose }: { balance: Leave
           <X className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
-      <dl className="grid grid-cols-2 gap-x-4 border-t border-outline-variant/40 px-1 pb-2 sm:grid-cols-4 sm:px-4">
-        <BalanceItem label="Ferie residue" value={`${balance.vacationRemaining} gg`} sub={usageSub({ total: vacTotal, past: balance.vacationUsedPast ?? balance.vacationUsed, futureHuman: balance.vacationFutureHuman ?? 0, futurePredictor: balance.vacationFuturePredictor ?? 0, unit: "gg" })} color="blue" numericValue={balance.vacationRemaining} />
-        <BalanceItem label="ROL residui" value={`${balance.rolRemaining} h`} sub={usageSub({ total: rolTotal, past: balance.rolUsedPast ?? balance.rolUsed, futureHuman: balance.rolFutureHuman ?? 0, futurePredictor: balance.rolFuturePredictor ?? 0, unit: "h" })} color="amber" numericValue={balance.rolRemaining} />
+      <div className="border-t border-outline-variant/40 px-1 py-4 sm:px-4">
+        <LeaveBalanceKpis balance={balance} />
+      </div>
+      <dl className="grid grid-cols-2 gap-x-4 border-t border-outline-variant/40 px-1 pb-2 sm:px-4">
         <BalanceItem label="Malattia" value={`${balance.sickDays} gg`} sub="Nessun limite annuale" color="red" />
         <BalanceItem label="Contratto" value={balance.contractType === "FULL_TIME" ? "Full-time" : "Part-time"} sub={`${balance.weeklyHours} h/settimana`} color="teal" />
       </dl>

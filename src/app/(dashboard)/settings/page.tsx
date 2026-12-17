@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { Activity, Ban, Building2, Calendar, CalendarCog, FileSpreadsheet, KeyRound, Mail, MessageCircle, Nfc, Settings, Upload, Users } from "lucide-react";
+import { Activity, Ban, Building2, Calendar, CalendarCog, FileSpreadsheet, History, KeyRound, Mail, MessageCircle, Nfc, Settings, Upload, Users } from "lucide-react";
 import { PageTitle } from "@/components/PageTitle";
 
 export default function SettingsPage() {
@@ -126,6 +126,16 @@ export default function SettingsPage() {
           <h2 className="text-lg font-semibold text-on-surface flex items-center gap-2"><CalendarCog className="h-4 w-4 text-primary" /> Report automatico</h2>
           <p className="mt-2 text-sm text-on-surface-variant">
             Invio mensile del foglio presenze agli amministratori.
+          </p>
+        </Link>
+
+        <Link
+          href="/settings/audit"
+          className="rounded-lg bg-surface-container-lowest shadow-card p-6 transition-shadow hover:shadow-elevated"
+        >
+          <h2 className="text-lg font-semibold text-on-surface flex items-center gap-2"><History className="h-4 w-4 text-primary" /> Centro audit</h2>
+          <p className="mt-2 text-sm text-on-surface-variant">
+            Consulta modifiche, approvazioni e import per operatore, dipendente e periodo.
           </p>
         </Link>
 

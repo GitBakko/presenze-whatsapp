@@ -61,6 +61,7 @@ export interface LeaveBalance {
   vacationFuturePredictor?: number;
   vacationCarryOver: number;
   vacationRemaining: number;
+  vacationToAccrue: number;
   rolAccrued: number;
   rolAccrualAdjust?: number;
   rolUsed: number;
@@ -69,6 +70,7 @@ export interface LeaveBalance {
   rolFuturePredictor?: number;
   rolCarryOver: number;
   rolRemaining: number;
+  rolToAccrue: number;
   sickDays: number;
   weeklyHours: number;
   contractType: string;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import {
 import { useConfirm } from "@/components/ConfirmProvider";
 import { InfoBanner } from "@/components/InfoBanner";
 import { PageTitle } from "@/components/PageTitle";
+import type { PayrollProfile } from "@/lib/payroll-profile";
 
 interface DiffPair {
   currentRemaining: number;
@@ -38,6 +39,8 @@ interface PreviewResponse {
   year: number;
   sourceMonthLabel: string;
   fileHash: string;
+  profileId: string;
+  profileName: string;
   alreadyImported: { importId: string; createdAt: string } | null;
   rows: PreviewRow[];
   orphans: { employeeId: string; displayName: string }[];
@@ -56,6 +59,20 @@ export default function PayrollImportPage() {
   const [available, setAvailable] = useState<AvailableEmployee[]>([]);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [profiles, setProfiles] = useState<PayrollProfile[]>([]);
+  const [profilesLoaded, setProfilesLoaded] = useState(false);
+  const [selectedProfileId, setSelectedProfileId] = useState("");
+
+  useEffect(() => {
+    fetch("/api/settings/payroll-import/profiles")
+      .then((res) => res.ok ? res.json() : Promise.reject(new Error("profiles")))
+      .then((items: PayrollProfile[]) => {
+        setProfiles(items);
+        setSelectedProfileId(items.find((item) => item.isDefault)?.id ?? items[0]?.id ?? "");
+      })
+      .catch(() => toast.error("Errore caricamento profili di import"))
+      .finally(() => setProfilesLoaded(true));
+  }, []);
 
   async function loadAvailableEmployees() {
     const res = await fetch("/api/employees?withoutPayrollId=1");
@@ -69,12 +86,17 @@ export default function PayrollImportPage() {
     }
   }
 
-  async function runPreview(f: File) {
+  async function runPreview(f: File, profileId = selectedProfileId) {
+    if (!profileId) {
+      toast.error("Crea un profilo di import per il tenant attivo prima di caricare il PDF");
+      return;
+    }
     setBusy(true);
     setPreview(null);
     try {
       const fd = new FormData();
       fd.append("file", f);
+      if (profileId) fd.append("profileId", profileId);
       const res = await fetch("/api/settings/payroll-import/preview", {
         method: "POST",
         body: fd,
@@ -96,15 +118,20 @@ export default function PayrollImportPage() {
       setFile(f);
       if (f) void runPreview(f);
     },
-    // runPreview depends on setBusy/setPreview which are stable — no external deps needed
+    // runPreview depends on stable setters and the selected profile
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [selectedProfileId]
   );
 
   const onDrop = useCallback(
     (e: React.DragEvent) => {
       e.preventDefault();
       setDragOver(false);
+      if (busy) return;
+      if (!selectedProfileId) {
+        toast.error("Crea un profilo di import per il tenant attivo");
+        return;
+      }
       const f = e.dataTransfer.files[0];
       if (!f) return;
       if (!f.name.toLowerCase().endsWith(".pdf")) {
@@ -113,7 +140,7 @@ export default function PayrollImportPage() {
       }
       handleFile(f);
     },
-    [handleFile]
+    [handleFile, busy, selectedProfileId]
   );
 
   async function associate(matricola: string, employeeId: string) {
@@ -177,6 +204,7 @@ export default function PayrollImportPage() {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("confirmHash", preview.fileHash);
+      fd.append("profileId", preview.profileId);
       const res = await fetch("/api/settings/payroll-import/confirm", {
         method: "POST",
         body: fd,
@@ -212,12 +240,14 @@ export default function PayrollImportPage() {
 
       <div className="flex items-center justify-between gap-4">
         <PageTitle icon={FileSpreadsheet}>Import tabulato paghe</PageTitle>
-        <Link
-          href="/settings/payroll-import/history"
-          className="text-sm font-semibold text-primary hover:text-primary-container"
-        >
-          Storico import →
-        </Link>
+        <div className="flex flex-wrap gap-4 text-sm font-semibold text-primary">
+          <Link href="/settings/payroll-import/profiles" className="hover:text-primary-container">
+            Profili import
+          </Link>
+          <Link href="/settings/payroll-import/history" className="hover:text-primary-container">
+            Storico import →
+          </Link>
+        </div>
       </div>
       <p className="text-sm text-on-surface-variant">
         Importa il tabulato mensile di ferie, festività soppresse e permessi
@@ -225,6 +255,42 @@ export default function PayrollImportPage() {
         piattaforma. I valori del PDF diventano la fonte di verità per i
         residui.
       </p>
+
+      <section className="rounded-xl border border-outline-variant/30 bg-surface-container-lowest p-4 shadow-card">
+        <label htmlFor="payroll-profile" className="block text-sm font-semibold text-on-surface">
+          Profilo di parsing
+        </label>
+        <p className="mt-1 text-xs text-on-surface-variant">
+          Determina azienda, intestazione, righe, categorie e formato numerico del tabulato
+        </p>
+        <select
+          id="payroll-profile"
+          name="profileId"
+          autoComplete="off"
+          value={selectedProfileId}
+          disabled={busy || !profilesLoaded || profiles.length === 0}
+          onChange={(e) => {
+            const profileId = e.target.value;
+            setSelectedProfileId(profileId);
+            setPreview(null);
+            if (file) void runPreview(file, profileId);
+          }}
+          className="mt-3 min-h-11 w-full rounded-lg border border-outline-variant/40 bg-surface-container-lowest px-3 text-sm text-on-surface focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 sm:max-w-lg"
+        >
+          {!profilesLoaded && <option value="">Caricamento profili…</option>}
+          {profilesLoaded && profiles.length === 0 && <option value="">Nessun profilo disponibile</option>}
+          {profiles.map((profile) => (
+            <option key={profile.id} value={profile.id}>
+              {profile.name}{profile.isDefault ? " · predefinito" : ""}
+            </option>
+          ))}
+        </select>
+        {profilesLoaded && profiles.length === 0 && (
+          <p className="mt-3 text-sm text-on-surface-variant">
+            Il tenant non ha ancora un profilo. <Link href="/settings/payroll-import/profiles" className="font-semibold text-primary hover:text-primary-container">Crea il primo profilo</Link> prima di caricare un PDF.
+          </p>
+        )}
+      </section>
 
       {/* Dropzone */}
       <section className="space-y-3">
@@ -261,7 +327,7 @@ export default function PayrollImportPage() {
                 handleFile(e.target.files?.[0] ?? null);
                 e.currentTarget.value = "";
               }}
-              disabled={busy}
+              disabled={busy || !selectedProfileId}
               className="hidden"
             />
           </label>
@@ -303,7 +369,7 @@ export default function PayrollImportPage() {
                 Tabulato {preview.sourceMonthLabel}
               </h2>
               <p className="mt-1 text-sm text-on-surface-variant">
-                {preview.rows.length} dipendenti nel PDF ·{" "}
+                Profilo {preview.profileName} · {preview.rows.length} dipendenti nel PDF ·{" "}
                 <span className="font-semibold text-on-surface">
                   {matchedCount} associati
                 </span>{" "}

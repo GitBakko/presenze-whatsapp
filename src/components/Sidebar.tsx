@@ -14,6 +14,7 @@ import {
   ClipboardCheck,
   Settings,
   History,
+  Pencil,
   X,
 } from "lucide-react";
 import { useNotificationsContext } from "./NotificationsProvider";
@@ -30,6 +31,7 @@ const navItems: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/employees", label: "Dipendenti", icon: Users, adminOnly: true },
   { href: "/records", label: "Timbrature", icon: Clock },
+  { href: "/corrections", label: "Rettifiche", icon: Pencil },
   { href: "/presenze", label: "Revisione presenze", icon: ClipboardCheck, adminOnly: true },
   { href: "/leaves", label: "Ferie e permessi", icon: CalendarCheck },
   { href: "/anomalies", label: "Anomalie", icon: AlertTriangle, adminOnly: true },

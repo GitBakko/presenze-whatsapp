@@ -23,6 +23,8 @@ export async function GET(
     userEmail: item.user.email,
     fileName: item.fileName,
     fileHash: item.fileHash,
+    profileId: item.profileId,
+    profileName: item.profileName,
     year: item.year,
     sourceMonth: item.sourceMonth,
     totalEmployees: item.totalEmployees,

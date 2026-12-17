@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17
+
+### Saldi ferie e predittore
+
+- KPI combinati giorni/ore per residuo al netto dei futuri, richieste future e maturazione residua, condivisi tra scheda ferie, vista per dipendente e dettaglio dipendente.
+- Corretto il calcolo che poteva classificare come futura una differenza di consumo su ferie già concluse.
+- Il filtro Richieste si apre su “In attesa” senza modificare l’ordine delle schede.
+- Predittore disattivabile per tenant, con blocco di ricalcoli automatici, manuali e rischedulazioni; richieste esistenti invariate.
+
+### Rettifiche timbrature
+
+- I dipendenti possono proporre la rettifica di un giorno con motivazione e anteprima delle differenze.
+- Approvazione o rifiuto admin con note; nessuna modifica diretta da parte del dipendente.
+- Snapshot con rilevamento delle richieste obsolete, applicazione atomica e ricalcolo anomalie.
+- Audit delle modifiche collegato alla richiesta tramite `correctionRequestId`.
+
+### Centro audit
+
+- Vista amministrativa unificata per timbrature, ferie, orario effettivo e import payroll.
+- Filtri per periodo, operatore, dipendente, azione e modulo, con paginazione aggregata e isolamento tenant.
+
+### Profili import paghe per tenant
+
+- Registro amministrativo per configurare azienda, intestazione, righe, categorie, colonne e locale numerico dei tabulati PDF.
+- Selezione del profilo in anteprima e conferma, con ID e nome profilo conservati nello storico import.
+- Validazione delle configurazioni prima del salvataggio e profilo predefinito per tenant.
+- Formato standard `EPARTE` retrocompatibile e disponibile solo nel tenant ePartner; gli altri tenant richiedono un profilo dedicato.
+- Migration additiva `PayrollImportProfile` e metadati profilo sugli import, senza modifiche ai dati esistenti.
+
 ## 1.3.3 — 2026-12-16
 
 ### Import tabulato paghe

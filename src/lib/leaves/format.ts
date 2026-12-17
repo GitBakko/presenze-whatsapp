@@ -72,6 +72,14 @@ export function formatLeaveDetail(
   return datePrefix;
 }
 
+const daysHoursNumber = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 2 });
+
+export function formatDaysAndHours(days: number, hours: number): string {
+  const dayLabel = Math.abs(days) === 1 ? "giorno" : "giorni";
+  const hourLabel = Math.abs(hours) === 1 ? "ora" : "ore";
+  return `${daysHoursNumber.format(days)} ${dayLabel} e ${daysHoursNumber.format(hours)} ${hourLabel}`;
+}
+
 /** YYYY-MM-DD → DD/MM/YYYY */
 export function formatItDate(yyyymmdd: string): string {
   const [y, m, d] = yyyymmdd.split("-");

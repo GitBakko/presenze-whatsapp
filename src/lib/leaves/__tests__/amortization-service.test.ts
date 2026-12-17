@@ -9,6 +9,7 @@ vi.mock("../../db", () => {
     leavePredictorExclusion: { findMany: vi.fn() },
     workTimeAdjustment: { findMany: vi.fn() },
     payrollImport: { findFirst: vi.fn() },
+    appSetting: { findFirst: vi.fn() },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
   };
   return { prisma: db };
@@ -60,6 +61,7 @@ beforeEach(() => {
   mock.leavePredictorExclusion.findMany.mockResolvedValue([]);
   mock.workTimeAdjustment.findMany.mockResolvedValue([]);
   mock.payrollImport.findFirst.mockResolvedValue(null); // no payroll cutoff in these tests
+  mock.appSetting.findFirst.mockResolvedValue(null);
 });
 
 describe("recomputeAmortization", () => {
@@ -125,6 +127,15 @@ describe("recomputeAmortization", () => {
     const rows = mock.leaveRequest.createMany.mock.calls[0][0].data;
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) expect(vetoed).not.toContain(row.startDate);
+  });
+
+  it("tenant-disabled predictor skips every query and write", async () => {
+    mock.appSetting.findFirst.mockResolvedValue({ value: "false" });
+    const res = await recomputeAmortization(new Date().getFullYear(), "PAYROLL_IMPORT");
+    expect(res).toEqual({ runId: null, created: 0, perEmployee: [], disabled: true });
+    expect(mock.employee.findMany).not.toHaveBeenCalled();
+    expect(mock.leaveRequest.deleteMany).not.toHaveBeenCalled();
+    expect(mock.leavePredictorRun.create).not.toHaveBeenCalled();
   });
 
   it("no enabled employees → no wipe/create, writes an empty run", async () => {

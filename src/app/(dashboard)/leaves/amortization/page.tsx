@@ -19,6 +19,7 @@ export default function AmortizationPage() {
   const [year, setYear] = useState<number>(new Date().getFullYear());
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [predictorEnabled, setPredictorEnabled] = useState(true);
   const [employeeFilter, setEmployeeFilter] = useState("");
 
   const fetchPlan = useCallback(async () => {
@@ -27,6 +28,7 @@ export default function AmortizationPage() {
       const res = await fetch("/api/leaves/predictor/plan");
       if (res.ok) {
         const data = await res.json();
+        setPredictorEnabled(data.predictorEnabled ?? true);
         setEmployees(data.employees ?? []);
         setMonths(data.months ?? []);
         setCurrentMonthLabel(data.currentMonthLabel ?? null);
@@ -57,6 +59,32 @@ export default function AmortizationPage() {
     for (const [date, n] of count) if (n >= 2) set.add(date);
     return set;
   }, [employees]);
+
+  async function togglePredictor(enabled: boolean) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/leaves/predictor/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.error || "Salvataggio impostazione non riuscito");
+        return;
+      }
+      setPredictorEnabled(enabled);
+      toast.success(enabled ? "Predittore attivato per il tenant" : "Predittore disabilitato per il tenant");
+      if (enabled) await fetchPlan();
+      else {
+        setEmployees([]);
+        setMonths([]);
+        setCurrentMonthLabel(null);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function recompute() {
     setBusy(true);
@@ -228,7 +256,18 @@ export default function AmortizationPage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {employees.length > 1 && (
+          <label className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-outline-variant/60 px-3 text-sm font-medium text-on-surface">
+            Predittore tenant
+            <input
+              type="checkbox"
+              name="predictor-tenant-enabled"
+              checked={predictorEnabled}
+              disabled={busy}
+              onChange={(event) => togglePredictor(event.target.checked)}
+              className="h-5 w-5 rounded border-outline-variant text-primary focus-visible:ring-2 focus-visible:ring-primary/40"
+            />
+          </label>
+          {predictorEnabled && employees.length > 1 && (
             <select
               name="plan-employee-filter"
               autoComplete="off"
@@ -246,7 +285,7 @@ export default function AmortizationPage() {
           <button
             type="button"
             onClick={recompute}
-            disabled={busy}
+            disabled={busy || !predictorEnabled}
             aria-busy={busy}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-container active:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-55"
           >
@@ -268,7 +307,11 @@ export default function AmortizationPage() {
         </div>
       </header>
 
-      {loading ? (
+      {!predictorEnabled ? (
+        <div className="border-y border-dashed border-outline-variant/60 px-4 py-12 text-center text-sm text-on-surface-variant">
+          Predittore disabilitato per questo tenant. Non verranno generati o ricalcolati giorni automaticamente; le richieste già presenti restano invariate.
+        </div>
+      ) : loading ? (
         <div className="border-y border-outline-variant/50 px-4 py-16 text-center text-sm text-on-surface-variant" role="status">
           Caricamento…
         </div>

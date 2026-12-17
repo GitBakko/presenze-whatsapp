@@ -17,6 +17,7 @@ import { getPayrollCutoffEnd } from "./balance-service";
 import { computePool, planAmortization, type EmployeeAmortInput, type PlannedDay } from "./amortization";
 import { buildWorkingScheduleMap } from "../employees/schedule-fallback";
 import { buildLeaveWorkTimeData } from "./work-time-snapshot";
+import { isLeavePredictorTenantEnabled } from "./predictor-settings";
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -33,8 +34,9 @@ function nextDay(date: string): string {
 }
 
 export interface RecomputeResult {
-  runId: string;
+  runId: string | null;
   created: number;
+  disabled?: boolean;
   perEmployee: Array<{ employeeId: string; generated: number; vacDays: number; rolDays: number; scrapHours: number }>;
 }
 
@@ -43,6 +45,9 @@ export async function recomputeAmortization(
   trigger: "PAYROLL_IMPORT" | "MANUAL" | "RESCHEDULE",
   actorUserId?: string,
 ): Promise<RecomputeResult> {
+  if (!(await isLeavePredictorTenantEnabled())) {
+    return { runId: null, created: 0, perEmployee: [], disabled: true };
+  }
   const now = new Date();
   const today = dateStr(now);
   const yearStart = `${year}-01-01`;

@@ -38,9 +38,11 @@ model Tenant {
   unrecognizedEmails UnrecognizedEmail[]
   emailIngestLogs EmailIngestLog[]
   payrollImports PayrollImport[]
+  payrollImportProfiles PayrollImportProfile[]
   appSettings AppSetting[]
   leaveEdits LeaveRequestEdit[]
   attendanceEdits AttendanceRecordEdit[]
+  attendanceCorrectionRequests AttendanceCorrectionRequest[]
   workTimeAdjustments WorkTimeAdjustment[]
   workTimeAdjustmentAudits WorkTimeAdjustmentAudit[]
 }
@@ -82,6 +84,8 @@ model User {
   leaveEdits     LeaveRequestEdit[] @relation("UserLeaveEdits")
   recordEdits    AttendanceRecordEdit[] @relation("UserRecordEdits")
   payrollImports PayrollImport[] @relation("PayrollImports")
+  attendanceCorrectionRequests AttendanceCorrectionRequest[] @relation("AttendanceCorrectionRequestedBy")
+  reviewedAttendanceCorrections AttendanceCorrectionRequest[] @relation("AttendanceCorrectionReviewedBy")
   employee       Employee?      @relation("UserEmployee", fields: [employeeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   terminatedEmployees Employee[] @relation("EmployeeTerminatedBy")
 }
@@ -109,6 +113,7 @@ model Employee {
   leavePredictorEnabled Boolean @default(false) // opt-in: predittore ammortamento ferie distribuisce il residuo
   memberships  TenantMembership[]
   records      AttendanceRecord[]
+  attendanceCorrectionRequests AttendanceCorrectionRequest[]
   employeeApiKey EmployeeApiKey?
   userAccount  User?              @relation("UserEmployee")
   anomalies    Anomaly[]
@@ -431,6 +436,20 @@ model EmailIngestLog {
 
 // ── Payroll Import ──
 
+model PayrollImportProfile {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id        String   @id @default(cuid())
+  name      String
+  config    String   @db.Text
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isDefault])
+}
+
 model PayrollImport {
   tenantId String @default("ePartner")
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -439,6 +458,8 @@ model PayrollImport {
   userId           String
   fileName         String
   fileHash         String
+  profileId        String?
+  profileName      String?
   year             Int
   sourceMonth      String   // "Marzo 2026"
   totalEmployees   Int
@@ -523,7 +544,8 @@ model AttendanceRecordEdit {
   newDate         String?
 
   reason        String?         @db.Text // optional free text from the review UI
-  source        String          // "REVIEW" | "RECORDS" | "ANOMALY_RESOLUTION"
+  source        String          // "REVIEW" | "RECORDS" | "ANOMALY_RESOLUTION" | "EMPLOYEE_REQUEST"
+  correctionRequestId String?
   changedFields String          @default("[]") @db.Text // JSON array, denormalized
 
   editedBy User @relation("UserRecordEdits", fields: [editedById], references: [id])
@@ -531,4 +553,30 @@ model AttendanceRecordEdit {
   @@index([employeeId, date])
   @@index([recordId])
   @@index([editedById])
+}
+
+model AttendanceCorrectionRequest {
+  tenantId String @default("ePartner")
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  id               String   @id @default(cuid())
+  employeeId       String
+  requestedById    String
+  date             String
+  reason           String   @db.Text
+  originalRecords  String   @db.Text
+  proposedRecords  String   @db.Text
+  status           String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewNotes      String?  @db.Text
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  version          Int      @default(1)
+
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  requestedBy User     @relation("AttendanceCorrectionRequestedBy", fields: [requestedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewedBy  User?    @relation("AttendanceCorrectionReviewedBy", fields: [reviewedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([tenantId, status, createdAt])
+  @@index([tenantId, employeeId, date, status])
 }

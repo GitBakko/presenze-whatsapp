@@ -17,6 +17,7 @@ import { getPayrollCutoffEnd } from "@/lib/leaves/balance-service";
 import { computePool } from "@/lib/leaves/amortization";
 import { computeMonteTrend, MONTE_DAILY_DIVISOR, type MonteTrendEmployeeInput } from "@/lib/leaves/monte-trend";
 import { buildWorkingScheduleMap, CONTRACT_DAILY_HOURS } from "@/lib/employees/schedule-fallback";
+import { isLeavePredictorTenantEnabled } from "@/lib/leaves/predictor-settings";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -39,6 +40,9 @@ export async function GET() {
 
   const now = new Date();
   const year = now.getFullYear();
+  if (!(await isLeavePredictorTenantEnabled())) {
+    return NextResponse.json({ year, months: [], currentMonthLabel: null, employees: [], predictorEnabled: false });
+  }
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
 
@@ -168,6 +172,7 @@ export async function GET() {
 
   return NextResponse.json({
     year,
+    predictorEnabled: true,
     months: trend.months,
     currentMonthLabel: trend.currentMonthLabel,
     employees: result,

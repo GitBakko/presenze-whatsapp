@@ -40,8 +40,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Il file deve essere un PDF" }, { status: 415 });
   }
 
+  const profileId = formData.get("profileId");
   try {
-    const result = await confirmImport(buffer, expectedHash, file.name, userId);
+    const result = await confirmImport(buffer, expectedHash, file.name, userId, typeof profileId === "string" && profileId ? profileId : undefined);
     return NextResponse.json(result);
   } catch (e) {
     if (e instanceof PayrollParseError) {
@@ -51,8 +52,11 @@ export async function POST(request: NextRequest) {
       );
     }
     const err = e as Error & { kind?: string };
-    if (err.kind === "hash-mismatch" || err.kind === "duplicate-matricola") {
+    if (err.kind === "hash-mismatch" || err.kind === "duplicate-matricola" || err.kind === "profile-invalid") {
       return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    if (err.kind === "profile-not-found" || err.kind === "profile-required") {
+      return NextResponse.json({ error: err.message }, { status: 400 });
     }
     if (err.kind === "unmatched") {
       return NextResponse.json({ error: err.message }, { status: 400 });

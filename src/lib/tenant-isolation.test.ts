@@ -11,6 +11,8 @@ async function cleanup() {
   await db.tenantMembership.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.employee.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.apiKey.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.payrollImportProfile.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
+  await db.appSetting.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.unrecognizedNfc.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.unrecognizedTelegramChat.deleteMany({ where: { tenantId: { in: [TENANT_A, TENANT_B] } } });
   await db.tenant.deleteMany({ where: { id: { in: [TENANT_A, TENANT_B] } } });
@@ -53,6 +55,38 @@ describe("tenant isolation on SQL Server", () => {
     );
     expect(updated.count).toBe(0);
     await expect(runWithTenant(TENANT_A, async () => await prisma.employee.delete({ where: { id: other.id } }))).rejects.toMatchObject({ code: "P2025" });
+  });
+
+  it("keeps the leave predictor switch isolated per tenant", async () => {
+    const { isLeavePredictorTenantEnabled, setLeavePredictorTenantEnabled } = await import("./leaves/predictor-settings");
+    await runWithTenant(TENANT_A, async () => await setLeavePredictorTenantEnabled(false));
+    expect(await runWithTenant(TENANT_A, async () => await isLeavePredictorTenantEnabled())).toBe(false);
+    expect(await runWithTenant(TENANT_B, async () => await isLeavePredictorTenantEnabled())).toBe(true);
+  });
+
+  it("offers the built-in EPARTE profile only in its own tenant", async () => {
+    const { listPayrollProfiles, resolvePayrollProfile } = await import("./payroll-profile-service");
+    expect(await runWithTenant(TENANT_B, () => listPayrollProfiles())).toEqual([]);
+    await expect(runWithTenant(TENANT_B, () => resolvePayrollProfile())).rejects.toMatchObject({ kind: "profile-required" });
+    const ePartnerProfiles = await runWithTenant("ePartner", () => listPayrollProfiles());
+    expect(ePartnerProfiles).toHaveLength(1);
+    expect(ePartnerProfiles[0].config.companyCode).toBe("EPARTE");
+  });
+
+  it("isolates payroll import profiles and their defaults", async () => {
+    const { createDefaultPayrollProfileConfig } = await import("./payroll-profile");
+    const { savePayrollProfile, resolvePayrollProfile } = await import("./payroll-profile-service");
+    const configA = { ...createDefaultPayrollProfileConfig(), companyCode: "TENANT-A" };
+    const configB = { ...createDefaultPayrollProfileConfig(), companyCode: "TENANT-B" };
+    await runWithTenant(TENANT_A, () => savePayrollProfile({ name: "Shared", config: configA, isDefault: true }));
+    const profileB = await runWithTenant(TENANT_B, () => savePayrollProfile({ name: "Shared", config: configB, isDefault: true }));
+
+    const profileA = await runWithTenant(TENANT_A, () => resolvePayrollProfile());
+    expect(profileA.config.companyCode).toBe("TENANT-A");
+    expect(profileA.id).not.toBe(profileB.id);
+    await expect(runWithTenant(TENANT_A, async () =>
+      prisma.payrollImportProfile.update({ where: { id: profileB.id }, data: { name: "wrong" } }),
+    )).rejects.toMatchObject({ code: "P2025" });
   });
 
   it.each(["nfcUid", "telegramChatId", "email", "payrollId"] as const)(
@@ -173,6 +207,70 @@ describe("tenant isolation on SQL Server", () => {
     });
     expect(record?.tenantId).toBe(TENANT_B);
     expect(record?.source).toBe("NFC");
+  });
+
+  it("applies employee attendance corrections with stale detection and linked audit", async () => {
+    const { randomUUID } = await import("node:crypto");
+    const { createAttendanceCorrection, reviewAttendanceCorrection } = await import("./attendance-correction-service");
+    const requesterId = randomUUID();
+    const reviewerId = randomUUID();
+    const db = getUnscopedPrisma();
+    let employeeId = "";
+    let requestId = "";
+    try {
+      await db.user.createMany({ data: [
+        { id: requesterId, email: `${requesterId}@example.local`, name: "Requester", passwordHash: "test", active: true },
+        { id: reviewerId, email: `${reviewerId}@example.local`, name: "Reviewer", passwordHash: "test", active: true, role: "ADMIN" },
+      ] });
+      const employee = await db.employee.create({ data: { tenantId: TENANT_A, name: "Correction Employee" } });
+      employeeId = employee.id;
+      const records = await runWithTenant(TENANT_A, () => Promise.all([
+        prisma.attendanceRecord.create({ data: { employeeId, date: "2026-06-01", type: "ENTRY", declaredTime: "09:00", messageTime: "09:00", rawMessage: "test" } }),
+        prisma.attendanceRecord.create({ data: { employeeId, date: "2026-06-01", type: "EXIT", declaredTime: "18:00", messageTime: "18:00", rawMessage: "test" } }),
+      ]));
+      expect(records.map((record) => record.tenantId)).toEqual([TENANT_A, TENANT_A]);
+      const request = await runWithTenant(TENANT_A, () => createAttendanceCorrection(requesterId, employeeId, {
+        date: "2026-06-01",
+        reason: "Orario ingresso errato",
+        proposedRecords: [
+          { id: records[0].id, type: "ENTRY", declaredTime: "08:30" },
+          { id: records[1].id, type: "EXIT", declaredTime: "18:00" },
+        ],
+      }));
+      requestId = request.id;
+
+      await runWithTenant(TENANT_A, async () => await prisma.attendanceRecord.update({ where: { id: records[1].id }, data: { declaredTime: "17:30" } }));
+      await expect(runWithTenant(TENANT_A, () => reviewAttendanceCorrection(requestId, reviewerId, { decision: "APPROVED" })))
+        .rejects.toMatchObject({ kind: "stale" });
+      await runWithTenant(TENANT_A, async () => await prisma.attendanceRecord.update({ where: { id: records[1].id }, data: { declaredTime: "18:00" } }));
+      const approved = await runWithTenant(TENANT_A, () => reviewAttendanceCorrection(requestId, reviewerId, { decision: "APPROVED" }));
+      expect(approved.status).toBe("APPROVED");
+
+      const finalEntry = await runWithTenant(TENANT_A, async () => await prisma.attendanceRecord.findUnique({ where: { id: records[0].id } }));
+      expect(finalEntry?.declaredTime).toBe("08:30");
+      const audits = await runWithTenant(TENANT_A, async () => await prisma.attendanceRecordEdit.findMany({ where: { correctionRequestId: requestId } }));
+      expect(audits).toHaveLength(1);
+      expect(audits[0]).toMatchObject({ source: "EMPLOYEE_REQUEST", editedById: reviewerId, action: "UPDATE" });
+
+      const { getAuditCenter } = await import("./audit-center-service");
+      const center = await runWithTenant(TENANT_A, async () => await getAuditCenter({
+        employeeId, action: "UPDATE", entityType: "ATTENDANCE", limit: 50, offset: 0,
+      }));
+      expect(center.items).toHaveLength(1);
+      expect(center.items[0]).toMatchObject({
+        id: `attendance-${audits[0].id}`, operatorId: reviewerId, employeeId,
+        reason: "Orario ingresso errato", entityType: "ATTENDANCE",
+      });
+      const otherTenant = await runWithTenant(TENANT_B, async () => await getAuditCenter({
+        employeeId, entityType: "ATTENDANCE", limit: 50, offset: 0,
+      }));
+      expect(otherTenant.items).toEqual([]);
+    } finally {
+      if (requestId) await db.attendanceRecordEdit.deleteMany({ where: { correctionRequestId: requestId } });
+      await db.attendanceCorrectionRequest.deleteMany({ where: { id: requestId } });
+      if (employeeId) await db.employee.deleteMany({ where: { id: employeeId } });
+      await db.user.deleteMany({ where: { id: { in: [requesterId, reviewerId] } } });
+    }
   });
 
   it("tags realtime notifications with the active tenant", async () => {

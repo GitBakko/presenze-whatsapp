@@ -6,6 +6,7 @@ import { RefreshCw, Search } from "lucide-react";
 import type { ByEmployeeCard, ByEmployeeRequest } from "./types";
 import { TYPE_COLORS, STATUS_COLORS, STATUS_LABELS, SOURCE_LABELS } from "./types";
 import { BalanceMini } from "./BalanceCard";
+import { LeaveBalanceKpis } from "./LeaveBalanceKpis";
 
 export function ByEmployeeView({
   loading,
@@ -139,35 +140,12 @@ function ByEmployeeCardView({ card }: { card: ByEmployeeCard }) {
       </div>
 
       {card.balance ? (
-        <div className="grid grid-cols-2 gap-x-4 border-b border-outline-variant/40 px-1 pb-3 sm:grid-cols-4 sm:px-4">
-          <BalanceMini
-            label="Ferie residue"
-            value={`${card.balance.vacationRemaining} gg`}
-            sub={`God ${card.balance.vacationUsedPast ?? card.balance.vacationUsed}, fut ${card.balance.vacationFutureHuman ?? 0}${(card.balance.vacationFuturePredictor ?? 0) > 0 ? `, pred ${card.balance.vacationFuturePredictor}` : ""}`}
-            adjust={card.balance.vacationAccrualAdjust}
-            negative={card.balance.vacationRemaining < 0}
-            color="blue"
-          />
-          <BalanceMini
-            label="ROL residui"
-            value={`${card.balance.rolRemaining} h`}
-            sub={`God ${card.balance.rolUsedPast ?? card.balance.rolUsed}, fut ${card.balance.rolFutureHuman ?? 0}${(card.balance.rolFuturePredictor ?? 0) > 0 ? `, pred ${card.balance.rolFuturePredictor}` : ""}`}
-            adjust={card.balance.rolAccrualAdjust}
-            negative={card.balance.rolRemaining < 0}
-            color="amber"
-          />
-          <BalanceMini
-            label="Malattia"
-            value={`${card.balance.sickDays} gg`}
-            sub="Senza limite"
-            color="red"
-          />
-          <BalanceMini
-            label="Richieste anno"
-            value={`${card.requests.length}`}
-            sub="Totali"
-            color="teal"
-          />
+        <div className="border-b border-outline-variant/40 px-1 py-4 sm:px-4">
+          <LeaveBalanceKpis balance={card.balance} />
+          <div className="mt-3 grid grid-cols-2 gap-x-4">
+            <BalanceMini label="Malattia" value={`${card.balance.sickDays} gg`} sub="Senza limite" color="red" />
+            <BalanceMini label="Richieste anno" value={`${card.requests.length}`} sub="Totali" color="teal" />
+          </div>
         </div>
       ) : (
         <div className="border-b border-outline-variant/40 px-1 py-4 text-sm text-on-surface-variant sm:px-4">

@@ -158,6 +158,7 @@ export interface LeaveBalanceSummary {
   vacationFuturePredictor: number;
   vacationCarryOver: number;
   vacationRemaining: number;
+  vacationToAccrue: number;
   // Residual counting ONLY past (goduto) consumption — ignores future-approved
   // leaves (human or predictor). Drives the "progress to today" dashboard bar
   // and the per-month points of the monte trend chart.
@@ -172,6 +173,7 @@ export interface LeaveBalanceSummary {
   rolFuturePredictor: number;
   rolCarryOver: number;
   rolRemaining: number;
+  rolToAccrue: number;
   rolRemainingAsOfToday: number; // see vacationRemainingAsOfToday
   rolUsedThisMonth: number;
   // Sick
@@ -307,11 +309,9 @@ export function computeLeaveBalanceFromData(
       if (isThisMonth) vacationUsedThisMonth += days;
       // Past = working days with date ≤ today; future = the remainder.
       let pastDays = 0;
-      if (leave.startDate <= today) {
-        const upper = leave.endDate <= today ? leave.endDate : today;
-        pastDays = daysBetween(leave.startDate, upper);
-      }
-      const futureDays = Math.round((days - pastDays) * 100) / 100;
+      if (leave.endDate <= today) pastDays = days;
+      else if (leave.startDate <= today) pastDays = Math.min(days, daysBetween(leave.startDate, today));
+      const futureDays = Math.round(Math.max(0, days - pastDays) * 100) / 100;
       vacationUsedPast += pastDays;
       if (isPredictor) vacationFuturePredictor += futureDays;
       else vacationFutureHuman += futureDays;
@@ -336,6 +336,16 @@ export function computeLeaveBalanceFromData(
     }
   }
 
+  const vacationRemaining = Math.round(
+    (vacationCarryOver + vacationAccrued + vacationAccrualAdjust - vacationUsed) * 100,
+  ) / 100;
+  const rolRemaining = Math.round(
+    (rolCarryOver + rolAccrued + rolAccrualAdjust - rolUsed) * 100,
+  ) / 100;
+  const projected = projectYearEndResidual(
+    vacationRemaining, rolRemaining, weeklyHours, now, year, terminationDate, scheduleMap, workTimeAdjustments,
+  );
+
   return {
     vacationAccrued,
     vacationAccrualAdjust,
@@ -344,10 +354,8 @@ export function computeLeaveBalanceFromData(
     vacationFutureHuman: Math.round(vacationFutureHuman * 100) / 100,
     vacationFuturePredictor: Math.round(vacationFuturePredictor * 100) / 100,
     vacationCarryOver,
-    vacationRemaining:
-      Math.round(
-        (vacationCarryOver + vacationAccrued + vacationAccrualAdjust - vacationUsed) * 100
-      ) / 100,
+    vacationRemaining,
+    vacationToAccrue: Math.round((projected.vacationRemaining - vacationRemaining) * 100) / 100,
     vacationRemainingAsOfToday:
       Math.round(
         (vacationCarryOver + vacationAccrued + vacationAccrualAdjust - vacationUsedPast) * 100
@@ -360,10 +368,8 @@ export function computeLeaveBalanceFromData(
     rolFutureHuman: Math.round(rolFutureHuman * 100) / 100,
     rolFuturePredictor: Math.round(rolFuturePredictor * 100) / 100,
     rolCarryOver,
-    rolRemaining:
-      Math.round(
-        (rolCarryOver + rolAccrued + rolAccrualAdjust - rolUsed) * 100
-      ) / 100,
+    rolRemaining,
+    rolToAccrue: Math.round((projected.rolRemaining - rolRemaining) * 100) / 100,
     rolRemainingAsOfToday:
       Math.round(
         (rolCarryOver + rolAccrued + rolAccrualAdjust - rolUsedPast) * 100

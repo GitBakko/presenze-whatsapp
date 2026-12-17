@@ -32,8 +32,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Il file deve essere un PDF" }, { status: 415 });
   }
 
+  const profileId = formData.get("profileId");
   try {
-    const preview = await buildPreview(buffer);
+    const preview = await buildPreview(buffer, typeof profileId === "string" && profileId ? profileId : undefined);
     const { parsed: _parsed, ...payload } = preview;
     return NextResponse.json(payload);
   } catch (e) {
@@ -44,8 +45,11 @@ export async function POST(request: NextRequest) {
       );
     }
     const err = e as Error & { kind?: string };
-    if (err.kind === "duplicate-matricola") {
+    if (err.kind === "duplicate-matricola" || err.kind === "profile-invalid") {
       return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    if (err.kind === "profile-not-found" || err.kind === "profile-required") {
+      return NextResponse.json({ error: err.message }, { status: 400 });
     }
     console.error("[payroll-import/preview] unexpected", e);
     return NextResponse.json({ error: "Errore interno durante il parsing" }, { status: 500 });

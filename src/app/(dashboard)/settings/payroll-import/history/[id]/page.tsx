@@ -34,6 +34,7 @@ interface Detail {
   createdAt: string;
   userName: string;
   fileName: string;
+  profileName: string | null;
   year: number;
   sourceMonth: string;
   totalEmployees: number;
@@ -134,6 +135,7 @@ export default function PayrollImportDetailPage() {
             <div className="mt-1 font-mono text-xs text-on-surface-variant">
               {data.fileName}
             </div>
+            {data.profileName && <div className="mt-1 text-xs text-on-surface-variant">Profilo {data.profileName}</div>}
           </div>
         </div>
       </div>

@@ -9,6 +9,7 @@ import { notifyLeaveCancellation } from "@/lib/telegram-handlers";
 import { sendMail } from "@/lib/mail-send";
 import { leaveCancellationNotification } from "@/lib/mail-templates";
 import { notificationsBus } from "@/lib/notifications-bus";
+import { isLeavePredictorTenantEnabled } from "@/lib/leaves/predictor-settings";
 
 /**
  * POST /api/leaves/predictor/[id]/reschedule
@@ -26,6 +27,9 @@ import { notificationsBus } from "@/lib/notifications-bus";
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await checkAuth();
   if (denied) return denied;
+  if (!(await isLeavePredictorTenantEnabled())) {
+    return NextResponse.json({ error: "Predittore disabilitato per il tenant attivo" }, { status: 403 });
+  }
 
   const { id } = await params;
   const leave = await prisma.leaveRequest.findFirst({ where: { id }, include: { employee: true } });

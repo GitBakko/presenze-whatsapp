@@ -1,6 +1,7 @@
-import { formatDaysAndHours } from "@/lib/leaves/format";
+import { formatHoursAsDaysAndHours } from "@/lib/leaves/format";
 
 export interface LeaveBalanceKpiData {
+  dailyHours: number;
   vacationRemaining: number;
   rolRemaining: number;
   vacationToAccrue: number;
@@ -14,10 +15,11 @@ export interface LeaveBalanceKpiData {
 export function LeaveBalanceKpis({ balance }: { balance: LeaveBalanceKpiData }) {
   const futureDays = (balance.vacationFutureHuman ?? 0) + (balance.vacationFuturePredictor ?? 0);
   const futureHours = (balance.rolFutureHuman ?? 0) + (balance.rolFuturePredictor ?? 0);
+  const toHours = (days: number, hours: number) => days * balance.dailyHours + hours;
   const items = [
-    { label: "Residuo ferie e permessi", value: formatDaysAndHours(balance.vacationRemaining, balance.rolRemaining) },
-    { label: "Ferie e permessi futuri", value: formatDaysAndHours(futureDays, futureHours) },
-    { label: "Ancora da maturare nell’anno", value: formatDaysAndHours(balance.vacationToAccrue, balance.rolToAccrue) },
+    { label: "Residuo ferie e permessi", value: formatHoursAsDaysAndHours(toHours(balance.vacationRemaining, balance.rolRemaining), balance.dailyHours) },
+    { label: "Ferie e permessi futuri", value: formatHoursAsDaysAndHours(toHours(futureDays, futureHours), balance.dailyHours) },
+    { label: "Ancora da maturare nell’anno", value: formatHoursAsDaysAndHours(toHours(balance.vacationToAccrue, balance.rolToAccrue), balance.dailyHours) },
   ];
 
   return (

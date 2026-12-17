@@ -1,5 +1,5 @@
 import { expandToWorkingDays } from "./working-days";
-import { buildWorkingScheduleMap } from "../employees/schedule-fallback";
+import { buildWorkingScheduleMap, CONTRACT_DAILY_HOURS, hasWorkBlock } from "../employees/schedule-fallback";
 import {
   adjustedCalendarDays,
   adjustedHourlyLeave,
@@ -181,6 +181,7 @@ export interface LeaveBalanceSummary {
   sickDaysThisMonth: number;
   // Weekly hours
   weeklyHours: number;
+  dailyHours: number;
   contractType: string;
 }
 
@@ -236,6 +237,10 @@ export function computeLeaveBalanceFromData(
   const weeklyHours = employee.schedule.length > 0
     ? calcWeeklyHours(employee.schedule)
     : (employee.contractType === "FULL_TIME" ? FULL_TIME_WEEKLY_HOURS : 0);
+  const workingDayCount = employee.schedule.filter(hasWorkBlock).length;
+  const dailyHours = workingDayCount > 0
+    ? Math.round((weeklyHours / workingDayCount) * 100) / 100
+    : (CONTRACT_DAILY_HOURS[employee.contractType] ?? CONTRACT_DAILY_HOURS.FULL_TIME);
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth();
   const scheduleMap = buildWorkingScheduleMap(employee.schedule, employee.contractType);
@@ -378,6 +383,7 @@ export function computeLeaveBalanceFromData(
     sickDays,
     sickDaysThisMonth,
     weeklyHours,
+    dailyHours,
     contractType: employee.contractType,
   };
 }

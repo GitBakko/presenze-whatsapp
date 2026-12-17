@@ -59,4 +59,7 @@ Solo applicativo con il backup stampato da `publish-server.ps1`; nessun rollback
 
 ## Esito
 
-Da completare dopo la pubblicazione.
+- Deploy completato; health pubblico e login HTTP 200 verificati.
+- Sessione amministrativa ePartner: versione `1.4.1` confermata.
+- Dettaglio Giovanni Fabrizi verificato in produzione: residuo `5 giorni e 1,52 ore`, futuro `0 giorni e 4 ore`, da maturare `0 giorni e 0 ore`.
+- Hotfix operativa; nessuna migration richiesta.
